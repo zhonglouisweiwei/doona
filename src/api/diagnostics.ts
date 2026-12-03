@@ -37,7 +37,7 @@ const BODY_KEY = /^(content|body|text|source_text|config|candidate)$/i;
 // Proxy node share-link schemes whose payload may embed passwords, UUIDs, keys or base64 credentials without `@`.
 const PROXY_SCHEME = /\b((?:vmess|vless|ss|ssr|trojan|hysteria2?|hy2|tuic|anytls|juicity|socks(?:4a?|5h?)?|wireguard|wg):\/\/)/gi;
 const HTTP_SCHEME = /\bhttps?:\/\//gi;
-const QUOTES = new Set(["'", '"', '`']);
+const CLOSE_DELIMITERS: Record<string, string> = {"'": "'", '"': '"', '`': '`', '<': '>'};
 const MAX_TEXT = 300;
 const MAX_ITEMS = 20;
 const MAX_DEPTH = 4;
@@ -68,9 +68,9 @@ function splitBalancedSuffix(raw: string): [url: string, suffix: string] {
   return [raw.slice(0, end), raw.slice(end)];
 }
 
-// Scan URLs quote-aware:
-// - If immediately preceded by `'`, `"`, or `` ` ``, consume up to the matching closing quote or whitespace (keeping the closing quote outside).
-// - If bare (not preceded by a quote), consume up to whitespace (including `'`, `` ` ``, `"`, and balanced parens/brackets), then peel only unmatched trailing delimiters.
+// Scan URLs delimiter-aware:
+// - If immediately preceded by `'`, `"`, `` ` ``, or `<`, consume up to the matching closing delimiter (`'`, `"`, `` ` ``, or `>`) or whitespace (keeping the closing delimiter outside).
+// - If bare (not preceded by a wrapper delimiter), consume up to whitespace (absorbing `'`, `` ` ``, `"`, `<`, `>`, and balanced parens/brackets), then peel only unmatched trailing delimiters.
 function replaceUrls(text: string, schemePattern: RegExp, redactUrl: (candidate: string, scheme: string) => string): string {
   const re = new RegExp(schemePattern.source, schemePattern.flags);
   let out = '';
@@ -81,20 +81,16 @@ function replaceUrls(text: string, schemePattern: RegExp, redactUrl: (candidate:
     if (start < cursor) continue;
     const scheme = match[0];
     const prev = start > 0 ? text[start - 1] : '';
-    const quoted = QUOTES.has(prev);
+    const closeDelimiter = CLOSE_DELIMITERS[prev] ?? null;
     let end = start + scheme.length;
     while (end < text.length) {
       const ch = text[end];
       if (/\s/.test(ch)) break;
-      if (quoted) {
-        if (ch === prev) break;
-      } else if (ch === '<' || ch === '>') {
-        break;
-      }
+      if (closeDelimiter && ch === closeDelimiter) break;
       end++;
     }
     const raw = text.slice(start, end);
-    const [candidate, suffix] = quoted ? [raw, ''] : splitBalancedSuffix(raw);
+    const [candidate, suffix] = closeDelimiter ? [raw, ''] : splitBalancedSuffix(raw);
     out += text.slice(cursor, start) + redactUrl(candidate, scheme) + suffix;
     cursor = end;
     re.lastIndex = end;

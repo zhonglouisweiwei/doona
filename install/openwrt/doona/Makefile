@@ -10,10 +10,13 @@ PKG_VERSION:=$(subst -rc.,_rc,$(subst -beta.,_beta,$(PKG_REAL_VERSION)))
 PKG_RELEASE:=1
 
 # Overridable repository and archive source base URL.
-# Standard OpenWrt SDK builds unpack release archives from $(DL_DIR) and support `make package/doona/check FIXUP=1`:
-# before publishing a GitHub Release tag v$(PKG_REAL_VERSION), build offline by running tools/package.sh and
-# tools/package-openwrt.sh (which stages local release/*.tar.gz into the SDK's $(DL_DIR)), or override
-# DOONA_DIST_DIR=/absolute/path/to/dist to copy a local Vite dist directory directly without touching $(DL_DIR).
+# Archive downloads (and `Download/doona-*`) are enabled when FIXUP=1, when DOONA_SOURCE_URL is explicitly provided,
+# or when $(DL_DIR)/$(PKG_NAME)-$(PKG_REAL_VERSION).tar.gz is already staged (as tools/package-openwrt.sh does).
+# Before a v$(PKG_REAL_VERSION) GitHub Release tag is published, default local evaluations without a staged archive
+# keep PKG_SOURCE empty so `make -n` or SDK preparation never hits a 404 remote URL; Build/Prepare instead copies
+# DOONA_DIST_DIR (probing $(abspath $(PKG_DIR)/../../../dist) by default) or directs standalone SDK builds to run
+# tools/package.sh && tools/package-openwrt.sh $(PKG_REAL_VERSION) from the repository root.
+DOONA_EXPLICIT_SOURCE_URL:=$(strip $(DOONA_SOURCE_URL))
 DOONA_REPO?=https://github.com/zhonglouisweiwei/doona
 DOONA_SOURCE_URL?=$(DOONA_REPO)/releases/download/v$(PKG_REAL_VERSION)/
 DOONA_DIST_DIR?=
@@ -21,7 +24,14 @@ DOONA_DIST_DIR?=
 FONTS_FILE:=$(PKG_NAME)-fonts-$(PKG_REAL_VERSION).tar.gz
 PRECOMPRESSED_FILE:=$(PKG_NAME)-precompressed-$(PKG_REAL_VERSION).tar.gz
 
+DOONA_USE_ARCHIVE:=
 ifeq ($(strip $(DOONA_DIST_DIR)),)
+ifneq ($(or $(filter 1,$(strip $(FIXUP))),$(DOONA_EXPLICIT_SOURCE_URL),$(wildcard $(DL_DIR)/$(PKG_NAME)-$(PKG_REAL_VERSION).tar.gz)),)
+DOONA_USE_ARCHIVE:=1
+endif
+endif
+
+ifneq ($(DOONA_USE_ARCHIVE),)
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_REAL_VERSION).tar.gz
 PKG_SOURCE_URL:=$(DOONA_SOURCE_URL)
 PKG_HASH:=8c27d815ebd906a5459c5bab1977031738af168a80130d47f344d1afea5f36da
@@ -35,7 +45,7 @@ PKG_MAINTAINER:=Zakkaus <zakk@gentoozh.org>
 
 include $(INCLUDE_DIR)/package.mk
 
-ifeq ($(strip $(DOONA_DIST_DIR)),)
+ifneq ($(DOONA_USE_ARCHIVE),)
 define Download/doona-fonts
 	URL:=$(DOONA_SOURCE_URL)
 	URL_FILE:=$(FONTS_FILE)
@@ -91,7 +101,7 @@ define Package/doona-precompressed/description
   Brotli and gzip copies of doona's text assets, so the engine or a web server can send compressed responses.
 endef
 
-ifeq ($(strip $(DOONA_DIST_DIR)),)
+ifneq ($(DOONA_USE_ARCHIVE),)
 define Build/Prepare
 	( \
 		mkdir -p $(PKG_BUILD_DIR)/web ; \
@@ -107,17 +117,23 @@ define Build/Prepare
 	)
 endef
 else
+DOONA_LOCAL_DIST = $(or $(strip $(DOONA_DIST_DIR)),$(abspath $(PKG_DIR)/../../../dist))
+
 define Build/Prepare
+	if [ ! -f "$(DOONA_LOCAL_DIST)/index.html" ]; then \
+		echo "Missing doona dist assets at $(DOONA_LOCAL_DIST) (and no staged archives in $(DL_DIR))." >&2 ; \
+		echo "Run 'tools/package.sh && tools/package-openwrt.sh $(PKG_REAL_VERSION)' from the repository root to stage release/*.tar.gz into the SDK DL_DIR, or pass DOONA_DIST_DIR=/abs/path/to/dist." >&2 ; \
+		exit 1 ; \
+	fi
 	mkdir -p $(PKG_BUILD_DIR)/web $(PKG_BUILD_DIR)/fonts/fonts $(PKG_BUILD_DIR)/precompressed
-	test -f "$(DOONA_DIST_DIR)/index.html"
-	for entry in "$(DOONA_DIST_DIR)"/*; do \
+	for entry in "$(DOONA_LOCAL_DIST)"/*; do \
 		base="$$(basename "$$entry")" ; \
 		[ "$$base" = "fonts" ] || [ "$$base" = ".vite" ] && continue ; \
 		$(CP) "$$entry" $(PKG_BUILD_DIR)/web/ ; \
 	done
-	[ ! -d "$(DOONA_DIST_DIR)/fonts" ] || $(CP) "$(DOONA_DIST_DIR)/fonts"/* $(PKG_BUILD_DIR)/fonts/fonts/
+	[ ! -d "$(DOONA_LOCAL_DIST)/fonts" ] || $(CP) "$(DOONA_LOCAL_DIST)/fonts"/* $(PKG_BUILD_DIR)/fonts/fonts/
 	for doc in LICENSE LICENSES NOTICE; do \
-		[ ! -e "$(DOONA_DIST_DIR)/../$$doc" ] || $(CP) "$(DOONA_DIST_DIR)/../$$doc" $(PKG_BUILD_DIR)/web/ ; \
+		[ ! -e "$(DOONA_LOCAL_DIST)/../$$doc" ] || $(CP) "$(DOONA_LOCAL_DIST)/../$$doc" $(PKG_BUILD_DIR)/web/ ; \
 	done
 endef
 endif
@@ -149,7 +165,7 @@ define Package/doona-precompressed/install
 	fi
 endef
 
-ifeq ($(strip $(DOONA_DIST_DIR)),)
+ifneq ($(DOONA_USE_ARCHIVE),)
 $(eval $(call Download,doona-fonts))
 $(eval $(call Download,doona-precompressed))
 endif

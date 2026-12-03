@@ -134,7 +134,7 @@ test('shared controls distinguish a held press from hover without moving', async
     ['settings', '.rp-selectbtn:not([disabled])'],
     ['settings', '.rp-btn.accent'],
     ['overview', '.rp-btn:not(.quiet):not(.accent)'],
-    ['rules', '.rp-nav']
+    ['rules', '.rp-hubnav a.rp-btn']
   ]) {
     await page.goto('/#/' + route);
     const control = page.locator(selector).filter({visible: true}).first();
@@ -158,11 +158,11 @@ test('shared controls distinguish a held press from hover without moving', async
 
 test('the backend indicator is a styled control, not a bare button', async ({page}) => {
   await page.goto('/#/activity');
-  const indicator = page.locator('.rp-version');
+  const indicator = page.locator('.gm-top-ribbon .gm-telemetry-pill');
   await expect(indicator).toBeVisible();
   await expect(indicator).toHaveCSS('cursor', 'pointer');
-  expect(await indicator.evaluate(el => getComputedStyle(el).display)).toBe('flex');
-  await expect(indicator.locator('.rp-light')).toBeVisible();
+  expect(await indicator.evaluate(el => getComputedStyle(el).display)).toBe('inline-flex');
+  await expect(indicator.locator('.gm-live-dot')).toBeVisible();
   await indicator.click();
   await expect(page.getByRole('dialog')).toBeVisible();
 });

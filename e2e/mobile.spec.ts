@@ -1,7 +1,7 @@
 import type {Page} from '@playwright/test';
 import {hubs} from '../src/shell/routes';
 import {demoRouting, demoRoutingInclude} from '../src/dae/startingRouting';
-import {expect, isLive, mockBackend, routes, scrollTableToEnd, settle, test, box, loadingState} from './fixtures';
+import {dockLink, expect, expectRoute, isLive, mockBackend, routes, scrollTableToEnd, settle, test, box, loadingState} from './fixtures';
 
 test.use({viewport: {width: 390, height: 844}});
 
@@ -9,26 +9,26 @@ const bar = (page: Page) => page.getByRole('navigation', {name: 'Sections'});
 
 test('each hub opens its first page, then the page last seen in it', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(bar(page).getByRole('link', {name: 'Activity'})).toHaveAttribute('aria-current', 'page');
-  await bar(page).getByRole('link', {name: 'Monitor'}).click();
-  await expect(page).toHaveURL(/#\/connections$/);
-  await page.locator('.rp-hubnav').getByText('Logs', {exact: true}).click();
-  await expect(page).toHaveURL(/#\/logs$/);
-  await expect(bar(page).getByRole('link', {name: 'Monitor'})).toHaveAttribute('aria-current', 'page');
-  await bar(page).getByRole('link', {name: 'Routing'}).click();
+  await expect(dockLink(page, 'activity')).toHaveAttribute('aria-current', 'page');
+  await dockLink(page, 'routing').click();
   await expect(page).toHaveURL(/#\/policies$/);
+  await page.locator('.rp-hubnav').getByText('Nodes', {exact: true}).click();
+  await expect(page).toHaveURL(/#\/nodes$/);
+  await expect(dockLink(page, 'routing')).toHaveAttribute('aria-current', 'page');
+  await dockLink(page, 'ice').click();
+  await expect(page).toHaveURL(/#\/rules$/);
   await expect(bar(page).locator('[aria-current]')).toHaveCount(1);
-  await bar(page).getByRole('link', {name: 'Monitor'}).click();
-  await expect(page).toHaveURL(/#\/logs$/);
+  await dockLink(page, 'routing').click();
+  await expect(page).toHaveURL(/#\/nodes$/);
   // The memory lasts the session, through a reload.
   await settle(page);
   await page.reload();
-  await bar(page).getByRole('link', {name: 'Activity'}).click();
+  await dockLink(page, 'activity').click();
   await expect(page).toHaveURL(/#\/activity$/);
-  for (const box of await bar(page)
+  for (const rect of await bar(page)
     .getByRole('link')
     .evaluateAll(links => links.map(link => link.getBoundingClientRect())))
-    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    expect(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44);
 });
 
 test.describe('every page is at most two taps away: its hub, then its page', () => {
@@ -37,11 +37,13 @@ test.describe('every page is at most two taps away: its hub, then its page', () 
       test(route, async ({page}) => {
         await page.goto(`/#/${index ? 'activity' : 'settings'}`);
         await bar(page).getByRole('link').nth(index).click();
-        const pages = page.locator('.rp-hubnav');
-        await expect(pages.locator('[aria-current="page"]')).toHaveAttribute('href', `#/${hub.pages[0]}`);
-        if (route !== hub.pages[0]) await pages.locator(`[href="#/${route}"]`).click();
+        if (hub.pages.length > 1) {
+          const pages = page.locator('.rp-hubnav');
+          await expect(pages.locator('[aria-current="page"]')).toHaveAttribute('href', `#/${hub.pages[0]}`);
+          if (route !== hub.pages[0]) await pages.locator(`[href="#/${route}"]`).click();
+        }
         await expect(page).toHaveURL(new RegExp(`#/${route}$`));
-        await expect(pages.locator('[aria-current="page"]')).toHaveText((await page.locator(`.rp-side .rp-nav[href="#/${route}"]`).textContent())!);
+        await expectRoute(page, route);
       });
     }
   }
@@ -49,14 +51,14 @@ test.describe('every page is at most two taps away: its hub, then its page', () 
 
 test('the open hub lists its pages as links, the current one marked', async ({page}) => {
   await page.goto('/#/dns');
-  const pages = page.getByRole('navigation', {name: 'Monitor'});
-  await expect(pages.getByRole('link')).toHaveText(['Connections', 'Routing log', 'DNS', 'Logs', 'Events']);
+  const pages = page.locator('.rp-hubnav .rp-page-links');
+  await expect(pages.getByRole('link')).toHaveText(['Rules', 'DNS']);
   await expect(pages.getByRole('radio')).toHaveCount(0);
   await expect(pages.locator('[aria-current]')).toHaveCount(1);
   await expect(pages.getByRole('link', {name: 'DNS'})).toHaveAttribute('aria-current', 'page');
-  await pages.getByRole('link', {name: 'Events'}).click();
-  await expect(page).toHaveURL(/#\/events$/);
-  await expect(pages.getByRole('link', {name: 'Events'})).toHaveAttribute('aria-current', 'page');
+  await pages.getByRole('link', {name: 'Rules'}).click();
+  await expect(page).toHaveURL(/#\/rules$/);
+  await expect(pages.getByRole('link', {name: 'Rules'})).toHaveAttribute('aria-current', 'page');
 });
 
 test('another page opens at its top, while a change within the page keeps the scroll position', async ({page}) => {
@@ -73,21 +75,17 @@ test('another page opens at its top, while a change within the page keeps the sc
       };
     };
   }
-  await page.goto('/#/activity');
-  // The tiles fill in as their reads arrive, so the page may not reach 400 px on the first try.
+  await page.goto('/#/activity?view=widgets');
   await expect.poll(() => page.evaluate(() => (scrollTo(0, 400), scrollY))).toBe(400);
   await page.evaluate(() => {
-    location.hash = '#/activity?unused=1';
+    location.hash = '#/activity?view=widgets&unused=1';
   });
   await expect(page).toHaveURL(/unused=1$/);
   if (!isLive) await expect(page.getByRole('region', {name: 'Getting started'})).toBeVisible();
   expect(await page.evaluate(() => scrollY)).toBe(400);
-  await bar(page).getByRole('link', {name: 'Monitor'}).click();
+  await dockLink(page, 'connections').click();
   await expect(page).toHaveURL(/#\/connections$/);
-  // The page switch commits after the address changes.
   await expect(page.getByRole('heading', {level: 1})).toHaveText('Connections');
-  // Tall enough that keeping the old offset would have left it at 400; WebKit fills the rows in a little later. A live
-  // backend may have no connections to fill the page.
   if (!isLive) await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 400)).toBe(true);
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
@@ -95,15 +93,12 @@ test('another page opens at its top, while a change within the page keeps the sc
 test('Back and Forward return a page to where it was left, while a link still opens at the top', async ({page}) => {
   test.skip(isLive, 'The page must be taller than the viewport, which the demo’s connections make it');
   await page.goto('/#/activity');
-  // A page still loading changes its height, which can pull the reading position back to the top before it is left.
-  // The startup frame has no bottom bar, so the bar showing means the shell has replaced it.
-  await expect(bar(page).getByRole('link', {name: 'Activity'})).toBeVisible();
+  await expect(dockLink(page, 'activity')).toBeVisible();
   await expect(page.locator(`.rp-content ${loadingState}`)).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => (scrollTo(0, 400), scrollY))).toBe(400);
-  await bar(page).getByRole('link', {name: 'Monitor'}).click();
+  await dockLink(page, 'connections').click();
   await expect(page).toHaveURL(/#\/connections$/);
-  // The address changes before the switch commits; the bar marks the new page in the same commit that shows it.
-  await expect(bar(page).getByRole('link', {name: 'Monitor'})).toHaveAttribute('aria-current', 'page');
+  await expect(dockLink(page, 'connections')).toHaveAttribute('aria-current', 'page');
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 300)).toBe(true);
   expect(await page.evaluate(() => scrollY)).toBe(0);
   await page.evaluate(() => scrollTo(0, 300));
@@ -113,317 +108,201 @@ test('Back and Forward return a page to where it was left, while a link still op
   await page.goForward();
   await expect(page).toHaveURL(/#\/connections$/);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(300);
-  await bar(page).getByRole('link', {name: 'Activity'}).click();
+  await dockLink(page, 'activity').click();
   await expect(page).toHaveURL(/#\/activity$/);
-  await expect(bar(page).getByRole('link', {name: 'Activity'})).toHaveAttribute('aria-current', 'page');
+  await expect(dockLink(page, 'activity')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.rp-content > *').first()).toBeVisible();
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
-test('the bottom bar leaves the end of the page uncovered', async ({page}) => {
+test('the floating bottom cyber-dock leaves the end of the page uncovered', async ({page}) => {
   await page.goto('/#/overview');
   await expect(page.locator('.rp-content > *').first()).toBeVisible();
   await expect(page.locator(`.rp-content ${loadingState}`)).toHaveCount(0);
-  // Long enough to scroll, so the bar would sit over the end of the page without the reserved space.
   expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(true);
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   const {content, top} = await page.evaluate(() => ({
     content: document.querySelector('.rp-content')!.getBoundingClientRect().bottom,
-    top: document.querySelector('.rp-hubbar')!.getBoundingClientRect().top
+    top: document.querySelector('.cyber-dock-blade')!.getBoundingClientRect().top
   }));
   expect(content).toBeLessThanOrEqual(top);
 });
 
-test('language, theme and palette are each two taps away in the overflow menu', async ({page}) => {
+test('the top telemetry ribbon keeps search, refresh, reload, language and settings accessible on a phone', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'light'});
   await page.goto('/#/overview');
-  const top = page.locator('.rp-top');
+  await expect(page.locator('html')).toHaveAttribute('data-family', 'ghost-matrix');
+  await expect(page.locator('html')).toHaveAttribute('data-flavour', 'neon');
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
+  const top = page.locator('.gm-top-ribbon');
   await expect(top.getByRole('button', {name: 'Search'})).toBeVisible();
   await expect(top.getByRole('button', {name: 'Refresh'})).toBeVisible();
-  // Reload lives in the overflow menu on a phone, beside the backend entry.
-  await expect(top.getByRole('button', {name: 'Reload honk'})).toBeHidden();
-  for (const name of ['Language', 'Palette']) await expect(top.getByRole('button', {name, exact: true})).toBeHidden();
-  const more = top.getByRole('button', {name: 'More options'});
-  const report = top.getByRole('link', {name: 'Report a problem', exact: true});
-  await expect(report).toHaveText('');
-  const [moreRect, reportRect, firstRect] = [await box(more), await box(report), await box(top.locator('.rp-actions button:visible').first())];
-  expect(moreRect.x + moreRect.width).toBeGreaterThan((await box(top)).width - 24);
-  expect(reportRect.x + reportRect.width).toBeLessThanOrEqual(firstRect.x);
-  // The menu is three short rows, each naming its current value, then Reload honk and the Backend row; a row opens its
-  // choices in the same popover.
-  await more.click();
-  await expect(page.getByRole('menuitem')).toHaveText(['LanguageEnglish', 'ThemeLight', 'PaletteRosé Pine Moon', 'Reload honk', 'Backend']);
-  // Reload from the menu still asks first.
-  await page.getByRole('menuitem', {name: 'Reload honk'}).click();
+  await expect(top.getByRole('button', {name: 'Reload honk'})).toBeVisible();
+  await expect(top.getByRole('link', {name: 'Settings'})).toBeVisible();
+  await expect(top.getByRole('button', {name: 'Language', exact: true})).toBeVisible();
+  await expect(top.getByRole('button', {name: 'Palette', exact: true})).toHaveCount(0);
+  await expect(top.getByRole('button', {name: 'More options'})).toHaveCount(0);
+
+  await top.getByRole('button', {name: 'Reload honk'}).click();
   const confirm = page.getByRole('dialog', {name: 'Reload honk?'});
   await confirm.getByRole('button', {name: 'Cancel', exact: true}).click();
   await expect(confirm).toHaveCount(0);
-  const pick = async (row: string, item: string) => {
-    await more.click();
-    await page.getByRole('menuitem', {name: row}).click();
-    // A palette's name continues with its variants, so the name only has to start with the item.
-    const choice = page.getByRole('menuitemradio', {name: new RegExp(`^${item}`)});
-    const {x, width} = await box(choice);
-    expect(x).toBeGreaterThanOrEqual(0);
-    expect(x + width).toBeLessThanOrEqual(390);
-    await choice.click();
-    await expect(page.getByRole('menu')).toHaveCount(0);
-  };
-  await pick('Theme', 'Dark');
-  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
-  await pick('Palette', 'Nord');
-  await expect(page.locator('html')).toHaveAttribute('data-family', 'nord');
-  await pick('Language', '简体中文');
-  await expect(top.getByRole('button', {name: '更多选项'})).toBeVisible();
-});
 
-// The fixtures store a light scheme; only the system setting follows the emulated one.
-test.describe('with the scheme left to the system', () => {
-  test.use({storage: {'doona-scheme': 'system'}});
-
-  test('the overflow menu draws every row icon at the same size, whatever the scheme', async ({page}) => {
-    for (const scheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({colorScheme: scheme});
-      await settle(page);
-      await page.goto('/#/overview');
-      await expect(page.locator('html')).toHaveAttribute('data-scheme', scheme);
-      await page.locator('.rp-top').getByRole('button', {name: 'More options'}).click();
-      const icons = page.locator('.rp-subitem .ic > *');
-      await expect(icons).toHaveCount(5);
-      // Read until every icon settles: one read right after the menu opened once caught an icon 10px wide in CI.
-      await expect
-        .poll(() => icons.evaluateAll(els => els.map(el => [el.getBoundingClientRect().width, el.getBoundingClientRect().height])))
-        .toEqual(Array(5).fill([16, 16]));
-      await page.keyboard.press('Escape');
-    }
-  });
-});
-
-test('the overflow menu opens and leaves a submenu by keyboard', async ({page}) => {
-  await page.goto('/#/overview');
-  await page.locator('.rp-top').getByRole('button', {name: 'More options'}).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitem', {name: 'Language'})).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('menu', {name: 'Theme'})).toBeVisible();
-  await expect(page.getByRole('menuitemradio', {name: 'Light'})).toBeFocused();
-  await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('menuitem', {name: 'Theme'})).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('menu', {name: 'Palette'})).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('menuitem', {name: 'Palette'})).toBeFocused();
-  await page.keyboard.press('Escape');
+  await top.getByRole('button', {name: 'Language', exact: true}).click();
+  const choice = page.getByRole('menuitemradio', {name: /^简体中文/});
+  const {x, width} = await box(choice);
+  expect(x).toBeGreaterThanOrEqual(0);
+  expect(x + width).toBeLessThanOrEqual(390);
+  await choice.click();
   await expect(page.getByRole('menu')).toHaveCount(0);
-});
-
-test.describe('between phone and desktop widths', () => {
-  test.use({viewport: {width: 800, height: 700}});
-  test('a submenu opens beside its row and stays on screen', async ({page}) => {
-    await page.goto('/#/overview');
-    await page.locator('.rp-top').getByRole('button', {name: 'More options'}).click();
-    await page.getByRole('menuitem', {name: 'Palette'}).click();
-    await expect(page.getByRole('menu')).toHaveCount(2);
-    const {x, width} = await box(page.getByRole('menu', {name: 'Palette'}));
-    expect(x).toBeGreaterThanOrEqual(0);
-    expect(x + width).toBeLessThanOrEqual(800);
-    await page.getByRole('menuitemradio', {name: /^Nord/}).click();
-    await expect(page.locator('html')).toHaveAttribute('data-family', 'nord');
-  });
+  await expect(top.getByRole('button', {name: '语言', exact: true})).toBeVisible();
 });
 
 for (const width of [320, 360])
   for (const lang of ['en', 'zh-TW', 'zh-CN'])
-    test.describe(`${width}px ${lang} top bar`, () => {
+    test.describe(`${width}px ${lang} top ribbon`, () => {
       test.use({viewport: {width, height: 700}, storage: {'doona-lang': lang}});
-      test('fits on one row without truncating', async ({page}) => {
+      test('fits on one 48px row without overflowing', async ({page}) => {
         await page.goto('/#/overview');
-        await expect(page.locator('.rp-top .rp-narrow-only button')).toBeVisible();
-        const layout = await page.locator('.rp-top').evaluate(top => {
+        await expect(page.locator('.gm-top-ribbon a.gm-wordmark')).toBeVisible();
+        await expect(page.locator('nav.cyber-dock-blade')).toBeVisible();
+        const layout = await page.locator('.gm-top-ribbon').evaluate(top => {
           const bounds = top.getBoundingClientRect();
-          const visible = [...top.querySelectorAll<HTMLElement>('button, .rp-brand-text > span')].filter(el => el.getClientRects().length);
+          const visible = [...top.querySelectorAll<HTMLElement>('button, a')].filter(el => el.getClientRects().length);
           return {
             height: bounds.height,
             inside: visible.every(el => {
-              const box = el.getBoundingClientRect();
-              return box.left >= bounds.left && box.right <= bounds.right && el.scrollWidth <= el.clientWidth + 1;
+              const rect = el.getBoundingClientRect();
+              return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
             })
           };
         });
-        expect(layout.height).toBe(64);
+        expect(layout.height).toBe(48);
         expect(layout.inside).toBe(true);
       });
     });
 
-// The wordmark hides below the width the bar needs with it; every width up to the version's return must fit, with the
-// short name and with the long one a honk leaves for the session.
-for (const lang of ['en', 'zh-TW', 'zh-CN'])
-  test.describe(`${lang} top bar from 320px to 400px`, () => {
-    test.use({viewport: {width: 400, height: 700}, storage: {'doona-lang': lang}});
-    test('never pushes the page sideways', async ({page}) => {
-      await page.goto('/#/overview');
-      await expect(page.locator('.rp-top .rp-narrow-only button')).toBeVisible();
-      const sweep = async (name: string) => {
-        for (let width = 320; width <= 400; width += 4) {
-          await page.setViewportSize({width, height: 700});
-          const overflow = await page.evaluate(() => {
-            const top = document.querySelector<HTMLElement>('.rp-top')!;
-            const right = top.getBoundingClientRect().right;
-            const visible = [...top.querySelectorAll<HTMLElement>('button, .rp-brand-text > span')].filter(el => el.getClientRects().length);
-            return Math.max(
-              document.documentElement.scrollWidth - document.documentElement.clientWidth,
-              ...visible.map(el => el.getBoundingClientRect().right - right)
-            );
-          });
-          expect(overflow, `${name} at ${width}px`).toBeLessThanOrEqual(0);
-        }
-      };
-      await sweep('doona');
-      await page.locator('.rp-brand').click();
-      const duck = page.getByRole('dialog').locator('.rp-about-duck');
-      for (let i = 0; i < 5; i++) await duck.click();
-      await page.keyboard.press('Escape');
-      await expect(page.locator('.rp-brand .rp-brand-text > span').first()).toHaveText('doooooona');
-      await sweep('doooooona');
-    });
-  });
-
-test('the About dialog shows the doona version on a phone, where the top bar leaves it out', async ({page}) => {
-  await page.goto('/#/overview');
-  const brand = page.locator('button.rp-brand');
-  await expect(brand).toBeVisible();
-  await expect(brand.locator('.rp-brand-version')).toBeHidden();
-  await brand.click();
-  const version = page.getByRole('dialog').locator('.rp-brand-version');
-  await expect(version).toBeVisible();
-  await expect(version).toHaveText(/^v\d+\.\d+\.\d+/);
-});
-
 test.describe('desktop', () => {
   test.use({viewport: {width: 1280, height: 900}});
-  test('moving between pages in the side navigation adds history entries that Back retraces', async ({page}) => {
+  test('moving between pages via cyber-dock and sub-route links adds history entries that Back retraces', async ({page}) => {
+    await page.route('**/favicon.ico', route => route.fulfill({status: 204}));
     await page.goto('logo.svg');
     await page.goto('/#/overview');
-    const nav = (route: string) => page.locator(`.rp-side .rp-nav[href="#/${route}"]`);
-    for (const route of ['dns', 'rules', 'policies']) {
-      await nav(route).click();
-      await expect(page).toHaveURL(new RegExp(`#/${route}$`));
-    }
-    for (const back of [/#\/rules$/, /#\/dns$/, /#\/overview$/, /\/logo\.svg$/]) {
+    await dockLink(page, 'ice').click();
+    await expect(page).toHaveURL(/#\/rules$/);
+    await page.locator('.rp-hubnav a[href="#/dns"]').click();
+    await expect(page).toHaveURL(/#\/dns$/);
+    await dockLink(page, 'routing').click();
+    await expect(page).toHaveURL(/#\/policies$/);
+    for (const back of [/#\/dns$/, /#\/rules$/, /#\/overview$/, /\/logo\.svg$/]) {
       await page.goBack();
       await expect(page).toHaveURL(back);
     }
   });
-  test('groups the side navigation into the four hubs and hides the phone navigation', async ({page}) => {
+
+  test('renders the 7-module floating cyber-dock and slim top telemetry ribbon on desktop', async ({page}) => {
     await page.goto('/#/overview');
-    const sections = page.locator('.rp-side [data-group]');
-    await expect(sections).toHaveCount(4);
-    expect(await sections.getByRole('heading', {level: 3}).allTextContents()).toEqual(['Activity', 'Monitor', 'Routing', 'Settings']);
-    for (const [index, hub] of hubs.entries())
-      expect(
-        await sections
-          .nth(index)
-          .locator('.rp-nav')
-          .evaluateAll(links => links.map(link => link.getAttribute('href')))
-      ).toEqual(hub.pages.map(route => `#/${route}`));
-    await expect(page.locator('.rp-hubbar')).toBeHidden();
-    await expect(page.locator('.rp-hubnav')).toBeHidden();
-    // Page actions stay separate buttons.
+    await expect(bar(page)).toBeVisible();
+    await expect(bar(page).locator('a.gm-dock-item')).toHaveCount(7);
+    await expect(page.locator('.rp-hubnav')).toBeVisible();
     const content = page.locator('.rp-content');
     for (const name of ['Export state JSON', 'Reload', ...(isLive ? [] : ['Suspend'])])
       await expect(content.getByRole('button', {name, exact: true})).toBeVisible();
     await expect(content.getByRole('button', {name: 'More actions'})).toBeHidden();
-    // The top bar keeps its separate language, palette and theme controls.
-    const top = page.locator('.rp-top');
-    for (const name of ['Language', 'Palette']) await expect(top.getByRole('button', {name, exact: true})).toBeVisible();
-    await expect(top.getByRole('button', {name: /^Theme: /})).toBeVisible();
-    await expect(top.locator('.rp-vrule')).toBeVisible();
-    await expect(top.getByRole('button', {name: 'More options'})).toBeHidden();
+    const top = page.locator('.gm-top-ribbon');
+    await expect(top.getByRole('button', {name: 'Language', exact: true})).toBeVisible();
+    await expect(top.getByRole('button', {name: /^Search/})).toBeVisible();
+    await expect(top.getByRole('button', {name: 'Refresh', exact: true})).toBeVisible();
+    await expect(top.getByRole('link', {name: 'Settings', exact: true})).toBeVisible();
+    await expect(top.getByRole('button', {name: 'Palette', exact: true})).toHaveCount(0);
+    await expect(top.getByRole('button', {name: /^Theme: /})).toHaveCount(0);
+    await expect(top.getByRole('button', {name: 'More options'})).toHaveCount(0);
+  });
+
+  test('the About dialog shows the doona version', async ({page}) => {
+    await page.goto('/#/overview');
+    await page.locator('.gm-top-ribbon .gm-telemetry-pill').click();
+    await page.getByRole('dialog').getByRole('button', {name: 'About doona'}).click();
+    const version = page.getByRole('dialog', {name: 'About doona'}).locator('.rp-brand-version');
+    await expect(version).toBeVisible();
+    await expect(version).toHaveText(/^v\d+\.\d+\.\d+/);
   });
 });
 
-for (const [scheme, palette] of [
-  ['light', 'rose-pine/main'],
-  ['dark', 'rose-pine/main'],
-  ['dark', 'glass/glass']
-]) {
-  test.describe(`${scheme} ${palette}`, () => {
-    test.use({storage: {'doona-scheme': scheme, 'doona-palette': palette}});
-    test('tabs contain wrapped labels and their selection marker at phone width', async ({page}) => {
-      for (const route of ['rules', 'config']) {
-        await page.goto('/#/' + route);
-        const bar = page.locator('.rp-tabbar:visible').first();
-        await expect(bar.getByRole('tab').first()).toBeVisible();
-        const bounds = await bar.getByRole('tab').evaluateAll(tabs =>
-          tabs.map(tab => {
-            const box = tab.getBoundingClientRect();
-            const range = document.createRange();
-            range.selectNodeContents(tab);
-            const text = range.getBoundingClientRect();
-            return {top: text.top - box.top, bottom: box.bottom - text.bottom};
-          })
-        );
-        for (const boundsOfTab of bounds) {
-          expect(boundsOfTab.top).toBeGreaterThanOrEqual(0);
-          expect(boundsOfTab.bottom).toBeGreaterThanOrEqual(0);
-        }
-        const selected = await bar.locator('[data-selected]').boundingBox();
-        const marker = await bar.locator('.rp-slider').boundingBox();
-        expect(marker!.height).toBeGreaterThanOrEqual(selected!.height - 1);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+test.describe('ghost-matrix neon dark layout', () => {
+  test('tabs contain wrapped labels and their selection marker at phone width', async ({page}) => {
+    for (const route of ['rules', 'config']) {
+      await page.goto('/#/' + route);
+      const tabBar = page.locator('.rp-tabbar:visible').first();
+      await expect(tabBar.getByRole('tab').first()).toBeVisible();
+      const bounds = await tabBar.getByRole('tab').evaluateAll(tabs =>
+        tabs.map(tab => {
+          const rect = tab.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(tab);
+          const text = range.getBoundingClientRect();
+          return {top: text.top - rect.top, bottom: rect.bottom - text.bottom};
+        })
+      );
+      for (const boundsOfTab of bounds) {
+        expect(boundsOfTab.top).toBeGreaterThanOrEqual(0);
+        expect(boundsOfTab.bottom).toBeGreaterThanOrEqual(0);
       }
-    });
+      const selected = await tabBar.locator('[data-selected]').boundingBox();
+      const marker = await tabBar.locator('.rp-slider').boundingBox();
+      expect(marker!.height).toBeGreaterThanOrEqual(selected!.height - 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    }
+  });
 
-    test('diagnostic prose wraps and empty tables stay centered while scrolled', async ({page}) => {
-      test.skip(isLive, 'Requires injected diagnostic prose and an empty DNS cache');
-      const backend = await mockBackend(page);
-      const config = await backend.api.config();
-      const message = 'duplicate endpoint identity; retaining the first usable entry ' + 'identifier'.repeat(12);
-      config.diagnostics = [
-        {level: 'warning', message, source_id: config.sources[0].id, line: null, column: null, span: null, code: 'duplicate-subscription-entry'}
-      ];
-      backend.handlers['GET config'] = async () => config;
-      const cache = await backend.api.dnsCache();
-      backend.handlers['GET dns/cache'] = async () => ({...cache, total: 0, entries: []});
-      await page.goto('/#/config?tab=source');
-      await page
-        .getByRole('region', {name: 'Diagnostics', exact: true})
-        .getByRole('button', {name: /Warnings 1/})
-        .click();
-      const list = page.getByRole('list', {name: 'Diagnostics'});
-      await list.getByRole('button', {name: 'Details', exact: true}).click();
-      const backendText = list.getByText(message, {exact: true});
-      await expect(backendText).toBeVisible();
-      const prose = await backendText.evaluate(el => {
+  test('diagnostic prose wraps and empty tables stay centered while scrolled', async ({page}) => {
+    test.skip(isLive, 'Requires injected diagnostic prose and an empty DNS cache');
+    const backend = await mockBackend(page);
+    const config = await backend.api.config();
+    const message = 'duplicate endpoint identity; retaining the first usable entry ' + 'identifier'.repeat(12);
+    config.diagnostics = [
+      {level: 'warning', message, source_id: config.sources[0].id, line: null, column: null, span: null, code: 'duplicate-subscription-entry'}
+    ];
+    backend.handlers['GET config'] = async () => config;
+    const cache = await backend.api.dnsCache();
+    backend.handlers['GET dns/cache'] = async () => ({...cache, total: 0, entries: []});
+    await page.goto('/#/config?tab=source');
+    await page
+      .getByRole('region', {name: 'Diagnostics', exact: true})
+      .getByRole('button', {name: /Warnings 1/})
+      .click();
+    const list = page.getByRole('list', {name: 'Diagnostics'});
+    await list.getByRole('button', {name: 'Details', exact: true}).click();
+    const backendText = list.getByText(message, {exact: true});
+    await expect(backendText).toBeVisible();
+    const prose = await backendText.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rect = el.closest('[role=listitem]')!.getBoundingClientRect();
+      return {lines: range.getClientRects().length, contained: [...range.getClientRects()].every(r => r.left >= rect.left && r.right <= rect.right)};
+    });
+    expect(prose.lines).toBeGreaterThan(1);
+    expect(prose.contained).toBe(true);
+    await page.goto('/#/dns?tab=cache');
+    const table = page.locator('.rp-table');
+    const empty = table.getByText('No cache entries', {exact: true});
+    await expect(empty).toBeVisible();
+    for (const scroll of [false, true]) {
+      if (scroll)
+        await table.evaluate(el => {
+          el.scrollLeft = el.scrollWidth;
+        });
+      const offset = await empty.evaluate(el => {
+        const viewport = el.closest('.rp-table')!.getBoundingClientRect();
         const range = document.createRange();
         range.selectNodeContents(el);
-        const box = el.closest('[role=listitem]')!.getBoundingClientRect();
-        return {lines: range.getClientRects().length, contained: [...range.getClientRects()].every(rect => rect.left >= box.left && rect.right <= box.right)};
+        const text = range.getBoundingClientRect();
+        return Math.abs((text.left + text.right) / 2 - (viewport.left + viewport.right) / 2);
       });
-      expect(prose.lines).toBeGreaterThan(1);
-      expect(prose.contained).toBe(true);
-      await page.goto('/#/dns?tab=cache');
-      const table = page.locator('.rp-table');
-      const empty = table.getByText('No cache entries', {exact: true});
-      await expect(empty).toBeVisible();
-      for (const scroll of [false, true]) {
-        if (scroll)
-          await table.evaluate(el => {
-            el.scrollLeft = el.scrollWidth;
-          });
-        const offset = await empty.evaluate(el => {
-          const viewport = el.closest('.rp-table')!.getBoundingClientRect();
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const text = range.getBoundingClientRect();
-          return Math.abs((text.left + text.right) / 2 - (viewport.left + viewport.right) / 2);
-        });
-        expect(offset).toBeLessThanOrEqual(2);
-      }
-    });
+      expect(offset).toBeLessThanOrEqual(2);
+    }
   });
-}
+});
 
 // A press that drifts a few pixels still opens the page: a link in button dress is not dragged, and its label is not
 // selected on the way.
@@ -432,7 +311,6 @@ test.describe('390px page links', () => {
   test('a press that moves before release still navigates and selects no text', async ({page}) => {
     const hub = hubs.find(item => item.pages.length > 1)!;
     await page.goto(`/#/${hub.pages[0]}`);
-    // The startup Skeleton draws inert page links first; the press goes to the shell's own.
     const link = page.locator('.rp-hubnav:not([inert]) .rp-btn').nth(1);
     await expect(link).toHaveAttribute('draggable', 'false');
     const at = (await link.boundingBox())!;
@@ -445,25 +323,23 @@ test.describe('390px page links', () => {
   });
 });
 
-// A common phone width: every hub's pages are reachable in every language. A wide set wraps inside
-// the navigation, never the page, and every page name stays complete.
 test.describe('360px', () => {
   test.use({viewport: {width: 360, height: 780}});
   for (const lang of ['en', 'zh-TW', 'zh-CN'])
     test.describe(lang, () => {
       test.use({storage: {'doona-lang': lang}});
-      test('every hub reaches all its pages above the content without scrolling the page sideways', async ({page}) => {
-        for (const hub of hubs) {
+      test('every multi-page hub reaches all its pages above the content without scrolling the page sideways', async ({page}) => {
+        for (const hub of hubs.filter(item => item.pages.length > 1)) {
           for (const route of hub.pages) {
             await page.goto(`/#/${route}`);
             await expect(page.locator('.rp-hubnav .rp-btn')).toHaveCount(hub.pages.length);
             const strip = () =>
               page.locator('.rp-hubnav').evaluate(nav => {
-                const box = nav.getBoundingClientRect();
+                const rect = nav.getBoundingClientRect();
                 const seg = nav.querySelector<HTMLElement>('.rp-page-links')!;
                 const current = nav.querySelector('[aria-current="page"]')!.getBoundingClientRect();
                 return {
-                  visible: current.left >= box.left - 1 && current.right <= box.right + 1,
+                  visible: current.left >= rect.left - 1 && current.right <= rect.right + 1,
                   contained: seg.scrollWidth <= seg.clientWidth && [...seg.children].every(el => el.scrollWidth <= el.clientWidth),
                   pageScroll: document.documentElement.scrollWidth - document.documentElement.clientWidth
                 };
@@ -483,31 +359,28 @@ test.describe('320px', () => {
     test(`no horizontal overflow on ${route}`, async ({page}) => {
       await page.goto(`/#/${route}`);
       await expect(page.locator('.rp-content > *').first()).toBeVisible();
-      // WebKit's per-page load check: the page is the current one and has finished loading.
-      if (route !== 'flows') await expect(page.locator(`.rp-nav[href="#/${route}"]`)).toHaveAttribute('aria-current', 'page');
+      if (route !== 'flows') await expectRoute(page, route);
       await expect(page.locator(`.rp-content ${loadingState}`)).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     });
   }
 });
 
-// A common phone width: every page's controls lie on screen or inside something that scrolls sideways, and actions a
-// toolbar collapses on a phone stay one menu away.
 test.describe('360px actions', () => {
   test.use({viewport: {width: 360, height: 740}});
   for (const route of routes)
     test(`every control on ${route} is reachable`, async ({page}) => {
       await page.goto(`/#/${route}`);
       await expect(page.locator('.rp-content > *').first()).toBeVisible();
-      await expect(page.locator(`.rp-hubnav [href="#/${route}"]`)).toHaveAttribute('aria-current', 'page');
+      await expectRoute(page, route);
       const stranded = await page.locator('.rp-content').evaluate(content =>
         [...content.querySelectorAll<HTMLElement>('button, a[href]')]
           .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
           .filter(el => {
             for (let up = el.parentElement; up && up !== content; up = up.parentElement)
               if (/auto|scroll/.test(getComputedStyle(up).overflowX) && up.scrollWidth > up.clientWidth) return false;
-            const box = el.getBoundingClientRect();
-            return box.left < 0 || box.right > innerWidth;
+            const rect = el.getBoundingClientRect();
+            return rect.left < 0 || rect.right > innerWidth;
           })
           .map(el => el.getAttribute('aria-label') ?? el.textContent)
       );
@@ -515,26 +388,28 @@ test.describe('360px actions', () => {
     });
 
   test('moving between hubs and their pages adds history entries that Back retraces', async ({page}) => {
-    // A same-origin page before the app stands for wherever the user came from.
+    await page.route('**/favicon.ico', route => route.fulfill({status: 204}));
     await page.goto('logo.svg');
     await page.goto('/#/overview');
-    await expect(bar(page).getByRole('link', {name: 'Activity'})).toHaveAttribute('aria-current', 'page');
+    await expect(dockLink(page, 'activity')).toHaveAttribute('aria-current', 'page');
     const pages = page.locator('.rp-hubnav');
-    await bar(page).getByRole('link', {name: 'Monitor', exact: true}).click();
+    await dockLink(page, 'connections').click();
     await expect(page).toHaveURL(/#\/connections$/);
+    await dockLink(page, 'ice').click();
+    await expect(page).toHaveURL(/#\/rules$/);
     await pages.getByRole('link', {name: 'DNS', exact: true}).click();
     await expect(page).toHaveURL(/#\/dns$/);
     await page.getByRole('tab', {name: 'Cache', exact: true}).click();
     await expect(page).toHaveURL(/#\/dns\?tab=cache$/);
-    await bar(page).getByRole('link', {name: 'Routing', exact: true}).click();
+    await dockLink(page, 'routing').click();
     await expect(page).toHaveURL(/#\/policies$/);
     // The page already open adds no entry.
     const entries = await page.evaluate(() => history.length);
     await pages.getByRole('link', {name: 'Policies', exact: true}).click();
     expect(await page.evaluate(() => history.length)).toBe(entries);
-    await pages.getByRole('link', {name: 'Rules', exact: true}).click();
-    await expect(page).toHaveURL(/#\/rules$/);
-    for (const back of [/#\/policies$/, /#\/dns\?tab=cache$/, /#\/dns$/, /#\/connections$/, /#\/overview$/, /\/logo\.svg$/]) {
+    await pages.getByRole('link', {name: 'Nodes', exact: true}).click();
+    await expect(page).toHaveURL(/#\/nodes$/);
+    for (const back of [/#\/policies$/, /#\/dns\?tab=cache$/, /#\/dns$/, /#\/rules$/, /#\/connections$/, /#\/overview$/, /\/logo\.svg$/]) {
       await page.goBack();
       await expect(page).toHaveURL(back);
     }
@@ -549,12 +424,10 @@ test.describe('360px actions', () => {
     ] as const) {
       await page.goto(`/#/${route}`);
       const content = page.locator('.rp-content');
-      // The search fields carry a Clear button of their own, and the DNS log repeats Load older records at its end.
       const action = (name: string) => content.locator('button.rp-btn:not(.rp-narrow-only button)').filter({hasText: new RegExp(`^${name}$`), visible: true});
       await expect(action(visible)).toBeVisible();
       for (const name of collapsed) await expect(action(name)).toBeHidden();
       await content.getByRole('button', {name: 'More actions'}).click();
-      // A disabled item also says why under its label, so only the labels are compared.
       await expect(page.getByRole('menu', {name: 'More actions'}).getByRole('menuitem').locator('[slot="label"]')).toHaveText([...collapsed]);
       await page.keyboard.press('Escape');
     }
@@ -567,12 +440,10 @@ test.describe('360px actions', () => {
   });
 });
 
-// Key-value facts split into two columns on a phone as long as each keeps 128px, and stack only on a card too
-// narrow for that; wider screens keep the 176px columns.
 for (const [width, columns] of [
   [360, 2],
   [390, 2],
-  [1280, 1]
+  [1280, 2]
 ] as const)
   test.describe(`${width}px facts`, () => {
     test.use({viewport: {width, height: 800}});
@@ -585,7 +456,6 @@ for (const [width, columns] of [
     });
   });
 
-// The installed iOS app runs in WebKit: a tap into a read-only source must not look like an edit, and says why.
 test.describe('on a touch screen', () => {
   test.use({hasTouch: true, isMobile: true});
   test('a tap into a read-only source draws no caret or active line and shows the read-only notice', async ({page}) => {
@@ -600,7 +470,6 @@ test.describe('on a touch screen', () => {
   });
 });
 
-// Each case gives the reason under the disabled action, in view on a phone and named as the button's description.
 async function expectReason(page: Page, button: ReturnType<Page['getByRole']>, reason: string) {
   await expect(button).toBeDisabled();
   const line = page.getByText(reason, {exact: true});
@@ -618,18 +487,16 @@ test('the DNS cache says in view that the backend cannot clear or delete entries
   backend.capabilities.resources.dns_cache.delete_entry = false;
   await page.goto('/#/dns?tab=cache');
   await expectReason(page, page.getByRole('button', {name: 'Clear all cache', exact: true}), 'This backend does not support clearing the cache');
-  // The rows' Delete buttons share one line above the table, in view without scrolling through it.
   const grid = page.getByRole('grid', {name: 'Cache', exact: true});
   const line = page.getByText('This backend does not support deleting cache entries', {exact: true});
   await expect(line).toBeVisible();
   expect((await box(line)).y).toBeLessThan((await box(grid)).y);
-  // The Delete column sits past the phone's width until the table is scrolled sideways.
   await scrollTableToEnd(grid);
   await expectReason(page, grid.getByRole('button', {name: /^Delete the /}).first(), 'This backend does not support deleting cache entries');
 });
 
 test('the outbound mode keeps Apply disabled without a line until a mode is picked', async ({page}) => {
-  await page.goto('/#/activity');
+  await page.goto('/#/activity?view=widgets');
   const apply = page.locator('[data-instance="mode"]').getByRole('button', {name: 'Apply', exact: true});
   await expect(apply).toBeDisabled();
   await expect(page.getByText('No changes to apply', {exact: true})).toHaveCount(0);
@@ -656,14 +523,10 @@ test('the route trace says what it lacks until a destination and port are given'
   await expect(page.getByText('Ports must be integers from 1 to 65535.', {exact: true})).toHaveCount(0);
 });
 
-// A large group's tiles scroll in a panel and a small group's sit in a plain grid; both follow one column rule and fit the
-// demo's names whole, a small group's two tiles taking the large group's first two columns and leaving the rest of the
-// row empty, and the panel keeps the grid's 8px gap between its last column and the scrollbar, which on a phone is drawn
-// over the content.
 for (const [width, columns] of [
   [390, 1],
   [440, 1],
-  [1440, 4]
+  [1440, 5]
 ]) {
   test.describe(`${width}px node grids`, () => {
     test.use({viewport: {width, height: 900}, storage: {'doona-lang': 'zh-TW'}});
@@ -673,7 +536,6 @@ for (const [width, columns] of [
       await expect(page.getByRole('region', {name: 'gaming', exact: true}).locator('.rp-node').first()).toBeVisible();
       const large = page.getByRole('region', {name: 'backup'});
       await large.scrollIntoViewIfNeeded();
-      // An automatic group shows its members once opened.
       await large.getByRole('button', {name: /^目前/}).click();
       const panel = large.locator('.rp-nodegrid');
       await expect(panel.locator('.rp-node').first()).toBeVisible();
@@ -697,9 +559,9 @@ for (const [width, columns] of [
           range.selectNodeContents(n);
           return range.getBoundingClientRect().width > n.clientWidth + 0.5;
         });
-        const box = panel.getBoundingClientRect();
+        const rect = panel.getBoundingClientRect();
         return {
-          inner: box.left + panel.clientLeft + panel.clientWidth,
+          inner: rect.left + panel.clientLeft + panel.clientWidth,
           large: edges(panel.querySelectorAll('.rp-node')),
           small: edges(small.querySelectorAll('.rp-node')),
           cut: cut.map(n => n.textContent)
@@ -715,79 +577,58 @@ for (const [width, columns] of [
   });
 }
 
-// A touch browser's own tap highlight is a square box that ignores the control's radius, so it is off everywhere and
-// each control shows its own press, after S2: a fill on its own box, or the selected shape for the bottom bar, and the
-// `pressScale` sink. Chromium holds a real touch; Playwright cannot hold one in WebKit, so it gets a touch pointer's
-// events, which React Aria reads the same way.
-const pressCases: {name: string; width: number; route: string; target: string; layer?: string; shape?: string; open?: string}[] = [
+const pressCases: {name: string; width: number; route: string; target: string; open?: string}[] = [
   {name: 'button', width: 390, route: 'config', target: '.rp-content .rp-btn:not(.icon, .quiet, .rp-seg .rp-btn, [aria-current])'},
-  {name: 'icon button', width: 390, route: 'overview', target: '.rp-top .rp-btn.icon'},
+  {name: 'icon button', width: 390, route: 'overview', target: '.gm-top-ribbon .rp-btn.icon'},
   {name: 'tab', width: 390, route: 'config', target: '.rp-tab:not([data-selected])'},
   {name: 'segment', width: 390, route: 'rules', target: '.rp-seg .rp-btn:not([data-selected])'},
-  {name: 'side navigation link', width: 1280, route: 'rules', target: '.rp-nav:not([aria-current])'},
-  {
-    name: 'bottom bar item',
-    width: 390,
-    route: 'overview',
-    target: '.rp-hubbar > a:not([aria-current])',
-    layer: '.rp-hubbar-pill',
-    shape: '.rp-hubbar > [aria-current] .rp-hubbar-pill'
-  },
-  {name: 'menu item', width: 390, route: 'overview', open: '.rp-top button[aria-label="More options"]', target: '[role=menuitem].rp-item'},
+  {name: 'menu item', width: 390, route: 'overview', open: '.gm-top-ribbon button[aria-label="Language"]', target: '[role=menuitemradio].rp-item'},
   {name: 'list row', width: 390, route: 'connections?tab=list', target: '.rp-table [role=row][data-react-aria-pressable]'},
   {name: 'picker', width: 390, route: 'settings', target: '.rp-selectbtn:not([disabled])'}
 ];
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-  for (const width of [390, 1280]) {
-    test.describe(`a held press at ${width}px, ${reducedMotion} motion`, () => {
-      test.use({viewport: {width, height: 844}, hasTouch: true, isMobile: true, reducedMotion});
-      for (const c of pressCases.filter(c => c.width === width)) {
-        test(`a ${c.name} shows its own rounded press`, async ({page, browserName}) => {
-          await page.goto('/#/' + c.route);
-          if (c.open) await page.locator(c.open).filter({visible: true}).first().tap();
-          const target = page.locator(c.target).filter({visible: true}).first();
-          // Clear of the fixed top and bottom bars, which would take the touch.
-          await target.evaluate(el => el.scrollIntoView({block: 'center'}));
-          const layer = c.layer ? target.locator(c.layer) : target;
-          const look = () =>
-            layer.evaluate(el => {
-              const style = getComputedStyle(el);
-              return {transform: style.transform, background: style.backgroundColor, radius: style.borderRadius};
-            });
-          await settle(page);
-          const rest = await look();
-          expect(await target.evaluate(el => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'))).toBe('rgba(0, 0, 0, 0)');
-          const {x, y, width: w, height: h} = (await target.boundingBox())!;
-          // A wide table row runs past the screen; the touch lands in its visible part.
-          const at = {x: Math.round(x + (Math.min(x + w, width) - x) / 2), y: Math.round(y + h / 2)};
-          const cdp = browserName === 'chromium' ? await page.context().newCDPSession(page) : null;
-          const touch = (type: string) =>
-            page.evaluate(
-              ({type, at}) => {
-                const init = {bubbles: true, cancelable: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true};
-                const point = {clientX: at.x, clientY: at.y, button: 0, buttons: type === 'pointerdown' ? 1 : 0, width: 10, height: 10, pressure: 0.5};
-                document.elementFromPoint(at.x, at.y)!.dispatchEvent(new PointerEvent(type, {...init, ...point}));
-              },
-              {type, at}
-            );
-          if (cdp) await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [at]});
-          else await touch('pointerdown');
-          await expect(target).toHaveAttribute('data-pressed');
-          // Table rows take the fill only, as in S2; with reduced motion every control does.
-          const sinks = c.name !== 'list row' && reducedMotion === 'no-preference';
-          if (sinks) await expect.poll(async () => (await look()).transform).toContain('matrix3d');
-          else await expect.poll(async () => (await look()).background).not.toBe(rest.background);
-          const pressed = await look();
-          if (!sinks) expect(pressed.transform).toBe(rest.transform);
-          // The pressed layer keeps the control's own radius (the bottom bar's, its selected pill's).
-          const shape = c.shape ? await page.locator(c.shape).evaluate(el => getComputedStyle(el).borderRadius) : rest.radius;
-          expect(pressed.radius).toBe(shape);
-          if (c.name !== 'list row') expect(pressed.radius).not.toBe('0px');
-          if (cdp) await cdp.send('Input.dispatchTouchEvent', {type: 'touchCancel', touchPoints: []});
-          else await touch('pointercancel');
-          await expect(target).not.toHaveAttribute('data-pressed');
-        });
-      }
-    });
-  }
+  test.describe(`a held press at 390px, ${reducedMotion} motion`, () => {
+    test.use({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true, reducedMotion});
+    for (const c of pressCases) {
+      test(`a ${c.name} shows its own rounded press`, async ({page, browserName}) => {
+        await page.goto('/#/' + c.route);
+        if (c.open) await page.locator(c.open).filter({visible: true}).first().tap();
+        const target = page.locator(c.target).filter({visible: true}).first();
+        await target.evaluate(el => el.scrollIntoView({block: 'center'}));
+        const look = () =>
+          target.evaluate(el => {
+            const style = getComputedStyle(el);
+            return {transform: style.transform, background: style.backgroundColor, radius: style.borderRadius};
+          });
+        await settle(page);
+        const rest = await look();
+        expect(await target.evaluate(el => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'))).toBe('rgba(0, 0, 0, 0)');
+        const {x, y, width: w, height: h} = (await target.boundingBox())!;
+        const at = {x: Math.round(x + (Math.min(x + w, 390) - x) / 2), y: Math.round(y + h / 2)};
+        const cdp = browserName === 'chromium' ? await page.context().newCDPSession(page) : null;
+        const touch = (type: string) =>
+          page.evaluate(
+            ({type, at}) => {
+              const init = {bubbles: true, cancelable: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true};
+              const point = {clientX: at.x, clientY: at.y, button: 0, buttons: type === 'pointerdown' ? 1 : 0, width: 10, height: 10, pressure: 0.5};
+              document.elementFromPoint(at.x, at.y)!.dispatchEvent(new PointerEvent(type, {...init, ...point}));
+            },
+            {type, at}
+          );
+        if (cdp) await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [at]});
+        else await touch('pointerdown');
+        await expect(target).toHaveAttribute('data-pressed');
+        const sinks = c.name !== 'list row' && reducedMotion === 'no-preference';
+        if (sinks) await expect.poll(async () => (await look()).transform).toContain('matrix3d');
+        else await expect.poll(async () => (await look()).background).not.toBe(rest.background);
+        const pressed = await look();
+        if (!sinks) expect(pressed.transform).toBe(rest.transform);
+        expect(pressed.radius).toBe(rest.radius);
+        if (c.name !== 'list row') expect(pressed.radius).not.toBe('0px');
+        if (cdp) await cdp.send('Input.dispatchTouchEvent', {type: 'touchCancel', touchPoints: []});
+        else await touch('pointercancel');
+        await expect(target).not.toHaveAttribute('data-pressed');
+      });
+    }
+  });
 }

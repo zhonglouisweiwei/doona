@@ -189,7 +189,7 @@ test('read-only main configuration keeps the current mode and explains the write
     await route.fulfill({json: responses[path]});
   });
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-version')).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon .gm-telemetry-pill')).toBeVisible();
   const mode = page.getByRole('radiogroup', {name: 'Outbound mode'});
   await expect(mode.getByRole('radio', {name: 'Global', exact: true})).toHaveAttribute('aria-checked', 'true');
   await expect(mode.getByRole('radio', {name: 'Global', exact: true})).toBeDisabled();
@@ -822,7 +822,7 @@ test('an engine whose configuration syntax doona does not write shows no mode an
   const version = await api.version();
   handlers['GET version'] = async () => ({...version, engine: {...version.engine, name: 'other'}});
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-version')).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon .gm-telemetry-pill')).toBeVisible();
   const mode = page.getByRole('radiogroup', {name: 'Outbound mode'});
   await expect(page.getByText('Not provided by this backend', {exact: true}).first()).toBeVisible();
   for (const name of ['Rule', 'Direct', 'Global']) {
@@ -852,17 +852,17 @@ test('the mode card waits for the version before saying the mode is not provided
 });
 
 test('staged mode changes require discard before navigation', async ({page}) => {
-  await page.goto('/#/activity');
+  await page.goto('/#/activity?view=widgets');
   const mode = page.getByRole('radiogroup', {name: 'Outbound mode'});
   await mode.getByRole('radio', {name: 'Direct', exact: true}).click();
-  await page.locator('.rp-nav[href="#/overview"]').click();
+  await page.locator('.rp-hubnav a[href="#/overview"]').click();
   const dialog = page.getByRole('alertdialog', {name: 'Discard changes not applied?'});
   await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
   await expect(mode.getByRole('radio', {name: 'Direct', exact: true})).toHaveAttribute('aria-checked', 'true');
-  await page.locator('.rp-nav[href="#/overview"]').click();
+  await page.locator('.rp-hubnav a[href="#/overview"]').click();
   await dialog.getByRole('button', {name: 'Discard changes', exact: true}).click();
   await expect(page).toHaveURL(/#\/overview$/);
-  await page.locator('.rp-nav[href="#/activity"]').click();
+  await page.goto('/#/activity?view=widgets');
   await expect(mode.getByRole('radio', {name: 'Rule', exact: true})).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('[data-instance="mode"]').getByRole('button', {name: 'Apply', exact: true})).toBeDisabled();
 });

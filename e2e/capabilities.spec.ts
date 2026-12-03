@@ -1,4 +1,4 @@
-import {expect, mockBackend, routes, test, loadingState} from './fixtures';
+import {expect, expectRoute, mockBackend, routes, test, loadingState} from './fixtures';
 import {createMockApi} from '../mock';
 import {ApiError} from '../src/api/error';
 
@@ -6,13 +6,15 @@ test.use({storage: {'doona-mock-profile': 'base'}});
 
 test('unavailable capabilities mark navigation without breaking deep links', async ({page}) => {
   await page.goto('/#/rules');
-  for (const route of ['events', 'rules']) {
-    await expect(page.locator(`.rp-nav[href="#/${route}"]`)).toHaveAttribute('data-unavailable', '');
-  }
-  await expect(page.locator('.rp-nav[href="#/settings"]')).not.toHaveAttribute('data-unavailable', '');
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toBeVisible();
+  await expect(page.locator('.rp-hubnav a[href="#/rules"]')).toHaveAttribute('data-unavailable', '');
+  await expect(page.locator('.gm-top-ribbon a[href="#/settings"]')).toBeVisible();
   await expect(page.locator('.rp-content')).toBeVisible();
   await expect(page).toHaveURL(/#\/rules$/);
+
+  await page.goto('/#/events');
+  await expect(page.locator('.rp-hubnav a[href="#/events"]')).toHaveAttribute('data-unavailable', '');
+  await expect(page.locator('.rp-hubnav a[href="#/settings"]')).not.toHaveAttribute('data-unavailable', '');
+  await expect(page.locator('.rp-hubnav a[href="#/settings"]')).toBeVisible();
 });
 
 test('a non-auth discovery failure stays visible until Retry refreshes capabilities', async ({browser}) => {
@@ -119,14 +121,14 @@ test.describe('first-release backend', () => {
 
   test('the shell marks what the backend lacks and every offered page loads clean', async ({page}) => {
     await page.goto('/#/activity');
-    await expect(page.locator("[data-profile='metrics']")).toBeVisible();
-    await expect(page.locator('.rp-nav')).toHaveCount(routes.length);
-    await expect(page.locator('.rp-nav:not([data-unavailable])')).toHaveText(['Activity', 'System status', 'Connections', 'Settings']);
+    await expect(page.locator('.gm-cockpit-grid')).toBeVisible();
+    await expect(page.locator('nav.cyber-dock-blade a.gm-dock-item')).toHaveCount(7);
+    await expect(page.locator('nav.cyber-dock-blade a.gm-dock-item:not([data-unavailable])')).toHaveCount(3);
     // Every page loads, the offered ones as the current navigation entry and the rest in their unavailable state.
     const offeredPages: readonly string[] = ['activity', 'overview', 'connections', 'settings'];
     for (const route of routes) {
       await page.goto(`/#/${route}`);
-      if (offeredPages.includes(route)) await expect(page.locator('.rp-nav[href="#/' + route + '"]')).toHaveAttribute('aria-current', 'page');
+      if (offeredPages.includes(route)) await expectRoute(page, route);
       await expect(page.locator('.rp-content')).toBeVisible();
     }
     await page.goto('/#/connections?tab=list');

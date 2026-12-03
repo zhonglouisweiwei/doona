@@ -331,11 +331,11 @@ test('navigation releases hover and press when the pointer leaves after a route 
     fulfillStream(route, [{id: 'ready:0', event: 'stream.ready', data: {instance_id: runtime.instance_id, observed_at: runtime.observed_at}}])
   );
   await page.goto('/#/events');
-  const logs = page.locator('.rp-nav[href="#/logs"]');
-  const events = page.locator('.rp-nav[href="#/events"]');
+  const logs = page.locator('.rp-hubnav a[href="#/logs"]');
+  const events = page.locator('.rp-hubnav a[href="#/events"]');
   await logs.click();
   await events.click();
-  await page.locator('.rp-nav[href="#/overview"]').hover();
+  await page.locator('.rp-hubnav a[href="#/settings"]').hover();
   await expect(events).toHaveAttribute('aria-current', 'page');
   for (const attr of ['data-hovered', 'data-pressed', 'data-focus-visible']) await expect(logs).not.toHaveAttribute(attr);
 });

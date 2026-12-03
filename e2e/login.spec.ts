@@ -1,4 +1,4 @@
-import {expect, expectLoadFailures, mockBackend, settle, test, box} from './fixtures';
+import {expect, expectLoadFailures, expectRoute, mockBackend, settle, test, box} from './fixtures';
 import {ApiError} from '../src/api/error';
 
 // The public demo saves a profile on the mock; a saved demo profile signs in with the account it publishes.
@@ -16,14 +16,14 @@ test.describe('the demo', () => {
     await expect(login.getByLabel('Username', {exact: true})).toHaveValue('demo');
     await expect(login.getByLabel('Password', {exact: true})).toHaveValue('demo');
     // Nothing of the shell is drawn before sign-in.
-    await expect(page.locator('.rp-nav')).toHaveCount(0);
+    await expect(page.locator('.gm-dock-item')).toHaveCount(0);
     await Promise.all([page.waitForEvent('load'), login.getByRole('button', {name: 'Sign in', exact: true}).click()]);
-    await expect(page.locator('.rp-nav[href="#/activity"]')).toHaveAttribute('aria-current', 'page');
+    await expectRoute(page, 'activity');
     await expect(page.locator('.rp-login-page')).toHaveCount(0);
     // The session is kept in the browser and survives a reload.
     await settle(page);
     await page.reload();
-    await expect(page.locator('.rp-nav[href="#/activity"]')).toHaveAttribute('aria-current', 'page');
+    await expectRoute(page, 'activity');
   });
 
   test('refuses any other password as a password backend does', async ({page}) => {
@@ -32,10 +32,10 @@ test.describe('the demo', () => {
     await login.getByLabel('Password', {exact: true}).fill('not-the-demo');
     await login.getByRole('button', {name: 'Sign in', exact: true}).click();
     await expect(login.locator('.rp-alert')).toHaveText('The username or password is incorrect.');
-    await expect(page.locator('.rp-nav')).toHaveCount(0);
+    await expect(page.locator('.gm-dock-item')).toHaveCount(0);
   });
 
-  test('switches language and scheme from the sign-in page', async ({page}) => {
+  test('switches language from the sign-in page and locks dark Ghost Matrix theme', async ({page}) => {
     await page.goto('/#/activity');
     const controls = page.locator('.rp-login-controls');
     await controls.getByRole('button', {name: 'Language', exact: true}).click();
@@ -43,64 +43,19 @@ test.describe('the demo', () => {
     const login = page.locator('.rp-login-page');
     await expect(login.getByRole('heading', {level: 1})).toHaveText('登入');
     await expect(login.locator('.rp-login-account')).toHaveText('示範帳號：demo　密碼：demo');
-    await expect(page.locator('html')).toHaveAttribute('data-scheme', 'light');
-    // The same toggle as the top bar: a saved scheme goes back to the system's, which then flips to its opposite.
-    await controls.getByRole('button', {name: '主題：亮色', exact: true}).click();
-    await controls.getByRole('button', {name: '主題：跟隨系統', exact: true}).click();
+    await expect(page.locator('html')).toHaveAttribute('data-family', 'ghost-matrix');
+    await expect(page.locator('html')).toHaveAttribute('data-flavour', 'neon');
     await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
-    await expect(controls.getByRole('button', {name: '主題：暗色', exact: true})).toBeVisible();
   });
 
-  // The three controls are the top bar's quiet icon buttons at the library's size, side by side on one row.
-  test('lines up the sign-in controls at one size', async ({page}) => {
+  test('renders the sign-in language control at M size', async ({page}) => {
     await page.goto('/#/activity');
     const buttons = page.locator('.rp-login-controls').getByRole('button');
-    await expect(buttons).toHaveCount(3);
-    const boxes = await Promise.all((await buttons.all()).map(button => box(button)));
-    for (const {y, height, width} of boxes) {
-      expect(height).toBe(boxes[0]!.height);
-      expect(y).toBe(boxes[0]!.y);
-      expect(width).toBe(height);
-    }
-    for (const button of await buttons.all()) await expect(button).toHaveAttribute('data-size', 'M');
+    await expect(buttons).toHaveCount(1);
+    const rect = await box(buttons.first());
+    expect(rect.width).toBe(rect.height);
+    await expect(buttons.first()).toHaveAttribute('data-size', 'M');
   });
-
-  test('picks a palette from the sign-in page, and the page keeps it after a reload', async ({page}) => {
-    await page.goto('/#/activity');
-    const controls = page.locator('.rp-login-controls');
-    await expect(page.locator('html')).not.toHaveAttribute('data-family', 'nord');
-    await controls.getByRole('button', {name: 'Palette', exact: true}).click();
-    await page.getByRole('menuitemradio', {name: /Nord/}).click();
-    await expect(page.locator('html')).toHaveAttribute('data-family', 'nord');
-    await settle(page);
-    await page.reload();
-    await expect(page.locator('.rp-login-page').getByRole('heading', {level: 1})).toHaveText('Sign in');
-    await expect(page.locator('html')).toHaveAttribute('data-family', 'nord');
-    // The backend settings reached before sign-in draw the top bar, which offers the same menu.
-    await page.locator('.rp-login-page').getByRole('link', {name: 'Change backend URL'}).click();
-    await expect(page.locator('.rp-top').getByRole('button', {name: 'Palette', exact: true})).toBeVisible();
-  });
-
-  // The sign-in page offers the top bar's palette menu: one plain line per palette.
-  for (const viewport of [
-    {width: 1440, height: 920},
-    {width: 390, height: 844}
-  ]) {
-    test(`lists palettes one plain line each at ${viewport.width}px`, async ({page}) => {
-      await page.setViewportSize(viewport);
-      await page.goto('/#/activity');
-      await page.locator('.rp-login-controls').getByRole('button', {name: 'Palette', exact: true}).click();
-      const items = page.getByRole('menuitemradio');
-      await expect(items.locator('.ic, .rp-dot, .rp-swatch')).toHaveCount(0);
-      await expect(items.locator('.desc')).toHaveCount(1);
-      const heights = new Set(await items.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().height))));
-      expect(heights.size).toBe(1);
-      // The whole menu fits the window, so nothing needs scrolling.
-      const menu = await page.getByRole('menu').boundingBox();
-      expect(menu!.y).toBeGreaterThanOrEqual(0);
-      expect(menu!.y + menu!.height).toBeLessThanOrEqual(viewport.height);
-    });
-  }
 
   // One card, centred both ways on a desktop and a phone, with its fields and its action at one height.
   for (const viewport of [
@@ -183,7 +138,7 @@ test('a token typed on the sign-in page signs in to a token backend', async ({pa
   await expect(login.getByRole('heading', {level: 1})).toHaveText('Token required');
   await login.getByLabel('Token', {exact: true}).fill('typed-token');
   await Promise.all([page.waitForEvent('load'), login.getByRole('button', {name: 'Connect', exact: true}).click()]);
-  await expect(page.locator('.rp-nav[href="#/activity"]')).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   await expect(login).toHaveCount(0);
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem('doona-profiles')))!)[0].token).toBe('typed-token');
 });
@@ -225,7 +180,7 @@ test('a mode draft still warns before leaving once a refused read shows the sign
     localStorage.setItem('doona-profiles', JSON.stringify([{id: 'home', name: 'Home', api: location.origin, token: 'saved-token'}]));
     localStorage.setItem('doona-profile', 'home');
   });
-  await page.goto('/#/activity');
+  await page.goto('/#/activity?view=widgets');
   await page.getByRole('radio', {name: 'Global', exact: true}).click();
   await expect(page.locator('[data-instance="mode"]').getByRole('button', {name: 'Apply', exact: true})).toBeEnabled();
   await page.route('**/api/v1/**', route =>
@@ -233,7 +188,7 @@ test('a mode draft still warns before leaving once a refused read shows the sign
   );
   await page.getByRole('button', {name: 'Refresh', exact: true}).click();
   await expect(page.locator('.rp-login-page').getByLabel('Token', {exact: true})).toBeVisible();
-  await expect(page.locator('.rp-nav')).toHaveCount(0);
+  await expect(page.locator('.gm-dock-item')).toHaveCount(0);
   const prompt = page.waitForEvent('dialog');
   await page.close({runBeforeUnload: true});
   const dialog = await prompt;

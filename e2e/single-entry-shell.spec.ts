@@ -1,79 +1,20 @@
 import {expect, mockBackend, test, box} from './fixtures';
 import {writeMode} from '../src/dae/outboundMode';
 
-const issues = 'https://github.com/Zakkaus/doona/issues';
-
-for (const width of [1440, 390]) {
-  for (const [lang, label] of [
-    ['en', 'Report a problem'],
-    ['zh-CN', '报告问题'],
-    ['zh-TW', '回報問題']
-  ] as const) {
-    test.describe(`${width}px ${lang} report button`, () => {
-      test.use({viewport: {width, height: 900}, storage: {'doona-lang': lang}});
-      test('is an icon-only link to the issue tracker at the start of the top bar actions, and About has no report links', async ({page}) => {
-        await mockBackend(page);
-        await page.goto('/#/activity');
-        const top = page.locator('.rp-top');
-        const report = top.getByRole('link', {name: label, exact: true});
-        await expect(report).toHaveCount(1);
-        await expect(report).toBeInViewport();
-        await expect(report).toHaveAttribute('href', issues);
-        await expect(report).toHaveAttribute('target', '_blank');
-        await expect(report).toHaveAttribute('rel', 'noopener noreferrer');
-        await expect(report).toHaveText('');
-        await expect(report.locator('svg')).toBeVisible();
-        // The same size as the icon buttons beside it, and the first of the bar's actions.
-        const [link, neighbour] = [await box(report), await box(top.locator('.rp-actions button:visible').first())];
-        expect(link.height).toBe(neighbour.height);
-        expect(link.width).toBe(neighbour.width);
-        expect(link.x + link.width).toBeLessThanOrEqual(neighbour.x);
-        await page.context().route('https://github.com/**', route => route.fulfill({body: ''}));
-        const popup = page.waitForEvent('popup');
-        await report.click();
-        const opened = await popup;
-        await expect.poll(() => opened.url()).toBe(issues);
-        await opened.close();
-        await page.locator('button.rp-brand').click();
-        await expect(page.getByRole('dialog').locator(`a[href^="${issues}"]`)).toHaveCount(0);
-      });
-    });
-  }
-}
-
-test('the desktop theme shortcut stays in sync with the appearance editor', async ({page}) => {
+test('the top telemetry ribbon locks Ghost Matrix dark theme and syncs wordmark preference', async ({page}) => {
   await page.emulateMedia({colorScheme: 'light'});
   await page.goto('/#/activity');
-  const top = page.locator('.rp-top');
+  const top = page.locator('.gm-top-ribbon');
   await expect(top.getByRole('button', {name: 'Language', exact: true})).toBeVisible();
-  await expect(top.getByRole('button', {name: 'Palette', exact: true})).toBeVisible();
-  await expect(top.getByRole('link', {name: 'Appearance'})).toHaveCount(0);
+  await expect(top.getByRole('button', {name: 'Palette', exact: true})).toHaveCount(0);
+  await expect(top.getByRole('button', {name: /^Theme:/})).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('data-family', 'ghost-matrix');
+  await expect(page.locator('html')).toHaveAttribute('data-flavour', 'neon');
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
   await page.goto('/#/settings?card=appearance');
   await expect(page).toHaveURL(/#\/settings\?card=appearance$/);
   const card = page.getByRole('region', {name: 'Appearance'});
   await expect(card).toBeFocused();
-  const scheme = card.getByRole('button', {name: /Color scheme$/});
-  await scheme.click();
-  await page.getByRole('option', {name: 'System', exact: true}).click();
-  const theme = top.getByRole('button', {name: /^Theme:/});
-  await theme.hover();
-  await expect(page.getByRole('tooltip')).toHaveText('Theme: System');
-  await theme.focus();
-  await theme.press('Enter');
-  await expect(theme).toBeFocused();
-  await expect(theme).toHaveAccessibleName('Theme: Dark');
-  await expect(scheme).toContainText('Dark');
-  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
-  await theme.press('Space');
-  await expect(theme).toHaveAccessibleName('Theme: System');
-  await expect(scheme).toContainText('System');
-  await scheme.click();
-  await page.getByRole('option', {name: 'Dark', exact: true}).click();
-  await expect(theme).toHaveAccessibleName('Theme: Dark');
-  await expect(top.locator('.rp-icon-stack')).toHaveAttribute('data-dark', 'true');
-  await page.reload();
-  await expect(theme).toHaveAccessibleName('Theme: Dark');
-  await expect(scheme).toContainText('Dark');
   await card.getByRole('button', {name: /Wordmark$/}).click();
   await page.getByRole('option', {name: 'Plain', exact: true}).click();
   await expect(page.locator('html')).toHaveAttribute('data-wordmark', 'plain');
@@ -226,7 +167,7 @@ for (const width of [390, 768]) {
     await expect
       .poll(async () => {
         const button = await box(help);
-        const navigation = await box(page.locator('.rp-hubbar'));
+        const navigation = await box(page.locator('.cyber-dock-blade'));
         return button.y >= 0 && button.y + button.height <= navigation.y;
       })
       .toBe(true);

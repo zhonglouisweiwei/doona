@@ -1,4 +1,4 @@
-import {expect, test} from './fixtures';
+import {expect, expectRoute, test} from './fixtures';
 
 // Every request under a sub-path prefix must be the app's own: assets, fonts, the manifest and its icons.
 test.use({storage: {'doona-api': 'mock', 'doona-lang': 'zh-TW'}, signedIn: 'legacy'});
@@ -11,7 +11,7 @@ test('deep links, fonts and the installed app stay under /ui/', async ({page}) =
 
   await page.goto('/ui/#/activity');
   await expect(page.locator('.rp-content')).toBeVisible();
-  await expect(page.locator('.rp-nav[href="#/activity"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'activity');
   await page.evaluate(() => document.fonts.ready.then(() => true));
   expect(responses.filter(response => response.path.endsWith('.woff2')).length).toBeGreaterThan(0);
 

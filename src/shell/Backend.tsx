@@ -49,6 +49,10 @@ function BackendPopover({backend, honk, popover}: {backend: BackendView; honk: (
   );
 }
 
+export function BackendTrigger({backend, honk, trigger}: {backend: BackendView; honk: () => void; trigger: ReactElement}) {
+  return <BackendPopover backend={backend} honk={honk} popover={{trigger}} />;
+}
+
 // The side navigation's corner, like an editor's remote indicator: the connection's light, then the engine and its version.
 export function BackendIndicator({backend, honk, panel = false}: {backend: BackendView; honk: () => void; panel?: boolean}) {
   return (

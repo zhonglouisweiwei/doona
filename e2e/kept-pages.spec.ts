@@ -1,19 +1,19 @@
 import type {Page, Request} from '@playwright/test';
 import {poll} from '../src/store/cadence';
-import {detail, expect, mockBackend, test} from './fixtures';
+import {detail, expect, expectRoute, mockBackend, navTo, test} from './fixtures';
 
 test.use({viewport: {width: 1440, height: 1000}});
 
 const open = async (page: Page, route: string) => {
-  await page.locator(`.rp-nav[href="#/${route}"]`).click();
-  await expect(page.locator(`.rp-nav[href="#/${route}"]`)).toHaveAttribute('aria-current', 'page');
+  await navTo(page, route);
+  await expectRoute(page, route);
 };
 // The source tab, which a nav link would not open.
 const openSource = async (page: Page) => {
   await page.evaluate(() => {
     location.hash = '#/config?tab=source';
   });
-  await expect(page.locator('.rp-nav[href="#/config"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'config');
 };
 const reads = (requests: Request[], path: string) =>
   requests.filter(request => request.method() === 'GET' && new URL(request.url()).pathname === `/api/v1/${path}`).length;
@@ -61,11 +61,11 @@ test('a discarded draft does not come back on a kept page or ask again from behi
   await page.locator('.cm-content').click();
   await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.insertText('\n# draft to discard');
-  await page.locator('.rp-nav[href="#/connections"]').click();
+  await navTo(page, 'connections');
   const dialog = page.getByRole('alertdialog', {name: 'Discard changes not applied?'});
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', {name: 'Discard changes', exact: true}).click();
-  await expect(page.locator('.rp-nav[href="#/connections"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'connections');
   // The configuration page is kept hidden without a draft, so leaving the next page asks nothing.
   await open(page, 'rules');
   await expect(dialog).toHaveCount(0);
@@ -79,7 +79,7 @@ test('a discarded draft does not come back on a kept page or ask again from behi
   await page.locator('.cm-content').click();
   await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.insertText('\n# second draft');
-  await page.locator('.rp-nav[href="#/rules"]').click();
+  await navTo(page, 'rules');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
   await expect(page.locator('.cm-content')).toContainText('second draft');

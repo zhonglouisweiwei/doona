@@ -1,5 +1,5 @@
-import {memo, useRef, useState} from 'react';
-import {BackendMenuPopover} from '../shell/Backend';
+import {memo, useState} from 'react';
+import {BackendTrigger} from '../shell/Backend';
 import {LanguageMenu} from '../shell/AppearanceControls';
 import {useMode} from '../features/shared/useMode';
 import {ReloadConfirm} from '../features/shared/ReloadConfirm';
@@ -46,8 +46,6 @@ export const TopTelemetryRibbon = memo(function TopTelemetryRibbon({
 }: TopTelemetryRibbonProps) {
   const t = useT();
   const mode = useMode();
-  const backendAnchor = useRef<HTMLSpanElement>(null);
-  const [backendOpen, setBackendOpen] = useState(false);
   const [confirmReload, setConfirmReload] = useState(false);
   const [confirmMode, setConfirmMode] = useState<'global' | 'direct' | null>(null);
 
@@ -71,13 +69,16 @@ export const TopTelemetryRibbon = memo(function TopTelemetryRibbon({
           <span className="gm-wordmark-text">{wordmark}</span>
         </Link>
 
-        <span ref={backendAnchor}>
-          <Button appearance="plain" className="gm-telemetry-pill" data-tone={backend.tone} label={backend.label} onPress={() => setBackendOpen(true)}>
-            <span className="gm-live-dot" data-tone={backend.tone} aria-hidden="true" />
-            <span>{`[ ${t('cockpit.ebpfTelemetry')} · ${backend.text} ]`}</span>
-          </Button>
-          <BackendMenuPopover backend={backend} honk={honk} anchor={backendAnchor} isOpen={backendOpen} onOpenChange={setBackendOpen} />
-        </span>
+        <BackendTrigger
+          backend={backend}
+          honk={honk}
+          trigger={
+            <Button appearance="plain" className="gm-telemetry-pill" data-tone={backend.tone} label={backend.label}>
+              <span className="gm-live-dot" data-tone={backend.tone} aria-hidden="true" />
+              <span>{`[ ${t('cockpit.ebpfTelemetry')} · ${backend.text} ]`}</span>
+            </Button>
+          }
+        />
       </div>
 
       <div className="gm-top-right">

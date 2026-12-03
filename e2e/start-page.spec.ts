@@ -1,4 +1,4 @@
-import {expect, mockBackend, routes, test} from './fixtures';
+import {expect, expectRoute, mockBackend, routes, test} from './fixtures';
 
 const demoProfile = {'doona-profiles': JSON.stringify([{id: 'demo', name: 'Demo', api: 'mock', token: ''}]), 'doona-profile': 'demo'};
 
@@ -43,7 +43,7 @@ test.describe('startup frame', () => {
     await page.goto('/#/dns');
     await expect(page.locator('.rp-content .rp-head h1')).toHaveText('DNS');
     release();
-    await expect(page.locator('nav.rp-side .rp-nav[href="#/dns"]')).toHaveAttribute('aria-current', 'page');
+    await expectRoute(page, 'dns');
   });
 });
 
@@ -59,7 +59,7 @@ test('first-run setup opens Settings and connects to the currently chosen page',
   await expect(page).toHaveURL(/#\/rules$/);
   await expect(page.locator('.rp-login-page')).toBeVisible();
   await Promise.all([page.waitForEvent('load'), page.getByRole('button', {name: 'Sign in', exact: true}).click()]);
-  await expect(page.locator('.rp-nav[href="#/rules"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'rules');
 });
 
 test.describe('saved startup choice', () => {
@@ -73,7 +73,7 @@ test.describe('saved startup choice', () => {
       await page.goto(url);
       await expect(page.locator('.rp-login-page')).toBeVisible();
       await Promise.all([page.waitForEvent('load'), page.getByRole('button', {name: 'Sign in', exact: true}).click()]);
-      await expect(page.locator(`.rp-nav[href="#/${route}"]`)).toHaveAttribute('aria-current', 'page');
+      await expectRoute(page, route);
       if (route === 'nodes') await expect(page).toHaveURL(/#\/nodes\?tab=latency$/);
     });
   }
@@ -87,7 +87,7 @@ for (const value of ['', 'last', 'unknown', 'rules?tab=dns']) {
       await mockBackend(page);
       await page.goto('/');
       await expect(page).toHaveURL(/#\/activity$/);
-      await expect(page.locator('.rp-nav[href="#/activity"]')).toHaveAttribute('aria-current', 'page');
+      await expectRoute(page, 'activity');
     });
   });
 }

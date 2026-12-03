@@ -1,4 +1,4 @@
-import {expect, test} from './fixtures';
+import {dockLink, expect, navTo, test} from './fixtures';
 import type {Page} from '@playwright/test';
 
 const appendDraft = async (page: Page, text: string) => {
@@ -23,7 +23,7 @@ test('same-route query changes selection through browser history', async ({page}
 
 test('Back after direct hash navigation preserves the guarded history entry', async ({page}) => {
   await page.goto('/#/settings');
-  await expect(page.locator('.rp-nav[href="#/config"]')).toBeVisible();
+  await expect(dockLink(page, 'config')).toBeVisible();
   const position = await page.evaluate(() => history.state.doonaPosition as number);
   await page.evaluate(() => {
     location.hash = '#/config?tab=source';
@@ -46,7 +46,7 @@ test('Back after direct hash navigation preserves the guarded history entry', as
 
 test('navigating to the current address keeps the history position', async ({page}) => {
   await page.goto('/#/settings');
-  await expect(page.locator('.rp-nav[href="#/config"]')).toBeVisible();
+  await expect(dockLink(page, 'config')).toBeVisible();
   const position = await page.evaluate(() => history.state.doonaPosition as number);
   await page.evaluate(() => {
     // Firefox replaces the entry and drops its state when a link targets the current address.
@@ -62,13 +62,13 @@ test('navigating to the current address keeps the history position', async ({pag
 test('discard resets a source draft even when the destination selects the same editor', async ({page}) => {
   await page.goto('/#/config?tab=source&source=src-main');
   await appendDraft(page, 'discard this draft');
-  await page.locator('.rp-nav[href="#/config"]').click();
+  await dockLink(page, 'config').click();
   await page.getByRole('alertdialog').getByRole('button', {name: 'Discard changes', exact: true}).click();
   await expect(page).toHaveURL(/#\/config$/);
   await page.getByRole('tab', {name: 'Config files', exact: true}).click();
   await expect(page.locator('.cm-content')).not.toContainText('discard this draft');
   await appendDraft(page, 'guard this new draft');
-  await page.locator('.rp-nav[href="#/settings"]').click();
+  await navTo(page, 'settings');
   await expect(page.getByRole('alertdialog')).toBeVisible();
 });
 
@@ -79,7 +79,7 @@ test('cancelled Back and Forward restore the cursor without replacing history en
     location.hash = '#/config?tab=source';
   });
   await expect(page.locator('.cm-content')).toBeVisible();
-  await page.locator('.rp-nav[href="#/connections"]').click();
+  await navTo(page, 'connections');
   await expect(page).toHaveURL(/#\/connections$/);
   await page.goBack();
   await appendDraft(page, 'keep until discarded');
@@ -117,7 +117,7 @@ test('Back to an unindexed entry keeps a guarded draft until discard', async ({p
   await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('.cm-content')).toContainText('unindexed history draft');
-  await page.locator('.rp-nav[href="#/settings"]').click();
+  await navTo(page, 'settings');
   await dialog.getByRole('button', {name: 'Discard changes', exact: true}).click();
   await expect(page).toHaveURL(/#\/settings$/);
 });

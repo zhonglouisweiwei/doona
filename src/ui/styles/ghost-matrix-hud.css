@@ -387,6 +387,11 @@ body {
   text-shadow: var(--gm-text-glow-cyan);
 }
 
+.gm-dock-item[data-unavailable],
+.rp-page-links a[data-unavailable] {
+  opacity: 0.45;
+}
+
 .gm-dock-item[data-focus-visible] {
   outline: 2px solid var(--gm-cyan);
   outline-offset: -4px;

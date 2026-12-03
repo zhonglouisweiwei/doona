@@ -13,7 +13,49 @@ export function expectLoadFailures(page: Page, url: RegExp) {
   expectedLoadFailures.set(page, url);
 }
 
-export {routePaths as routes} from '../src/shell/routes';
+import {hubs, routePaths} from '../src/shell/routes';
+
+export {routePaths as routes};
+
+export function hubOf(route: string) {
+  return hubs.find(hub => (hub.pages as readonly string[]).includes(route))?.id ?? route;
+}
+
+export function dockLink(page: Page, routeOrHub: string) {
+  return page.locator(`nav.cyber-dock-blade a.gm-dock-item[data-hub="${hubOf(routeOrHub)}"]`);
+}
+
+export async function navTo(page: Page, route: string) {
+  if (route === 'settings') {
+    const topLink = page.locator('header.gm-top-ribbon a[href="#/settings"]');
+    if (await topLink.isVisible()) {
+      await topLink.click();
+      return;
+    }
+  }
+  const sub = page.locator(`.rp-hubnav a[href="#/${route}"]`);
+  if (await sub.isVisible()) {
+    await sub.click();
+    return;
+  }
+  const dock = dockLink(page, route);
+  const targetHref = await dock.getAttribute('href');
+  await dock.click();
+  if (targetHref !== `#/${route}`) {
+    const subAfter = page.locator(`.rp-hubnav a[href="#/${route}"]`);
+    if (await subAfter.count()) await subAfter.click();
+  }
+}
+
+export async function expectRoute(page: Page, route: string) {
+  await expect(dockLink(page, route)).toHaveAttribute('aria-current', 'page');
+  const hub = hubs.find(item => (item.pages as readonly string[]).includes(route));
+  if (hub && hub.pages.length > 1) {
+    await expect(page.locator(`.rp-hubnav a[href="#/${route}"]`)).toHaveAttribute('aria-current', 'page');
+  } else {
+    await expect(page).toHaveURL(new RegExp(`#/${route}(?:\\?|$)`));
+  }
+}
 
 // Specs that name strings load every catalogue; Node imports JSON only with the type attribute, which Vite 6 does not
 // expand in the app's own loader.
@@ -36,8 +78,10 @@ export const isLive = !!env.DOONA_API;
 export const offered = async (page: Page, route: string) => {
   if (!isLive) return true;
   // The navigation marks nothing until the capabilities arrive.
-  await expect(page.locator('nav.rp-side')).not.toHaveAttribute('aria-busy', 'true');
-  return (await page.locator(`.rp-nav[href="#/${route}"]:not([data-unavailable])`).count()) > 0;
+  await expect(page.locator('nav.cyber-dock-blade')).not.toHaveAttribute('aria-busy', 'true');
+  const sub = page.locator(`.rp-hubnav a[href="#/${route}"]`);
+  if ((await sub.count()) > 0) return (await sub.filter({hasNot: page.locator('[data-unavailable]')}).count()) > 0;
+  return (await dockLink(page, route).and(page.locator(':not([data-unavailable])')).count()) > 0;
 };
 
 // A saved demo profile signs in first, as a password backend does. A spec about something else names the profile to
@@ -88,7 +132,6 @@ export const test = base.extend<{storage: Record<string, string>; signedIn: stri
         for (const [key, value] of Object.entries(values)) if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
       },
       {
-        'doona-scheme': 'light',
         'doona-lang': 'en',
         ...(!widgets ? {'doona-widgets': JSON.stringify({version: 2, items: [], visible: false})} : {}),
         ...live,
@@ -195,28 +238,13 @@ export async function editorText(page: Page) {
   await page.keyboard.press('ControlOrMeta+C');
   return page.evaluate(() => navigator.clipboard.readText());
 }
-// Settings keeps its palette boxes on the Appearance tab: this opens the tab unless it is open, and returns the boxes' group.
-export async function paletteBoxes(page: Page) {
-  const tab = page.getByRole('tab', {name: 'Appearance', exact: true});
-  if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();
-  return page.getByRole('region', {name: 'Appearance', exact: true}).getByRole('listbox', {name: 'Palette'});
-}
-// Every palette family's stylesheet but the default's loads only for its palettes. A spec that switches palettes by
-// writing the root's data attributes links the ones not yet linked first, from the names the first-paint script holds,
-// at the place src/shell/paletteSheet.ts links them. Glass's stays out unless asked for: its specs load it with its
-// wallpaper.
-export async function linkPaletteSheets(_page: Page, _options = {}) {
-  // Single Ghost Matrix Neon-Synth HUD theme is bundled in the main stylesheet.
-}
-// The language and scheme the page takes from its next load.
-export const setAppearance = (page: Page, lang: string, scheme: string) =>
-  page.evaluate(
-    ({lang, scheme}) => {
-      localStorage.setItem('doona-lang', lang);
-      localStorage.setItem('doona-scheme', scheme);
-    },
-    {lang, scheme}
-  );
+// Single Ghost Matrix Neon-Synth HUD theme is bundled in the main stylesheet.
+export async function linkPaletteSheets(_page: Page, _options = {}) {}
+// The language the page takes from its next load (Ghost Matrix is a single dark theme).
+export const setAppearance = (page: Page, lang: string, _scheme?: string) =>
+  page.evaluate(value => {
+    localStorage.setItem('doona-lang', value);
+  }, lang);
 // A reload or offline switch while lazy chunks are still loading cancels them, and the browser logs the cancelled imports.
 // A live backend streams events and logs for as long as the page is open, so the network never idles there; the load
 // event stands in, since the app's chunks come with the pages it opens. Network idle alone is not enough: the idle

@@ -115,30 +115,26 @@ test('clicked node rows leave the keyboard outline on the focused row only', asy
   // The built-in mock answers a selection after a delay, so each click finds the grid busy with the one before.
   await page.setViewportSize({width: 1440, height: 1000});
   await page.goto('/#/policies');
-  for (const palette of ['rose-pine/moon', 'glass/glass']) {
-    await page.evaluate(value => localStorage.setItem('doona-palette', value), palette);
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-family', palette.split('/')[0]);
-    const card = page.getByRole('region', {name: 'proxy', exact: true});
-    await card.getByRole('searchbox', {name: 'Filter nodes'}).fill('-0');
-    const rows = card.getByRole('row');
-    await expect(rows).toHaveCount(5);
-    // Each click starts a selection request; the row it leaves must not keep a focus ring.
-    for (const name of ['sg-01', 'hk-01', 'hk-02']) {
-      const row = card.getByRole('row', {name, exact: true});
-      await row.click();
-      await expect(row).toHaveAttribute('aria-selected', 'true');
-    }
-    // The keyboard brings back any focus ring a row kept from an earlier click.
-    await page.keyboard.press('Home');
-    const stale = rows.and(page.locator('[data-focus-visible]:not([data-focused])'));
-    await expect(stale).toHaveCount(0);
-    const first = card.getByRole('row', {name: 'sg-01', exact: true});
-    await expect(first).toBeFocused();
-    await expect(first).toHaveCSS('outline-style', 'solid');
-    await expect(first).toHaveCSS('outline-width', '2px');
-    for (const name of ['hk-01', 'hk-02', 'jp-01', 'us-01']) await expect(card.getByRole('row', {name, exact: true})).toHaveCSS('outline-style', 'none');
+  await expect(page.locator('html')).toHaveAttribute('data-family', 'ghost-matrix');
+  const card = page.getByRole('region', {name: 'proxy', exact: true});
+  await card.getByRole('searchbox', {name: 'Filter nodes'}).fill('-0');
+  const rows = card.getByRole('row');
+  await expect(rows).toHaveCount(5);
+  // Each click starts a selection request; the row it leaves must not keep a focus ring.
+  for (const name of ['sg-01', 'hk-01', 'hk-02']) {
+    const row = card.getByRole('row', {name, exact: true});
+    await row.click();
+    await expect(row).toHaveAttribute('aria-selected', 'true');
   }
+  // The keyboard brings back any focus ring a row kept from an earlier click.
+  await page.keyboard.press('Home');
+  const stale = rows.and(page.locator('[data-focus-visible]:not([data-focused])'));
+  await expect(stale).toHaveCount(0);
+  const first = card.getByRole('row', {name: 'sg-01', exact: true});
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS('outline-style', 'solid');
+  await expect(first).toHaveCSS('outline-width', '2px');
+  for (const name of ['hk-01', 'hk-02', 'jp-01', 'us-01']) await expect(card.getByRole('row', {name, exact: true})).toHaveCSS('outline-style', 'none');
 });
 
 for (const group of ['gaming', 'proxy']) {
@@ -254,44 +250,42 @@ test('the page note does not promise pinning, which honk groups refuse', async (
 });
 
 // Where a palette sets tone text to body text, the dot still carries the latency tone.
-for (const palette of ['rose-pine/dawn', 'rose-pine/moon'])
-  test(`member latencies carry a tone dot in ${palette}`, async ({page}) => {
-    await page.addInitScript(value => localStorage.setItem('doona-palette', value), palette);
-    await page.goto('/#/policies');
-    const tones = await page
-      .locator('.rp-node .ms')
-      .first()
-      .waitFor()
-      .then(() =>
-        page.$$eval('.rp-node .ms', spans => {
-          const resolve = (name: string) => {
-            const probe = document.createElement('span');
-            probe.style.color = `var(${name})`;
-            document.body.append(probe);
-            const color = getComputedStyle(probe).color;
-            probe.remove();
-            return color;
-          };
-          const expected = {ok: resolve('--rp-positive'), warn: resolve('--rp-notice'), err: resolve('--rp-negative')};
-          return spans
-            .map(span => {
-              const tone = (['ok', 'warn', 'err'] as const).find(name => span.classList.contains(name));
-              const dot = getComputedStyle(span, '::before');
-              return tone
-                ? {tone, dot: dot.backgroundColor, want: expected[tone], size: [dot.display, parseFloat(dot.width), parseFloat(dot.height)] as const}
-                : null;
-            })
-            .filter(item => item !== null);
-        })
-      );
-    expect(tones.length).toBeGreaterThan(0);
-    for (const {tone, dot, want, size} of tones) {
-      expect(dot, tone).toBe(want);
-      // A dot that is not drawn would carry the colour all the same.
-      expect(size[0], tone).not.toBe('none');
-      expect(Math.min(size[1], size[2]), tone).toBeGreaterThan(0);
-    }
-  });
+test('member latencies carry a tone dot in Ghost Matrix', async ({page}) => {
+  await page.goto('/#/policies');
+  const tones = await page
+    .locator('.rp-node .ms')
+    .first()
+    .waitFor()
+    .then(() =>
+      page.$$eval('.rp-node .ms', spans => {
+        const resolve = (name: string) => {
+          const probe = document.createElement('span');
+          probe.style.color = `var(${name})`;
+          document.body.append(probe);
+          const color = getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        };
+        const expected = {ok: resolve('--rp-positive'), warn: resolve('--rp-notice'), err: resolve('--rp-negative')};
+        return spans
+          .map(span => {
+            const tone = (['ok', 'warn', 'err'] as const).find(name => span.classList.contains(name));
+            const dot = getComputedStyle(span, '::before');
+            return tone
+              ? {tone, dot: dot.backgroundColor, want: expected[tone], size: [dot.display, parseFloat(dot.width), parseFloat(dot.height)] as const}
+              : null;
+          })
+          .filter(item => item !== null);
+      })
+    );
+  expect(tones.length).toBeGreaterThan(0);
+  for (const {tone, dot, want, size} of tones) {
+    expect(dot, tone).toBe(want);
+    // A dot that is not drawn would carry the colour all the same.
+    expect(size[0], tone).not.toBe('none');
+    expect(Math.min(size[1], size[2]), tone).toBeGreaterThan(0);
+  }
+});
 
 test('a group check URL is edited in its dialog, refused inline when unsafe', async ({page}) => {
   const {requests} = await mockBackend(page);

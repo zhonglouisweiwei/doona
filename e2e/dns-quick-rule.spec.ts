@@ -1,4 +1,4 @@
-import {detail, expect, mockBackend, test, rejectedReload, setupIncludedRouting} from './fixtures';
+import {detail, expect, mockBackend, navTo, test, rejectedReload, setupIncludedRouting} from './fixtures';
 import {createMockApi} from '../mock';
 
 type Page = import('@playwright/test').Page;
@@ -114,7 +114,7 @@ test('Query again from another page opens DNS Query and runs the query there', a
   await dialogOf(page).getByRole('button', {name: 'Apply', exact: true}).click();
   const toast = page.locator('.rp-toast.positive', {hasText: 'New rule is in effect'});
   await expect(toast).toBeVisible();
-  await page.locator('.rp-nav[href="#/settings"]').click();
+  await navTo(page, 'settings');
   await expect(page.locator('#settings-backend')).toBeVisible();
   await toast.getByRole('button', {name: 'Query again', exact: true}).click();
   await expect(page).toHaveURL(/#\/dns\?tab=query&domain=example\.org&type=A$/);

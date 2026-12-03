@@ -71,7 +71,7 @@ test('a first visit creates the administrator and continues with its session', a
   const form = page.locator('.rp-login-page');
   await expect(form.getByRole('heading')).toHaveText('Create the administrator');
   // Nothing behind the form works before sign-in, so the shell is not drawn around it.
-  await expect(page.locator('.rp-nav')).toHaveCount(0);
+  await expect(page.locator('.gm-dock-item')).toHaveCount(0);
   await form.getByLabel('Username', {exact: true}).fill('admin');
   await form.getByLabel('Password', {exact: true}).fill('correct horse battery');
   await form.getByLabel('Confirm password', {exact: true}).fill('correct horse batterx');
@@ -100,7 +100,7 @@ test('a first visit creates the administrator and continues with its session', a
   await Promise.all([page.waitForEvent('load'), form.getByRole('button', {name: 'Create and sign in'}).click()]);
   expect(state.attempts).toEqual([{path: 'setup', body: {username: 'admin', password: 'correct horse battery'}, authorization: undefined}]);
   await expect(page.locator('.rp-login-page')).toHaveCount(0);
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
 });
 
 test('login reports wrong credentials, then signs in; a refused session asks again', async ({page}) => {
@@ -118,7 +118,7 @@ test('login reports wrong credentials, then signs in; a refused session asks aga
   await expect(refusal).toBeFocused();
   await form.getByLabel('Password', {exact: true}).fill('correct horse battery');
   await Promise.all([page.waitForEvent('load'), form.getByRole('button', {name: 'Sign in'}).click()]);
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   // The backend ends the session (restart, logout elsewhere): the next load asks to sign in and says why.
   state.token = 'hnk1_other';
   await settle(page);
@@ -187,7 +187,7 @@ test('a password sign-in lasts across tabs until it is signed out', async ({page
   await form.getByLabel('Username', {exact: true}).fill('admin');
   await form.getByLabel('Password', {exact: true}).fill('correct horse battery');
   await Promise.all([page.waitForEvent('load'), form.getByRole('button', {name: 'Sign in'}).click()]);
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   // A new tab, like a browser opened again later, starts signed in.
   const opened = async () => {
     const tab = await page.context().newPage();
@@ -196,7 +196,7 @@ test('a password sign-in lasts across tabs until it is signed out', async ({page
     return tab;
   };
   const second = await opened();
-  await expect(second.locator('.rp-nav').first()).toBeVisible();
+  await expect(second.locator('.gm-dock-item').first()).toBeVisible();
   await expect(second.locator('.rp-login-page')).toHaveCount(0);
   await second.close();
   await page.goto('/#/settings');

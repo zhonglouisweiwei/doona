@@ -1,4 +1,4 @@
-import {box, expect, faults, mockBackend, setAppearance, settle, test, moreAction, expectHiddenPagesIdle} from './fixtures';
+import {box, dockLink, expect, expectRoute, faults, mockBackend, navTo, setAppearance, settle, test, moreAction, expectHiddenPagesIdle} from './fixtures';
 
 test.use({viewport: {width: 1440, height: 900}});
 
@@ -31,7 +31,7 @@ test.describe(() => {
     await page.getByRole('tabpanel', {name: 'Records', exact: true}).getByRole('button', {name: 'Close', exact: true}).click();
     await expect(page).toHaveURL(/#\/flows\?tab=records$/);
     await expect(page.locator('.rp-panel:visible')).toHaveCount(0);
-    await page.locator('.rp-nav[href="#/settings"]').click();
+    await navTo(page, 'settings');
     await expect(page.locator('main h1')).toHaveText('Settings');
     await expect(page.locator('.rp-page').filter({visible: false})).not.toHaveCount(0);
     await expectHiddenPagesIdle(page, requests, /\/flows(?:\/|$)/);
@@ -86,7 +86,7 @@ test('old rules and flows addresses open the flows page on the matching tab', as
   await page.goto('/#/rules?tab=map&by=client');
   await expect(page).toHaveURL(/#\/flows\?tab=map&by=client$/);
   await expect(tab('Map')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.rp-nav[href="#/flows"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'flows');
   await page.goto('/#/rules?tab=flows&id=flow-1');
   await expect(page).toHaveURL(/#\/flows\?tab=records&id=flow-1$/);
   await expect(page.locator('.rp-table [aria-selected="true"]')).toHaveAttribute('data-key', 'flow-1');
@@ -168,7 +168,7 @@ test.describe('flows unavailable', () => {
   test('direct flow link renders without browser errors', async ({page}) => {
     await page.goto('/#/flows');
     await expect(page.locator('.rp-content')).toBeVisible();
-    await expect(page.locator('.rp-nav[href="#/flows"]')).toHaveAttribute('data-unavailable', '');
+    await expect(dockLink(page, 'flows')).toHaveAttribute('data-unavailable', '');
     await expect(page).toHaveURL(/#\/flows$/);
   });
 });

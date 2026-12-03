@@ -1,7 +1,7 @@
 import type {Page, Route} from '@playwright/test';
 import {ApiError} from '../src/api/error';
 import type {createMockApi} from '../mock';
-import {downloadText, expect, expectLoadFailures, faults, test, fulfillAccepted, mockBackend, box} from './fixtures';
+import {dockLink, downloadText, expect, expectLoadFailures, expectRoute, faults, navTo, test, fulfillAccepted, mockBackend, box} from './fixtures';
 import {sha256} from '../src/api/hash';
 import {honkConfig} from '../src/api/engines/honkConfig';
 import {readSubscriptionEntries} from '../src/dae/subscriptions';
@@ -345,9 +345,9 @@ test('the level filter narrows the diagnostics list, each level counted', async 
 test.describe('without configuration readback', () => {
   test.use({storage: {'doona-mock-profile': 'base'}});
 
-  test('the page is hidden from navigation and says so when opened', async ({page}) => {
+  test('the page is marked unavailable in navigation and says so when opened', async ({page}) => {
     await page.goto('/#/config');
-    await expect(page.locator('.rp-nav[href="#/config"]')).toHaveAttribute('data-unavailable', '');
+    await expect(dockLink(page, 'config')).toHaveAttribute('data-unavailable', '');
     await expect(page.locator('.rp-content')).toContainText('This backend does not provide this page');
   });
 });
@@ -520,9 +520,9 @@ test('leaving the editor aborts validation before any replacement', async ({page
   const validating = page.waitForRequest('**/config/validate');
   await page.getByRole('button', {name: 'Apply', exact: true}).click();
   await validating;
-  await page.locator('.rp-nav[href="#/settings"]').click();
+  await navTo(page, 'settings');
   await page.getByRole('alertdialog').getByRole('button', {name: 'Discard changes', exact: true}).click();
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'settings');
   release();
   await handled;
   await expect(page.locator('.rp-toast.positive')).toHaveCount(0);

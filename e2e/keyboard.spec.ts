@@ -3,7 +3,7 @@ import {expect, isLive, mockBackend, test} from './fixtures';
 
 test('search shortcut moves focus into a dismissible dialog', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   await page.keyboard.press('Control+K');
   const dialog = page.locator('.rp-dialog');
   await expect(dialog).toBeVisible();
@@ -12,15 +12,15 @@ test('search shortcut moves focus into a dismissible dialog', async ({page}) => 
   await expect(dialog).toBeHidden();
 });
 
-test('tab order reaches the first navigation link', async ({page}) => {
+test('tab order reaches the navigation links', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
-  // Allow header controls, but fail if navigation is skipped or starts midway.
-  for (let tabs = 0; tabs < 12; tabs++) {
+  await expect(page.locator('.rp-hubnav a').first()).toBeVisible();
+  // Allow top ribbon controls, then Tab reaches the sub-route navigation first.
+  for (let tabs = 0; tabs < 20; tabs++) {
     await page.keyboard.press('Tab');
-    if (await page.locator('.rp-nav:focus').count()) break;
+    if (await page.locator('.rp-hubnav a:focus').count()) break;
   }
-  await expect(page.locator('.rp-nav').first()).toBeFocused();
+  await expect(page.locator('.rp-hubnav a').first()).toBeFocused();
 });
 
 test('shortcut help and page sequences respect focus and the sequence deadline', async ({page}) => {
@@ -80,7 +80,7 @@ test('the shortcut help fits a 1280x720 window, and g d and g v open DNS and Eve
 
 test('g r opens Rules instead of refreshing, while a lone r still refreshes', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator("[data-profile='metrics']")).toBeVisible();
+  await expect(page.locator('.gm-cockpit-grid')).toBeVisible();
   await page.keyboard.press('g');
   await page.keyboard.press('r');
   await expect(page).toHaveURL(/#\/rules$/);
@@ -92,7 +92,7 @@ test('g r opens Rules instead of refreshing, while a lone r still refreshes', as
 
 test('/ on a page without a filter field cancels a pending g', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator("[data-profile='metrics']")).toBeVisible();
+  await expect(page.locator('.gm-cockpit-grid')).toBeVisible();
   await expect(page.locator('.rp-content input[type="search"]')).toHaveCount(0);
   await page.keyboard.press('g');
   await page.keyboard.press('/');
@@ -104,7 +104,7 @@ test('/ on a page without a filter field cancels a pending g', async ({page}) =>
 });
 
 test('chart data tooltips are reachable without pointer interaction', async ({page}) => {
-  await page.goto('/#/activity');
+  await page.goto('/#/activity?view=widgets');
   const traffic = page.getByRole('region', {name: 'Traffic', exact: true});
   const chart = traffic.getByRole('application');
   await chart.focus();
@@ -139,7 +139,7 @@ test('an all-zero outbound donut has no tooltip target and becomes interactive w
     ...outbounds,
     outbounds: outbounds.outbounds.map(row => ({...row, download_bytes: idle ? '0' : '100'}))
   });
-  await page.goto('/#/activity');
+  await page.goto('/#/activity?view=widgets');
   const donut = page.locator('[data-module=outbounds] .rp-donut');
   const image = donut.getByRole('img', {name: 'Outbound downloads', exact: true});
   await expect(image).toBeVisible();
@@ -165,7 +165,7 @@ test('slash focuses the page filter and r refreshes everything', async ({page}) 
   await page.goto('/#/connections?tab=list');
   const filter = page.locator('.rp-content input[type="search"]').first();
   await expect(filter).toBeVisible();
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   await page.keyboard.press('/');
   await expect(filter).toBeFocused();
   await filter.fill('10.0');
@@ -191,13 +191,13 @@ test('idle traffic has distinct fractional rate labels', async ({page}) => {
     ...history,
     samples: history.samples.map(sample => ({...sample, upload_bytes_per_second: '0', download_bytes_per_second: '0'}))
   });
-  await page.goto('/#/activity');
+  await page.goto('/#/activity?view=widgets');
   const traffic = page.getByRole('region', {name: 'Traffic', exact: true});
   await expect(traffic.locator('.rp-area-y-ticks text')).toHaveText(['600 B/s', '1.2 KB/s']);
 });
 
 test('charts are named and icon buttons show their tooltip on keyboard focus', async ({page}) => {
-  await page.goto('/#/activity');
+  await page.goto('/#/activity?view=widgets');
   // Empty donuts are named images; charts with data are keyboard applications.
   await expect(page.getByRole('application', {name: 'Traffic', exact: true})).toBeVisible();
   await page.locator('[data-module=memory]').scrollIntoViewIfNeeded();
@@ -208,9 +208,12 @@ test('charts are named and icon buttons show their tooltip on keyboard focus', a
     await expect(donut).toHaveAccessibleName('Outbound downloads');
     await expect(donut).toHaveAttribute('role', (await donut.locator('path').count()) ? 'application' : 'img');
   }
-  await page.locator('.rp-search').focus();
+  await page
+    .locator('.gm-top-ribbon')
+    .getByRole('button', {name: /^Search/})
+    .focus();
   await page.keyboard.press('Tab');
-  await expect(page.locator('.rp-actions :is(a, button)[aria-label]:focus')).toHaveCount(1);
+  await expect(page.locator('.gm-top-ribbon button[aria-label]:focus')).toHaveCount(1);
   await expect(page.getByRole('tooltip')).toBeVisible();
 });
 

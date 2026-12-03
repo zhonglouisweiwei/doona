@@ -274,7 +274,7 @@ for (const {width, height, walked} of walks) {
       gates.startup.resolve();
       let held: Block[] = [];
       if (chunk) {
-        await expect(page.locator('nav.rp-side')).not.toHaveAttribute('aria-busy', 'true');
+        await expect(page.locator('nav.cyber-dock-blade')).not.toHaveAttribute('aria-busy', 'true');
         await expect(page.locator('.rp-content .rp-head h1')).toBeAttached();
         await expectSeen(page, 'code loading');
         held = await settled(page);

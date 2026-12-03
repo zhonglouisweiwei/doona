@@ -1,4 +1,4 @@
-import {expect, loadCatalogues, settle, test, settleFrames} from './fixtures';
+import {expect, loadCatalogues, navTo, settle, test, settleFrames} from './fixtures';
 import type {BrowserContext, Page} from '@playwright/test';
 import {translate} from '../src/i18n';
 
@@ -113,7 +113,7 @@ test('the mock backend is cached on first use rather than installed up front', a
   const offline = await page.reload();
   expect(offline?.headers()['x-doona-sw']).toBe('hit');
   // The shell renders only once its backend has loaded.
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon a[href="#/settings"]')).toBeVisible();
 });
 
 test('an English visit caches only English and starts offline in it', async ({context, browserName}) => {
@@ -141,7 +141,7 @@ test('an English visit caches only English and starts offline in it', async ({co
   await context.setOffline(true);
   const offline = await page.reload();
   expect(offline?.headers()['x-doona-sw']).toBe('hit');
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toContainText('Settings');
+  await expect(page.locator('.gm-top-ribbon a[href="#/settings"]')).toHaveAttribute('aria-label', 'Settings');
 });
 
 test('a page served for a missing fonts/README is neither cached nor taken for the font archive', async ({context, browserName}) => {
@@ -154,7 +154,7 @@ test('a page served for a missing fonts/README is neither cached nor taken for t
   // The second load goes through the worker, which must not keep the page under the README's name.
   await page.reload();
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon a[href="#/settings"]')).toBeVisible();
   await settle(page);
   const cached = await page.evaluate(async () => {
     const paths: string[] = [];
@@ -203,7 +203,7 @@ test('after an update the new build caches only the language in use and starts o
   const offline = await page.reload();
   expect(offline?.headers()['x-doona-sw']).toBe('hit');
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon a[href="#/settings"]')).toBeVisible();
   expect(fetched.filter(path => unused.test(path))).toEqual([]);
 });
 
@@ -222,7 +222,7 @@ async function takeOver(context: BrowserContext, page: Page, current: boolean) {
   await settle(page);
   await page.reload();
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon a[href="#/settings"]')).toBeVisible();
   // A chunk request that restarts the old build while the new one swaps it out keeps it running: Chromium stops an
   // idle worker that DevTools is attached to, as Playwright's is, only while that swap is pending. So the new build
   // would wait minutes for it.
@@ -258,7 +258,7 @@ test('a new build taking over offers Reload, which loads it', async ({context, p
   const loaded = page.waitForEvent('load');
   await reload.click();
   await loaded;
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon a[href="#/settings"]')).toBeVisible();
   await expect(notice).toHaveCount(0);
 });
 
@@ -285,7 +285,7 @@ test('a worker that does not report its build is taken for a new one', async ({c
   await settle(page);
   await page.reload();
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon a[href="#/settings"]')).toBeVisible();
   await page.waitForLoadState('networkidle');
   // A rollback to a release from before workers reported their build.
   await context.addCookies([{name: 'doona-pwa-legacy', value: '1', domain: '127.0.0.1', path: '/ui/sw.js'}]);
@@ -308,7 +308,7 @@ test('a new build taking over before the catalogue loads is announced in the rea
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await settle(page);
   await page.reload();
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon a[href="#/settings"]')).toBeVisible();
   await page.waitForLoadState('networkidle');
   // A new deploy renames the catalogue, so the reloaded page fetches it past the old build's cache; it is held
   // there while the new build takes over.
@@ -347,7 +347,7 @@ test('an early install offer is consumed on dismissal and failures are reported'
     Object.assign(event, {prompt: async () => {}, userChoice: Promise.resolve({outcome: 'dismissed'})});
     dispatchEvent(event);
   });
-  await page.locator('.rp-nav[href="#/settings"]').click();
+  await navTo(page, 'settings');
   const install = page.getByRole('button', {name: 'Install as an app', exact: true});
   await install.click();
   await expect(install).toBeHidden();

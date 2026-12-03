@@ -1,7 +1,7 @@
 import type {Locator} from '@playwright/test';
 import {sha256} from '../src/api/hash';
 import {ApiError} from '../src/api/error';
-import {expect, test, mockBackend, moreAction, settleFrames, expectLoadFailures} from './fixtures';
+import {expect, expectRoute, test, mockBackend, moreAction, navTo, settleFrames, expectLoadFailures} from './fixtures';
 
 test.use({viewport: {width: 1440, height: 1000}});
 
@@ -32,7 +32,7 @@ test('source drafts survive cancelled sidebar and hash navigation', async ({page
   await page.locator('.cm-content').click();
   await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.insertText('\n# draft that must survive');
-  await page.locator('.rp-nav[href="#/connections"]').click();
+  await navTo(page, 'connections');
   const dialog = page.getByRole('alertdialog', {name: 'Discard changes not applied?'});
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', {name: 'Cancel', exact: true}).click();
@@ -43,7 +43,7 @@ test('source drafts survive cancelled sidebar and hash navigation', async ({page
   });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', {name: 'Discard changes', exact: true}).click();
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'settings');
 });
 
 test('source editing stays frozen through validation and save', async ({page}) => {
@@ -113,7 +113,7 @@ for (const all of [false, true]) {
     await expect(page).toHaveURL(/connections\?id=1$/);
     // A pending confirmation covers the page; its Cancel abandons the bulk close.
     if (all) await page.getByRole('alertdialog').getByRole('button', {name: 'Cancel', exact: true}).click();
-    await page.locator('.rp-nav[href="#/settings"]').click();
+    await navTo(page, 'settings');
     await expect(page.locator('[name=api]')).toBeVisible();
     release();
     await settleFrames(page);
@@ -434,11 +434,11 @@ test('cancelled runtime saves do not announce success and keep editing frozen un
   await card.getByRole('button', {name: 'Apply', exact: true}).click();
   await saving;
   await expect(records).toBeDisabled();
-  await page.locator('.rp-nav[href="#/connections"]').click();
+  await navTo(page, 'connections');
   const discard = page.getByRole('alertdialog', {name: 'Discard changes not applied?'});
   await discard.getByRole('button', {name: 'Cancel', exact: true}).click();
   await expect(records).toHaveValue('512');
-  await page.locator('.rp-nav[href="#/connections"]').click();
+  await navTo(page, 'connections');
   await discard.getByRole('button', {name: 'Discard changes', exact: true}).click();
   await expect(page).toHaveURL(/#\/connections$/);
   release();
@@ -476,7 +476,7 @@ test('runtime drafts survive a changed poll and explicit discard loads the curre
   await expect(card.getByRole('alert')).toContainText('your draft was kept');
   await card.getByRole('button', {name: 'Discard changes', exact: true}).click();
   await expect(records).toHaveValue('2048');
-  await page.locator('.rp-nav[href="#/connections"]').click();
+  await navTo(page, 'connections');
   await expect(page).toHaveURL(/#\/connections$/);
 });
 

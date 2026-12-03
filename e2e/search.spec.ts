@@ -10,7 +10,7 @@ const open = async (page: import('@playwright/test').Page, text: string) => {
 
 test('search reaches tabs and cards, not only pages', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   let dialog = await open(page, 'config files');
   await dialog.getByRole('option', {name: /Config files/}).click();
   await expect(page).toHaveURL(/#\/config\?tab=source$/);
@@ -24,7 +24,7 @@ test('search reaches tabs and cards, not only pages', async ({page}) => {
 
 test('search opens a node in its source, a group on its card, a subscription and a config source', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   let dialog = await open(page, 'jp-01');
   await dialog.getByRole('option', {name: /^jp-01/}).click();
   await expect(page).toHaveURL(/#\/nodes\?provider=inline&q=jp-01&node=[^&]+$/);
@@ -44,7 +44,7 @@ test('search opens a node in its source, a group on its card, a subscription and
 
 test('search finds a routing rule by its condition and lands on its row', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   const dialog = await open(page, 'telegram');
   // The connection to api.telegram.org is a hit too; the rule is the one that names its outbound in its description.
   const hit = dialog.getByRole('option', {name: /domain\(geosite:telegram\)/}).filter({hasText: /→ telegram/});
@@ -58,7 +58,7 @@ test('search finds a routing rule by its condition and lands on its row', async 
 
 test('search opens a connections tab, and a DNS rule condition on its marked row', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   let dialog = await open(page, 'traffic');
   await dialog.getByRole('option', {name: /^Traffic/}).click();
   await expect(page).toHaveURL(/#\/connections\?tab=traffic$/);
@@ -80,21 +80,19 @@ test('search opens a connections tab, and a DNS rule condition on its marked row
 
 test("search finds a Settings field by another language's label and focuses it", async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
-  const dialog = await open(page, '配色');
-  await dialog.getByRole('option', {name: /^Palette/}).click();
-  await expect(page).toHaveURL(/#\/settings\?card=appearance&field=palette$/);
-  await expect(page.locator('[data-setting="palette"]').getByRole('option', {selected: true})).toBeFocused();
-  await expect(page.locator('[data-setting="palette"] .rp-select-box[data-selected]')).toBeInViewport();
-  // From Settings' General tab, the hit opens the Appearance tab and lands on the selected box all the same.
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
+  const dialog = await open(page, '字標');
+  await dialog.getByRole('option', {name: /^Wordmark/}).click();
+  await expect(page).toHaveURL(/#\/settings\?card=appearance&field=wordmark$/);
+  await expect(page.locator('[data-setting="wordmark"] button')).toBeFocused();
+  // From Settings' General tab, the hit opens the Appearance tab and focuses the field all the same.
   await page.goto('/#/settings');
   await page.reload();
   const tab = page.getByRole('tab', {name: 'Appearance', exact: true});
   await expect(tab).toHaveAttribute('aria-selected', 'false');
-  await (await open(page, 'palette')).getByRole('option', {name: /^Palette/}).click();
+  await (await open(page, 'wordmark')).getByRole('option', {name: /^Wordmark/}).click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('[data-setting="palette"]').getByRole('option', {selected: true})).toBeFocused();
-  await expect(page.locator('[data-setting="palette"] .rp-select-box[data-selected]')).toBeInViewport();
+  await expect(page.locator('[data-setting="wordmark"] button')).toBeFocused();
 });
 
 test('search respects destination capabilities, preserves loose-node ownership and qualifies partial results', async ({page}) => {
@@ -148,7 +146,7 @@ test('search respects destination capabilities, preserves loose-node ownership a
 
 test('search results are reached with arrow keys while the field keeps focus', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   const dialog = await open(page, 'config files');
   const field = dialog.locator('input');
   await expect(field).toBeFocused();
@@ -186,7 +184,7 @@ test('search reads live connection addresses, node and group names, and availabl
   });
   await page.goto('/#/connections?q=no-such-connection');
   // The shortcut only works once the shell has mounted its key handler.
-  await expect(page.getByRole('button', {name: /^Search pages/})).toBeVisible();
+  await expect(page.locator('.gm-top-ribbon').getByRole('button', {name: 'Search'})).toBeVisible();
   await page.keyboard.press('Control+K');
   const dialog = page.getByRole('dialog');
   for (const query of ['live-search.example', '198.51.100.42', '192.0.2.42']) {
@@ -214,7 +212,7 @@ test('search reads live connection addresses, node and group names, and availabl
 
 test('an empty search says what it looked through, so a domain with no live connection is not read as absent', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav').first()).toBeVisible();
+  await expect(page.locator('.gm-dock-item').first()).toBeVisible();
   const dialog = await open(page, 'pixiv.net');
   await expect(dialog.getByRole('option')).toHaveCount(0);
   await expect(dialog.locator('.rp-empty')).toHaveText(

@@ -1,5 +1,5 @@
 import {test as browserTest, type Page} from '@playwright/test';
-import {expect, expectLoadFailures, loadCatalogues, mockBackend, moreAction, test} from './fixtures';
+import {expect, expectLoadFailures, expectRoute, loadCatalogues, mockBackend, moreAction, navTo, test} from './fixtures';
 import {translate} from '../src/i18n';
 import {capabilities} from '../mock/fixtures';
 
@@ -81,8 +81,8 @@ browserTest('paints a frame during discovery, then selects the hosted backend an
     return route.fulfill(challenge);
   });
   await page.goto('/');
-  await expect(page.locator('.rp-top .rp-brand')).toBeVisible();
-  await expect(page.locator('.rp-nav')).toHaveCount(0);
+  await expect(page.locator('.gm-top-ribbon .gm-wordmark')).toBeVisible();
+  await expect(page.locator('.gm-dock-item')).toHaveCount(0);
   expect(backendRequests).toBe(0);
   release();
   await expect(page.getByRole('heading', {name: 'Token required'})).toBeVisible();
@@ -118,7 +118,7 @@ test('saving mock reloads and restores the default activity route', async ({page
   await page.goto('/#/');
   await expect(page.locator('.rp-login-page')).toContainText('Demo account: demo');
   await Promise.all([page.waitForEvent('load'), page.getByRole('button', {name: 'Sign in', exact: true}).click()]);
-  await expect(page.locator('.rp-nav[href="#/activity"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'activity');
 });
 
 test('a first run offers the demo data instead of profile tools and saves it as a profile', async ({page}) => {
@@ -194,7 +194,7 @@ test('navigation cancels a connection probe without a timeout toast', async ({pa
   const request = page.waitForRequest('**/slow-backend/api');
   await page.getByRole('button', {name: t('settings.test'), exact: true}).click();
   await request;
-  await page.locator('.rp-nav[href="#/connections"]').click();
+  await navTo(page, 'connections');
   await page.getByRole('alertdialog', {name: 'Discard changes not applied?'}).getByRole('button', {name: 'Discard changes', exact: true}).click();
   await expect(page.getByRole('heading', {name: 'Connections', exact: true})).toBeVisible();
   resolve();
@@ -277,9 +277,10 @@ browserTest('a backend that answers 401 takes its token on the sign-in page', as
 
 test('five taps on the duck honk, and the header wears the long name for the session', async ({page}) => {
   await page.goto('/#/activity');
-  const brand = page.locator('.rp-brand .rp-brand-text > span').first();
-  await expect(brand).toHaveText('doona');
-  await page.locator('.rp-brand').click();
+  const brand = page.locator('.gm-wordmark-text');
+  await expect(brand).toHaveText('GHOST // DOONA');
+  await page.locator('.gm-top-ribbon .gm-telemetry-pill').click();
+  await page.getByRole('dialog').getByRole('button', {name: 'About doona', exact: true}).click();
   const duck = page.getByRole('dialog', {name: 'About doona', exact: true}).getByRole('button', {name: 'Pet me', exact: true});
   const night = duck.locator('img.night');
   await expect(night).not.toHaveAttribute('src');
@@ -288,7 +289,7 @@ test('five taps on the duck honk, and the header wears the long name for the ses
   await painting;
   await expect.poll(() => night.evaluate(img => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0)).toBe(true);
   for (let i = 1; i < 4; i++) await duck.click();
-  await expect(brand).toHaveText('doona');
+  await expect(brand).toHaveText('GHOST // DOONA');
   await duck.click();
   await expect(page.getByText('Honk!', {exact: true})).toBeVisible();
   await expect(brand).toHaveText('doooooona');
@@ -296,11 +297,12 @@ test('five taps on the duck honk, and the header wears the long name for the ses
   await expect(brand).toHaveText('doooooona');
 });
 
-test('an unknown stored palette falls back to the supported moon palette', async ({page}) => {
+test('an unknown stored theme value falls back to Ghost Matrix Neon-Synth HUD', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('doona-palette', 'unknown/palette'));
   await page.goto('/#/settings');
   await expect(page.locator('html')).toHaveAttribute('data-family', 'ghost-matrix');
   await expect(page.locator('html')).toHaveAttribute('data-flavour', 'neon');
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
 });
 
 test('locks Ghost Matrix Neon-Synth HUD single dark theme across reloads', async ({page}) => {

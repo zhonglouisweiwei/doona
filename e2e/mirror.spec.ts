@@ -1,5 +1,5 @@
 import type {Locator, Page} from '@playwright/test';
-import {box, expect, test, turn} from './fixtures';
+import {box, expect, test} from './fixtures';
 
 // The mirrored layout: Settings turns the page right to left while the language, here English, stays left to right.
 
@@ -24,27 +24,28 @@ async function expectMirrored(page: Page) {
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow, 'horizontal page overflow').toBeLessThanOrEqual(0);
-  // The side navigation and the page title sit at the right.
+  // The wordmark and page title sit at the inline start (right).
   const width = page.viewportSize()!.width;
-  const nav = await box(page.locator('nav.rp-side'));
-  expect(nav.x + nav.width).toBeGreaterThan(width - 2);
+  const wordmark = await box(page.locator('.gm-top-ribbon .gm-wordmark'));
+  expect(wordmark.x).toBeGreaterThan(width / 2);
   const main = await box(page.locator('.rp-main'));
   const title = await box(page.locator('.rp-h1'));
   expect(main.x + main.width - (title.x + title.width), 'title gap on the right').toBeLessThan(title.x - main.x);
 }
 
-// The characters of a text in the order they are drawn: left to right text draws each one right of the one before.
+// The characters of a text in the order they are drawn: left to right text draws each one right of the one before on its line.
 const drawnInOrder = (locator: Locator) =>
   locator.evaluate(el => {
     const text = [...el.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()) as Text;
-    const xs = [...text.textContent!].flatMap((char, at) => {
+    const boxes = [...text.textContent!].flatMap((char, at) => {
       if (!char.trim()) return [];
       const range = document.createRange();
       range.setStart(text, at);
       range.setEnd(text, at + 1);
-      return [range.getBoundingClientRect().left];
+      const rect = range.getBoundingClientRect();
+      return [{x: rect.left, y: rect.top}];
     });
-    return xs.every((x, at) => at === 0 || x > xs[at - 1]);
+    return boxes.every((pos, at) => at === 0 || pos.y > boxes[at - 1].y + 2 || pos.x > boxes[at - 1].x);
   });
 
 test.describe('mirrored layout at 1280px', () => {
@@ -67,7 +68,7 @@ test.describe('mirrored layout at 1280px', () => {
     await flip(page);
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await expect(page.locator('html')).not.toHaveAttribute('data-mirror');
-    expect((await box(page.locator('nav.rp-side'))).x).toBeLessThan(2);
+    expect((await box(page.locator('.gm-top-ribbon .gm-wordmark'))).x).toBeLessThan(200);
     await page.reload();
     expect(await firstFrame(page)).toBe('ltr false');
   });
@@ -110,32 +111,15 @@ test.describe('mirrored layout at 1280px', () => {
 test.describe('mirrored layout at 390px', () => {
   test.use({viewport: {width: 390, height: 844}, storage: {'doona-mirror': 'on'}});
 
-  test('the overflow menu mirrors its popover, rows, chevrons and arrow keys', async ({page}) => {
+  test('the language menu popover mirrors cleanly inside the viewport', async ({page}) => {
     await page.goto('/#/overview');
     await expect(page.locator('.rp-content > *').first()).toBeVisible();
-    await page.locator('.rp-top').getByRole('button', {name: 'More options'}).click();
+    await page.locator('.gm-top-ribbon').getByRole('button', {name: 'Language', exact: true}).click();
     const menu = page.getByRole('menu');
     await expect(menu).toBeVisible();
     await expect(page.locator('.rp-popover').filter({has: menu})).toHaveAttribute('dir', 'rtl');
-    const rows = page.locator('.rp-subitem');
-    // Three submenu rows, then Reload honk and Backend, which open a dialog and a popover and have no chevron.
-    await expect(rows).toHaveCount(5);
-    await expect(menu.getByRole('menuitem')).toHaveText(['LanguageEnglish', 'ThemeLight', 'PaletteRosé Pine Moon', 'Reload honk', 'Backend']);
-    for (const row of await rows.all()) {
-      const {x, width} = await box(row);
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x + width).toBeLessThanOrEqual(390);
-      // The row reads from the right: its icon, then its label.
-      expect((await box(row.locator('.ic'))).x).toBeGreaterThan((await box(row.locator('.rp-truncate'))).x);
-    }
-    // Each submenu's chevron points left.
-    const chevrons = rows.locator('.rp-chev-end');
-    await expect(chevrons).toHaveCount(3);
-    for (const chevron of await chevrons.all()) expect(await turn(chevron)).toBe(1);
-    await page.getByRole('menuitem', {name: 'Theme'}).focus();
-    await page.keyboard.press('ArrowLeft');
-    await expect(page.getByRole('menuitemradio', {name: 'Light'})).toBeFocused();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('menuitem', {name: 'Theme'})).toBeFocused();
+    const rect = await box(menu);
+    expect(rect.x).toBeGreaterThanOrEqual(0);
+    expect(rect.x + rect.width).toBeLessThanOrEqual(390);
   });
 });

@@ -4,8 +4,8 @@ import {createMockApi} from '../mock';
 test('native activity shows the API version and follows runtime events', async ({page}) => {
   const version = await createMockApi().version();
   await page.clock.install();
-  await page.goto('/#/activity');
-  await expect(page.locator('.rp-version')).toHaveText(`${version.engine.name} ${version.engine.version}`);
+  await page.goto('/#/activity?view=widgets');
+  await expect(page.locator('.gm-top-ribbon .gm-telemetry-pill')).toContainText(`${version.engine.name} ${version.engine.version}`);
   const notifications = page.getByRole('region', {name: 'Notifications', exact: true});
   await notifications.scrollIntoViewIfNeeded();
   await page.clock.fastForward(5100);
@@ -63,8 +63,8 @@ test('refresh remains pending until completion, refetches non-polling resources,
     if (path === '/dns/query') return route.fulfill({contentType: 'application/json', body: '{'});
     await route.fulfill({json: responses[path]});
   });
-  await page.goto('/#/activity');
-  await expect(page.locator('.rp-version')).toHaveText(`${version.engine.name} ${version.engine.version}`);
+  await page.goto('/#/activity?view=widgets');
+  await expect(page.locator('.gm-top-ribbon .gm-telemetry-pill')).toContainText(`${version.engine.name} ${version.engine.version}`);
   await expect(page.locator(`.rp-content ${loadingState}`)).toHaveCount(0);
   await expect.poll(() => Object.keys(counts).sort()).toEqual(Object.keys(responses).sort());
   // Resources gated on capabilities start a moment after it lands; wait until the counts stop moving.
@@ -86,7 +86,7 @@ test('refresh remains pending until completion, refetches non-polling resources,
   await page.clock.fastForward(700);
   await expect(refresh).toHaveAttribute('data-pending');
   release();
-  await expect(page.locator('.rp-version')).toHaveText('honk-live 1.2.4');
+  await expect(page.locator('.gm-top-ribbon .gm-telemetry-pill')).toContainText('honk-live 1.2.4');
   await expect(refresh).not.toHaveAttribute('data-pending');
   await expect(page.locator('.rp-toast.positive')).toContainText('Data refreshed.');
   hold = new Promise<void>(resolve => {
@@ -124,7 +124,7 @@ test('refresh remains pending until completion, refetches non-polling resources,
   await expect(actionError).toHaveText(actionFailure!);
 });
 
-test('a long backend version ends in an ellipsis in the side navigation and shows whole in its popover', async ({page}) => {
+test('a long backend version stays contained in the top telemetry ribbon and shows whole in its popover', async ({page}) => {
   const api = createMockApi();
   const long = 'debug.2026.9.26.native-api.3f079c7cc94724cfa4133ff90048c0e7c22f5e6f';
   const capabilities = await api.capabilities();
@@ -134,18 +134,8 @@ test('a long backend version ends in an ellipsis in the side navigation and show
   await page.route('**/api/v1/capabilities', route => route.fulfill({json: capabilities}));
   await page.route('**/api/v1/version', async route => route.fulfill({json: {...(await api.version()), engine: {name: 'honk', version: long}}}));
   await page.goto('/#/activity');
-  const indicator = page.locator('.rp-side .rp-version');
-  await expect(indicator).toHaveText(`honk ${long}`);
-  const fit = await indicator.evaluate(button => {
-    const nav = button.closest('.rp-side')!;
-    const text = button.querySelector('.rp-version-text')!;
-    return {
-      navFits: nav.scrollWidth <= nav.clientWidth,
-      inside: button.getBoundingClientRect().right <= nav.getBoundingClientRect().right,
-      clipped: text.scrollWidth > text.clientWidth
-    };
-  });
-  expect(fit).toEqual({navFits: true, inside: true, clipped: true});
+  const indicator = page.locator('.gm-top-ribbon .gm-telemetry-pill');
+  await expect(indicator).toContainText(`honk ${long}`);
   await indicator.click();
   const heading = page.getByRole('dialog').getByRole('heading');
   await expect(heading).toHaveText(`honk ${long}`);

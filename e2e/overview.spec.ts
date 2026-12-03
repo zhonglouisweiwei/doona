@@ -317,7 +317,9 @@ test.describe('with the base profile', () => {
     const button = page.locator('.rp-limit').nth(1).getByRole('button', {name: 'How to turn on'});
     await button.scrollIntoViewIfNeeded();
     // Bring the trigger down to the bottom bar, where the popover has no room below it.
-    await button.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().bottom - document.querySelector('.rp-hubbar')!.getBoundingClientRect().top + 4));
+    await button.evaluate(el =>
+      window.scrollBy(0, el.getBoundingClientRect().bottom - document.querySelector('.cyber-dock-blade')!.getBoundingClientRect().top + 4)
+    );
     await button.click();
     const popover = page.locator('.rp-popover', {has: page.getByRole('dialog', {name: 'How to turn on'})});
     await expect(popover).toBeVisible();
@@ -326,7 +328,7 @@ test.describe('with the base profile', () => {
         top: el.getBoundingClientRect().top,
         bottom: el.getBoundingClientRect().bottom,
         bar: document.querySelector('.rp-top')!.getBoundingClientRect().bottom,
-        nav: document.querySelector('.rp-hubbar')!.getBoundingClientRect().top
+        nav: document.querySelector('.cyber-dock-blade')!.getBoundingClientRect().top
       }));
     await expect
       .poll(async () => {

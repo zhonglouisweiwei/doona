@@ -91,8 +91,8 @@
   --rp-hl-low: var(--gm-well);
   --rp-hl-med: var(--gm-track-high);
   --rp-hl-high: var(--gm-track-bright);
-  --rp-line: rgba(141, 146, 184, 0.16);
-  --rp-fill: rgba(21, 20, 43, 0.85);
+  --rp-line: rgba(141, 146, 184, 0.22);
+  --rp-fill: rgba(42, 40, 78, 0.88);
   --rp-selected: rgba(0, 245, 212, 0.12);
   --rp-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
   --rp-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.65);
@@ -109,19 +109,19 @@
   --rp-info: var(--gm-cyan);
   --rp-on-accent: #05050d;
   --rp-on-positive: #05050d;
-  --rp-on-negative: #fffbff;
+  --rp-on-negative: #05050d;
   --rp-on-notice: #05050d;
   --rp-on-toast: #05050d;
   --rp-on-text: #05050d;
   --rp-accent-text: var(--gm-cyan);
-  --rp-positive-text: var(--gm-cyan);
-  --rp-negative-text: var(--gm-pink-soft);
-  --rp-notice-text: #ffd080;
+  --rp-positive-text: var(--gm-cyan-dim);
+  --rp-negative-text: var(--gm-pink);
+  --rp-notice-text: var(--gm-amber);
   --rp-info-text: var(--gm-cyan);
   --rp-accent-tile-text: var(--gm-cyan);
-  --rp-positive-tile-text: var(--gm-cyan);
+  --rp-positive-tile-text: var(--gm-cyan-dim);
   --rp-negative-tile-text: var(--gm-pink-soft);
-  --rp-notice-tile-text: #ffd080;
+  --rp-notice-tile-text: var(--gm-amber);
   --rp-info-tile-text: var(--gm-cyan);
   --rp-subtle-text: var(--gm-slate);
 

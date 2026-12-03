@@ -1,10 +1,14 @@
 import type {Page} from '@playwright/test';
-import {expect, settleFrames, test} from './fixtures';
+import {expect, expectRoute, navTo, settleFrames, test} from './fixtures';
 
 // Headless Chromium hides scrollbars by default; classic scrollbars, as in Chromium on Linux and Windows, give the
 // table scroller its gutter. A table in a kept tab panel measures zero while hidden; the first frame it is shown again
 // used to lay its rows out with every column at its minimum width, and the next frame at the width the header had.
-test.use({viewport: {width: 1920, height: 1080}, launchOptions: {ignoreDefaultArgs: ['--hide-scrollbars']}});
+const chromiumExe = (globalThis as {process?: {env: Record<string, string | undefined>}}).process?.env?.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+test.use({
+  viewport: {width: 1920, height: 1080},
+  launchOptions: {ignoreDefaultArgs: ['--hide-scrollbars'], ...(chromiumExe ? {executablePath: chromiumExe} : {})}
+});
 test.skip(({browserName}) => browserName !== 'chromium', 'classic scrollbars are a Chromium launch option');
 
 // Frames the table is left hidden before it comes back, and frames watched after it does.
@@ -104,7 +108,7 @@ test('a tab bar keeps the width of its tabs', async ({page}) => {
 // whose tabs the observer would catch instead whenever they rendered after the check.
 test('a tab bar shows its marker in the frame it first appears', async ({page}) => {
   await page.goto('/#/activity');
-  await expect(page.locator('.rp-nav[href="#/activity"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'activity');
   await expect(page.locator('.rp-tabbar')).toHaveCount(0);
   const placed = page.evaluate(
     () =>
@@ -118,6 +122,6 @@ test('a tab bar shows its marker in the frame it first appears', async ({page}) 
         mutations.observe(document.body, {childList: true, subtree: true});
       })
   );
-  await page.locator('.rp-nav[href="#/dns"]').click();
+  await navTo(page, 'dns');
   expect(await placed).toBe(true);
 });

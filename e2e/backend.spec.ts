@@ -8,9 +8,9 @@ const engine = `${version.engine.name} ${version.engine.version}`;
 
 test('the backend indicator shows the facts, opens About doona and closes on Escape', async ({page}) => {
   await page.goto('/#/activity');
-  const indicator = page.locator('.rp-side').getByRole('button', {name: `Backend: ${engine}, Connected`});
-  await expect(indicator).toHaveText(engine);
-  await expect(page.locator('.rp-side a[href*="github"]')).toHaveCount(0);
+  const indicator = page.locator('.gm-top-ribbon').getByRole('button', {name: `Backend: ${engine}, Connected`});
+  await expect(indicator).toContainText(engine);
+  await expect(page.locator('.gm-top-ribbon a[href*="github"]')).toHaveCount(0);
   await indicator.click();
   const popover = page.getByRole('dialog', {name: engine});
   for (const fact of ['Connected', 'API', 'Build', 'Backend URL', 'Built-in demo data']) await expect(popover).toContainText(fact);
@@ -27,24 +27,19 @@ test('the backend indicator shows the facts, opens About doona and closes on Esc
   await expect(about).toBeHidden();
 });
 
-test('below the side navigation the overflow menu opens the same popover', async ({page}) => {
+test('on a narrow viewport the top ribbon keeps Settings reachable directly', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/#/activity');
-  const more = page.getByRole('button', {name: 'More options'});
-  await more.click();
-  await page.getByRole('menuitem', {name: 'Backend'}).click();
-  const popover = page.getByRole('dialog', {name: engine});
-  await expect(popover).toContainText(engine);
-  await expect(popover.getByRole('button', {name: 'About doona'})).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(popover).toBeHidden();
-  await expect(more).toBeFocused();
+  await expect(page.locator('.gm-top-ribbon .gm-telemetry-pill')).toBeHidden();
+  await page.locator('.gm-top-ribbon a[href="#/settings"]').click();
+  await expect(page).toHaveURL(/#\/settings$/);
+  await expect(page.locator('#settings-backend')).toBeVisible();
 });
 
 test('Edit backend closes the popover and opens the backend card in Settings', async ({page}) => {
   await page.goto('/#/activity');
   await page
-    .locator('.rp-side')
+    .locator('.gm-top-ribbon')
     .getByRole('button', {name: `Backend: ${engine}, Connected`})
     .click();
   const popover = page.getByRole('dialog', {name: engine});

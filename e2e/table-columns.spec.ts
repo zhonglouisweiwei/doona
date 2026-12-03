@@ -4,7 +4,11 @@ import type {Locator} from '@playwright/test';
 // Headless Chromium hides scrollbars by default; with classic scrollbars shown, as in Chromium on Linux and Windows,
 // a table whose scroller gains a scrollbar after load, or switches from a native to a virtualised grid, used to slide
 // every column sideways a moment after the rows arrived (tables-forms.css explains the gutter that prevents it).
-test.use({viewport: {width: 1440, height: 900}, launchOptions: {ignoreDefaultArgs: ['--hide-scrollbars']}});
+const chromiumExe = (globalThis as {process?: {env: Record<string, string | undefined>}}).process?.env?.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+test.use({
+  viewport: {width: 1440, height: 900},
+  launchOptions: {ignoreDefaultArgs: ['--hide-scrollbars'], ...(chromiumExe ? {executablePath: chromiumExe} : {})}
+});
 test.skip(({browserName}) => browserName !== 'chromium', 'classic scrollbars are a Chromium launch option');
 
 // Painted frames watched once the rows are shown, and the least of them that must have measured a table with rows.
@@ -73,7 +77,7 @@ test('the page keeps its width while a short page gives way to a long one', asyn
   });
   await page.goto('/#/events');
   await expect(page.getByRole('heading', {level: 1, name: 'Events'})).toBeVisible();
-  await page.locator('.rp-side').getByRole('link', {name: 'Settings'}).click();
+  await page.locator('.rp-hubnav a[href="#/settings"]').click();
   await expect(page.getByRole('heading', {level: 1, name: 'Settings'})).toBeVisible();
   await settleFrames(page, 60);
   const seen = await page.evaluate(() => {

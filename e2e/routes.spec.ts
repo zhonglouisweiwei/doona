@@ -72,27 +72,24 @@ test('narrow tables retain readable columns and stop scrolling after a desktop r
 // A scroll container that overflows by a pixel grows a scrollbar; every palette family is held to zero overflow.
 // Pages whose default tab holds no table are checked on the tab that does.
 const tableTab: Partial<Record<RoutePath, string>> = {dns: 'cache', rules: 'list'};
-for (const palette of ['glass/glass', 'rose-pine/moon', 'catppuccin/mocha']) {
-  test.describe(`${palette} scroll containers`, () => {
-    test.use({storage: {'doona-palette': palette}});
-    test('no scroll container overflows sideways without content that needs it', async ({page}) => {
-      for (const route of routes) {
-        await page.goto(`/#/${route}${tableTab[route] ? `?tab=${tableTab[route]}` : ''}`);
-        await expect(page.locator('.rp-content').getByRole('heading').first()).toBeVisible();
-        await page.waitForFunction(selector => !document.querySelector(selector), `.rp-content ${loadingState}`);
-        const spurious = await page.evaluate(() =>
-          [...document.querySelectorAll<HTMLElement>('.rp-content *')]
-            .filter(el => {
-              const overflow = getComputedStyle(el).overflowX;
-              return (overflow === 'auto' || overflow === 'scroll') && el.scrollWidth > el.clientWidth && el.scrollWidth - el.clientWidth < 4;
-            })
-            .map(el => `${route}: ${el.className}`)
-        );
-        expect(spurious).toEqual([]);
-      }
-    });
+test.describe('ghost-matrix scroll containers', () => {
+  test('no scroll container overflows sideways without content that needs it', async ({page}) => {
+    for (const route of routes) {
+      await page.goto(`/#/${route}${tableTab[route] ? `?tab=${tableTab[route]}` : ''}`);
+      await expect(page.locator('.rp-content').getByRole('heading').first()).toBeVisible();
+      await page.waitForFunction(selector => !document.querySelector(selector), `.rp-content ${loadingState}`);
+      const spurious = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('.rp-content *')]
+          .filter(el => {
+            const overflow = getComputedStyle(el).overflowX;
+            return (overflow === 'auto' || overflow === 'scroll') && el.scrollWidth > el.clientWidth && el.scrollWidth - el.clientWidth < 4;
+          })
+          .map(el => `${route}: ${el.className}`)
+      );
+      expect(spurious).toEqual([]);
+    }
   });
-}
+});
 
 test('an unknown history entry is replaced so Back can reach the preceding page', async ({page}) => {
   await page.goto('/#/settings');

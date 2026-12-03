@@ -6,7 +6,7 @@ import {expect, test} from './fixtures';
 const cases: Array<{name: string; route: string; marker: string; pick: (page: Page) => Locator; axis: 'x' | 'y'}> = [
   {
     name: 'segmented control',
-    route: 'activity',
+    route: 'activity?view=widgets',
     marker: '[data-instance="mode"] .rp-seg > .rp-slider',
     pick: page => page.getByRole('radiogroup', {name: 'Outbound mode'}).getByRole('radio', {name: 'Global', exact: true}),
     axis: 'x'
@@ -17,13 +17,6 @@ const cases: Array<{name: string; route: string; marker: string; pick: (page: Pa
     marker: '.rp-content .rp-tabbar > .rp-slider',
     pick: page => page.getByRole('tab', {name: 'List', exact: true}),
     axis: 'x'
-  },
-  {
-    name: 'side navigation',
-    route: 'activity',
-    marker: '.rp-side-links > .rp-nav-slider',
-    pick: page => page.locator('.rp-nav[href="#/connections"]'),
-    axis: 'y'
   }
 ];
 

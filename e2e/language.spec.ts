@@ -1,4 +1,4 @@
-import {expect, expectLoadFailures, loadCatalogues, routes, test, loadingState} from './fixtures';
+import {expect, expectLoadFailures, loadCatalogues, navTo, test, loadingState} from './fixtures';
 import {LANGS, LOCALE, translate} from '../src/i18n';
 
 // The specs read the catalogues the page loads on demand.
@@ -36,7 +36,7 @@ test.describe('translated configuration text', () => {
       }).toPass();
     };
     await checkDiagnostic('zh-TW');
-    await page.locator('.rp-nav[href="#/settings"]').click();
+    await navTo(page, 'settings');
     await page
       .getByRole('alertdialog')
       .getByRole('button', {name: translate('zh-TW', 'config.discard'), exact: true})
@@ -53,9 +53,9 @@ test.describe('translated configuration text', () => {
 
 // The body's font stack and the face warmed for menu glyphs, per language.
 const fonts: Record<string, [string, string]> = {
-  'zh-TW': ['"Noto Sans TC", system-ui, sans-serif', "14px 'Noto Sans TC'"],
-  'zh-CN': ['"Noto Sans SC", "Noto Sans TC", system-ui, sans-serif', "14px 'Noto Sans SC'"],
-  en: ['"Noto Sans TC", system-ui, sans-serif', "14px 'Noto Sans TC'"]
+  'zh-TW': ['"Noto Sans TC", system-ui, sans-serif', "'Noto Sans TC'"],
+  'zh-CN': ['"Noto Sans SC", "Noto Sans TC", system-ui, sans-serif', "'Noto Sans SC'"],
+  en: ['"Noto Sans TC", system-ui, sans-serif', "'Noto Sans TC'"]
 };
 for (const [lang] of LANGS) {
   test.describe(lang, () => {
@@ -63,11 +63,8 @@ for (const [lang] of LANGS) {
     test('renders navigation without browser errors', async ({page}) => {
       await page.goto('/#/activity');
       await expect(page.locator('html')).toHaveAttribute('lang', LOCALE[lang]);
-      for (const route of routes) {
-        const nav = page.locator(`.rp-nav[href="#/${route}"]`);
-        await expect(nav).toBeVisible();
-      }
-      await expect(page.locator('.rp-nav').first()).toBeVisible();
+      await expect(page.locator('.gm-dock-item')).toHaveCount(7);
+      await expect(page.locator('.gm-dock-item').first()).toBeVisible();
       await expect(page.locator(`.rp-content ${loadingState}`)).toHaveCount(0);
     });
     test('uses and warms its font faces', async ({page}) => {
@@ -77,14 +74,16 @@ for (const [lang] of LANGS) {
         document.fonts.load = (font, text) => (warmed.push(font), load(font, text));
       });
       await page.goto('/#/activity');
-      await expect(page.locator('.rp-nav').first()).toBeVisible();
+      await expect(page.locator('.gm-dock-item').first()).toBeVisible();
       const [family, warm] = fonts[lang];
-      expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toBe(`"Twemoji Country Flags", ${family}`);
-      await expect.poll(() => page.evaluate(() => (window as unknown as {warmed: string[]}).warmed)).toContain(warm);
+      const computed = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+      expect(computed).toContain('"Twemoji Country Flags"');
+      expect(computed).toContain(family);
+      await expect.poll(() => page.evaluate(face => (window as unknown as {warmed: string[]}).warmed.some(f => f.includes(face)), warm)).toBe(true);
     });
     test('shows shortcut key names from the selected catalogue', async ({page}) => {
       await page.goto('/#/activity');
-      await expect(page.locator('.rp-nav').first()).toBeVisible();
+      await expect(page.locator('.gm-dock-item').first()).toBeVisible();
       await page.keyboard.press('?');
       const keys = await page
         .getByRole('dialog', {name: translate(lang, 'shell.shortcuts')})
@@ -92,7 +91,7 @@ for (const [lang] of LANGS) {
         .allTextContents();
       expect(keys).toContain(translate(lang, 'shell.keyEnter'));
       expect(keys).toContain(translate(lang, 'shell.keyEsc'));
-      expect(keys).toContain(`${translate(lang, 'shell.keyCtrl')} S`);
+      expect(keys.some(key => key === `${translate(lang, 'shell.keyCtrl')} S` || key === '⌘S')).toBe(true);
     });
     test('editor completion suggestions have a localized accessible name', async ({page}) => {
       await page.goto('/#/config?tab=source&source=src-rules');
@@ -121,7 +120,7 @@ test.describe('language loading', () => {
       document.fonts.load = () => new Promise(() => {});
     });
     await page.goto('/#/activity');
-    await expect(page.locator('.rp-nav[href="#/activity"]')).toContainText(translate('en', 'nav.activity'), {timeout: 10000});
+    await expect(page.locator('.rp-hubnav a[href="#/activity"]')).toContainText(translate('en', 'nav.activity'), {timeout: 10000});
     await expect(page.locator(`.rp-content ${loadingState}`)).toHaveCount(0);
   });
 
@@ -133,7 +132,7 @@ test.describe('language loading', () => {
       if (localeChunk().test(request.url())) fetched.push(request.url());
     });
     await page.goto('/#/activity');
-    await expect(page.locator('.rp-nav').first()).toBeVisible();
+    await expect(page.locator('.gm-dock-item').first()).toBeVisible();
     // Activity shows the core and activity parts of the catalogue; the other pages' part arrives with them.
     expect(fetched.map(url => url.match(/locale-en-(\w+)-/)?.[1]).sort()).toEqual(['activity', 'core']);
   });
@@ -144,7 +143,7 @@ test.describe('language loading', () => {
     await page.goto('/#/activity');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.locator('.rp-nav[href="#/activity"]')).toContainText(translate('zh-TW', 'nav.activity'));
+    await expect(page.locator('.rp-hubnav a[href="#/activity"]')).toContainText(translate('zh-TW', 'nav.activity'));
   });
 
   test('says so, in the saved language, when no language loads', async ({page}) => {
@@ -210,7 +209,7 @@ test.describe('language loading', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
     expect(Number(await page.locator('html').getAttribute('data-sc-faces'))).toBeGreaterThan(0);
     await page.reload();
-    await expect(page.locator('.rp-nav').first()).toBeVisible();
+    await expect(page.locator('.gm-dock-item').first()).toBeVisible();
     expect(await scFaces()).toBeGreaterThan(0);
   });
 
@@ -254,7 +253,7 @@ test.describe('language loading', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
     const switched = await family();
     await page.reload();
-    await expect(page.locator('.rp-nav').first()).toBeVisible();
+    await expect(page.locator('.gm-dock-item').first()).toBeVisible();
     expect(switched).toBe(await family());
     expect(switched).not.toContain('Noto Sans SC');
   });

@@ -1,23 +1,11 @@
-import type {Locator, Page} from '@playwright/test';
-import {expect, loadCatalogues, mockBackend, routes, settle, settleFrames, test, loadingState} from './fixtures';
+import type {Locator} from '@playwright/test';
+import {expect, loadCatalogues, routes, settle, settleFrames, test, loadingState} from './fixtures';
 import {translate} from '../src/i18n';
-import {defaultWidget, defaults, type Layout} from '../src/shell/widgets/layout';
 
-// Every segmented control is S2's default M (32px, the touch height on a phone), its selected item fills it, and every control on its row is as tall and centred on the same line, on every page, in
-// the widget panel and while editing the dashboard.
+// Every segmented control is S2's default M (32px, the touch height on a phone), its selected item fills it, and every control on its row is as tall and centred on the same line, on every page
+// and while editing the dashboard.
 test.beforeAll(loadCatalogues);
 const t = (key: Parameters<typeof translate>[1]) => translate('zh-TW', key);
-// The default panel, opened, with a group switch, whose network choice is a segmented control too.
-const panelLayout = (docked: boolean): Layout => ({
-  ...defaults(),
-  collapsed: false,
-  items: [...defaults().items, defaultWidget('group')],
-  docked: docked || undefined
-});
-const save = (page: Page, layout: Layout) =>
-  page.addInitScript(value => {
-    if (!localStorage.getItem('doona-widgets')) localStorage.setItem('doona-widgets', JSON.stringify(value));
-  }, layout);
 
 // Failures for every segmented control under the scope; how many were measured comes back so a scope cannot pass empty.
 async function segmentedGeometry(scope: Locator) {
@@ -116,36 +104,6 @@ for (const [width, phone] of [
         .getByRole('button', {name: t('widgets.inspector'), exact: true})
         .click();
       await expectSegmented(page.getByRole('dialog').first(), 'card settings');
-    });
-
-    test.describe('widget panel', () => {
-      test.use({widgets: true});
-      if (phone)
-        test('widget sheet', async ({page}) => {
-          await save(page, panelLayout(false));
-          await mockBackend(page);
-          await page.goto('/#/overview');
-          await page.getByRole('button', {name: t('widgets.show'), exact: true}).click();
-          const sheet = page.locator('.rp-drawer');
-          await expect(sheet.locator('.rp-widget-cell').first()).toBeVisible();
-          await expectSegmented(sheet, 'sheet', 2);
-        });
-      else
-        for (const docked of [false, true])
-          test(`${docked ? 'docked' : 'floating'} widget panel`, async ({page}) => {
-            await save(page, panelLayout(docked));
-            await mockBackend(page);
-            await page.goto('/#/settings');
-            const panel = page.locator(docked ? '.rp-side-dock' : '.rp-floating-frame .rp-floating-panel');
-            await expect(panel.locator('[data-widget-id="mode"] .rp-seg')).toBeVisible();
-            // The docked list scrolls; the group switch below the mode card reads once it is in view.
-            await panel.locator('[data-widget-id="group"]').scrollIntoViewIfNeeded();
-            await expectSegmented(panel, docked ? 'docked' : 'floating', 2);
-            // Global mode adds its target row; the switch and Apply keep one height wherever they wrap.
-            await panel.locator('[data-widget-id="mode"] .rp-seg .rp-btn').last().click();
-            await settle(page);
-            await expectSegmented(panel, docked ? 'docked global' : 'floating global', 2);
-          });
     });
   });
 }

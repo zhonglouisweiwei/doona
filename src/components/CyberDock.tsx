@@ -39,13 +39,17 @@ export function CyberDock({groups, busy}: CyberDockProps) {
     <footer className="gm-dock-wrap">
       <nav className="cyber-dock-blade" aria-label={t('shell.hubs')} aria-busy={busy || undefined}>
         {groups.map(group => {
-          const target = group.items.find(item => item.path === last[group.id]) ?? group.items[0];
+          const remembered = group.items.find(item => item.path === last[group.id] && !item.unavailable);
+          const target = remembered ?? group.items.find(item => !item.unavailable) ?? group.items[0];
           if (!target) return null;
           const active = open?.[0] === group.id;
+          const unavailable = group.items.every(item => item.unavailable);
           return (
             <Link
               key={group.id}
               className="gm-dock-item"
+              data-hub={group.id}
+              data-unavailable={unavailable ? '' : undefined}
               href={target.href}
               aria-current={active ? 'page' : undefined}
               onHoverStart={() => warmPage(target.id)}

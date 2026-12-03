@@ -4,6 +4,10 @@ import {defineConfig, devices} from '@playwright/test';
 // Playwright image runs it.
 const webkit = process.env.DOONA_E2E_WEBKIT === '1';
 
+const chromiumLaunch = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+  ? {launchOptions: {executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH}}
+  : {};
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -20,8 +24,8 @@ export default defineConfig({
     reducedMotion: 'reduce'
   },
   projects: [
-    {name: 'chromium', testIgnore: 'subpath.spec.ts', use: {...devices['Desktop Chrome']}},
-    {name: 'subpath', testMatch: 'subpath.spec.ts', use: {...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:4186'}},
+    {name: 'chromium', testIgnore: 'subpath.spec.ts', use: {...devices['Desktop Chrome'], ...chromiumLaunch}},
+    {name: 'subpath', testMatch: 'subpath.spec.ts', use: {...devices['Desktop Chrome'], ...chromiumLaunch, baseURL: 'http://127.0.0.1:4186'}},
     ...(process.env.DOONA_E2E_FIREFOX === '1'
       ? [{name: 'firefox', testMatch: ['connections.spec.ts', 'dashboard.spec.ts'], use: {...devices['Desktop Firefox']}}]
       : []),
@@ -41,9 +45,7 @@ export default defineConfig({
               'charts.spec.ts',
               'segmented.spec.ts',
               'dashboard.spec.ts',
-              'glass.spec.ts',
               'landing.spec.ts',
-              'wallpaper.spec.ts',
               'page-skeletons.spec.ts'
             ],
             use: {...devices['Desktop Safari'], serviceWorkers: 'block'}

@@ -1,7 +1,20 @@
 import {freshBackend} from './getting-started';
 import type {Locator} from '@playwright/test';
 import {editorText, box, loadingState} from './fixtures';
-import {expect, expectFittedGroupTags, fulfillStream, loadCatalogues, mockBackend, query, settle, test, moreAction, moreItem} from './fixtures';
+import {
+  expect,
+  expectFittedGroupTags,
+  expectRoute,
+  fulfillStream,
+  loadCatalogues,
+  mockBackend,
+  navTo,
+  query,
+  settle,
+  test,
+  moreAction,
+  moreItem
+} from './fixtures';
 import {createMockApi} from '../mock';
 import {ApiError} from '../src/api/error';
 import {sha256} from '../src/api/hash';
@@ -106,7 +119,7 @@ test('a share link becomes an inline node and can be removed again', async ({pag
   await expect(page.locator('.rp-toast.positive', {hasText: 'hk-03 removed'})).toBeVisible();
   await expect(list).toHaveCount(5);
   // The management write landed in the main source as a new generation.
-  await page.locator('.rp-nav[href="#/config"]').click();
+  await navTo(page, 'config');
   await expect(page.locator('.rp-toolbar:visible').first()).toContainText('42');
 });
 
@@ -336,7 +349,7 @@ test('an unnamed XHTTP header protects an existing node draft until the raw link
   await page.evaluate(() => {
     location.hash = '#/settings';
   });
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toHaveAttribute('aria-current', 'page');
+  await expectRoute(page, 'settings');
   await expect(discard).toHaveCount(0);
 });
 
@@ -381,7 +394,7 @@ test('a node preflight keeps shared source actions busy after its dialog closes'
   await edit.getByRole('button', {name: 'Apply', exact: true}).click();
   await checking;
   await edit.getByRole('button', {name: 'Cancel', exact: true}).click();
-  await page.locator('.rp-nav[href="#/policies"]').click();
+  await navTo(page, 'policies');
   await expect(page.getByRole('button', {name: 'New group', exact: true})).toBeDisabled();
   release();
   await expect(page.locator('.rp-toast.positive', {hasText: 'Saved jp-01'})).toBeVisible();

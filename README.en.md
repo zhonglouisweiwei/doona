@@ -1,129 +1,78 @@
 <div align="center">
 
-<img src="public/logo.svg" width="104" alt="doona">
+# GHOST // DOONA
 
-# doona
+**Ghost Matrix Neon-Synth HUD web cockpit for the [honk](https://github.com/daeuniverse/honk) Linux eBPF transparent-proxy engine.**
 
-**Static web UI for the [daeuniverse](https://github.com/daeuniverse) engines: manage nodes, groups, rules and configuration in a browser.**
+[简体中文](README.md) / English
 
-**[Live demo](https://demo.daeuniverse.org/)** / **[Documentation](https://daeuniverse.org/doona/)**
-
-[繁體中文](README.md) / [简体中文](README.zh-CN.md) / English
-
-[Features](#features) / [Two editions](#two-editions) / [Try the demo](#try-the-demo) / [Install](#install) / [Backend protocols](#backend-protocols) / [Documentation](#documentation)
+[Screenshots](#screenshots) / [Highlights](#highlights) / [OpenWrt Deployment](#openwrt-deployment) / [Development](#development) / [License](#license)
 
 </div>
 
-doona is a static web UI for monitoring proxy traffic and managing nodes, groups, rules and configuration. It requires a running [honk](https://github.com/daeuniverse/honk) backend with the native API enabled; dae is not supported yet.
+Doona (Ghost Matrix Edition) is a static web console built for the `honk` native API (`/api/v1`). It replaces traditional admin sidebars and multi-theme bloat with a singular **Top Telemetry Ribbon + Floating Bottom Cyber-Dock** holographic HUD, delivering live dual-beam throughput waveforms, flow topology maps, redacted subscription management, routing rule simulation, and `dae` configuration validation within strict OpenWrt flash size budgets.
 
-![Activity dashboard with traffic charts and status cards](https://daeuniverse.org/doona/screenshots/en/activity-light.webp)
+![Activity Cockpit](docs/screenshots/01-activity-cockpit.png)
 
-## Features
+## Screenshots
 
-### Monitor
+### 1. Flow Topology & Live Session Stream
 
-- Edit the Activity dashboard’s cards and their sizes.
-- Inspect connections, flow records and DNS queries.
-- Read backend logs and events.
+![Flows Topology](docs/screenshots/02-flows-topology.png)
 
-![Activity card width and height controls](https://daeuniverse.org/doona/screenshots/en/dashboard-settings.webp)
+![Live Connections](docs/screenshots/03-live-connections.png)
 
-Adjust card sizes on the Activity dashboard.
+### 2. Redacted Subscriptions, Nodes & Policy Groups
 
-![The Flows map showing the traffic path through a selected rule or node](https://daeuniverse.org/doona/screenshots/en/routing.webp)
+![Nodes and Subscriptions](docs/screenshots/04-nodes-subscriptions.png)
 
-The Flows map; selecting a rule or node shows the traffic path through it.
+![Policy Groups](docs/screenshots/05-policy-groups.png)
 
-### Nodes and subscriptions
+### 3. Routing Rules & DNS Telemetry
 
-- Paste several node links at once.
-- Test filtered nodes and sort by latency.
-- Refresh subscriptions and inspect probe results.
+![Routing Rules](docs/screenshots/06-routing-rules.png)
 
-![Node actions menu and probe results](https://daeuniverse.org/doona/screenshots/en/node-actions.webp)
+![DNS Telemetry](docs/screenshots/07-dns-telemetry.png)
 
-Inspect a node’s probe results and add it to a group.
+### 4. `dae` Kernel Config Editor, Live Logs & Settings
 
-### Groups and routing
+![Configuration Editor](docs/screenshots/08-config-editor.png)
 
-- Edit groups, membership filters and selection policies.
-- Edit the rule list and apply routing templates.
-- Trace routing decisions with a process name and firewall mark.
+![Live Logs](docs/screenshots/09-live-logs.png)
 
-![Policy group editor](https://daeuniverse.org/doona/screenshots/en/group-editor.webp)
+![System Settings](docs/screenshots/10-system-settings.png)
 
-Edit a group’s filters and policy.
+### 5. Responsive Mobile Cyber-Dock
 
-![Rule list in advanced view](https://daeuniverse.org/doona/screenshots/en/rules-advanced.webp)
+<div align="center">
+  <img src="docs/screenshots/11-mobile-cyber-dock.png" width="390" alt="Mobile Cyber-Dock">
+</div>
 
-Inspect the rule list in advanced view.
+## Highlights
 
-### Configuration
+- **Unified Ghost Matrix Neon-Synth HUD**: Abyssal obsidian grid, 45-degree chamfered holo-glass panels, glowing cyan/pink synth waveforms, and zero external CDN font requests for air-gapped LAN routers.
+- **Credential & Diagnostics Hardening**: Subscription hover tooltips expose hostnames only; exported diagnostics scrub all proxy links and strip HTTP/HTTPS URLs to `origin`.
+- **Resilient Live Streams**: Automatic low-frequency polling fallback on SSE disconnect and `Last-Event-ID` cursor continuity across log tab switches.
 
-- Edit source files with validation diagnostics.
-- Change global settings through a form.
-- Inspect revisions and export configuration.
+## OpenWrt Deployment
 
-![Configuration editor with validation errors](https://daeuniverse.org/doona/screenshots/en/config-diagnostics.webp)
+Build static assets locally and copy `dist/` to `/usr/share/doona` on your OpenWrt router:
 
-Locate validation errors in the source editor.
+```bash
+pnpm install && pnpm build
+scp -O -r dist/* root@<router-ip>:/usr/share/doona/
+```
 
-### Appearance and phones
-
-- Choose palettes and light or dark themes.
-- Use English, Simplified Chinese or Traditional Chinese.
-- Use page tabs, lists and menus on phones.
-
-![Palette comparison sheet](https://daeuniverse.org/doona/screenshots/palettes.webp)
-
-Compare the available palettes.
-
-![Phone layouts with connections and appearance menus](https://daeuniverse.org/doona/screenshots/en/phone.webp)
-
-Browse connections and change appearance on a phone.
-
-Available features depend on the backend’s capabilities and configuration; see the [feature requirements](https://daeuniverse.org/doona/feature-requirements).
-
-## Try the demo
-
-Try the UI with sample data; no backend is needed.
-
-[Live demo](https://demo.daeuniverse.org/)
-
-To see error states, use [`?scenario=faults`](https://demo.daeuniverse.org/?scenario=faults); `?scenario=` returns to the healthy demo.
-
-## Install
-
-honk's full releases already embed doona. Follow the [quick start](https://daeuniverse.org/doona/quick-start) to use it; the documentation also covers installing doona separately. On Debian, Ubuntu, Fedora and openSUSE, install it from the daeuniverse package repository: `doona-web` on Debian and Ubuntu, `doona` on Fedora and openSUSE, with the repository set up as described for [Debian](https://daeuniverse.org/guide/packages/debian), [Fedora](https://daeuniverse.org/guide/packages/fedora) and [openSUSE](https://daeuniverse.org/guide/packages/opensuse). The release archives and packages stay available from the GitHub releases.
-
-## Backend protocols
-
-honk handles proxying; see the [honk node reference](https://github.com/daeuniverse/honk/blob/main/doc/en/reference/nodes.md#protocols) for supported protocols, transports and limits.
-
-## Latest release
-
-[0.1.0-rc.6](CHANGELOG.md) has 13 entries: 4 additions, 4 changes and 5 fixes.
-
-This release adds a Manual tab to the Add node dialog, and new nodes can join groups in the same step. Manual policy groups fold, group members name their subscription, and help links open the manual on daeuniverse.org. Dark Reader no longer recolours doona, links into a setting or card scroll to their target, and page skeletons match the loaded pages.
-
-## Documentation
-
-- [Installation and packages](docs/install.md): [简体中文](docs/install.zh-CN.md) / [繁體中文](docs/install.zh-TW.md)
-- [Pages, page tour and phone layout](docs/pages.md): [简体中文](docs/pages.zh-CN.md) / [繁體中文](docs/pages.zh-TW.md)
-- [Themes and palettes](docs/themes.md): [简体中文](docs/themes.zh-CN.md) / [繁體中文](docs/themes.zh-TW.md)
-- [Fonts](docs/fonts.md)
-- [Country flags](docs/country-flags.md)
-- [Changelog](CHANGELOG.md)
-- [Documentation site](https://daeuniverse.org/doona/)
+Set `ui: '/usr/share/doona'` under `experimental.native_api` in `/etc/honk/config.dae`, then run `/etc/init.d/honk restart`.
 
 ## Development
 
-The build, test and packaging commands, the source layout and the contract pin are on the [development page](https://daeuniverse.org/doona/development). See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+```bash
+pnpm install
+pnpm dev --host 127.0.0.1
+pnpm check && pnpm build && pnpm check:size
+```
 
-## Support
+## License
 
-Report interface problems and ask questions in [doona issues](https://github.com/Zakkaus/doona/issues). Report proxy, routing, DNS and other engine problems in [honk issues](https://github.com/daeuniverse/honk/issues). See [SECURITY.md](.github/SECURITY.md) for reporting a vulnerability.
-
-## License and credits
-
-[GPL-3.0-only](LICENSE). [Noto Sans TC and SC](docs/fonts.md), bundled from Fontsource npm packages, are copyright Adobe and licensed under the [Open Font License](LICENSES/OFL-1.1.txt); [NOTICE](NOTICE) credits the Adobe Spectrum icons (Apache-2.0).
+[GPL-3.0-only](LICENSE). Built upon [Zakkaus/doona](https://github.com/Zakkaus/doona) for [daeuniverse/honk](https://github.com/daeuniverse/honk).

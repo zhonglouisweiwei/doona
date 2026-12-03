@@ -1,129 +1,121 @@
 <div align="center">
 
-<img src="public/logo.svg" width="104" alt="doona">
+# GHOST // DOONA
 
-# doona
+**面向 [honk](https://github.com/daeuniverse/honk) eBPF 透明代理引擎的《银翼幽灵矩阵舱 · Ghost Matrix Neon-Synth HUD》全息管理面板。**
 
-**[daeuniverse](https://github.com/daeuniverse) 引擎的靜態 Web 介面：在瀏覽器中管理節點、群組、規則與組態。**
+简体中文 / [English](README.en.md)
 
-**[線上示範](https://demo.daeuniverse.org/)** / **[文件](https://daeuniverse.org/zh-TW/doona/)**
-
-繁體中文 / [简体中文](README.zh-CN.md) / [English](README.en.md)
-
-[功能](#功能) / [兩個版本](#兩個版本) / [體驗示範版](#體驗示範版) / [安裝](#安裝) / [後端協定](#後端協定) / [文件](#文件)
+[界面预览](#界面预览) / [核心特性](#核心特性) / [OpenWrt 快速部署](#openwrt-快速部署) / [本地开发](#本地开发) / [许可证](#许可证)
 
 </div>
 
-doona 是用於監控代理流量、管理節點、群組、規則與組態的靜態 Web 介面。使用時需要正在運作且已啟用原生 API 的 [honk](https://github.com/daeuniverse/honk) 後端；目前不支援 dae。
+Doona（Ghost Matrix 定制版）是专为 OpenWrt / Linux `honk` 原生 API（`/api/v1`）打造的高对比度赛博全息 Web 控制台，采用**顶部极窄全息遥测飘带 + 底部居中悬浮斜切赛博船坞（Floating Cyber-Dock）**布局，彻底移除冗余多主题与精简版分叉，在路由器闪存体积预算内提供完整的流量光谱监控、分流星图、订阅与节点拨测、规则编排及 `dae` 内核配置实时校验能力。
 
-![顯示流量圖表與狀態卡片的活動頁](https://daeuniverse.org/doona/screenshots/zh-TW/activity-light.webp)
+![活动全息主舱](docs/screenshots/01-activity-cockpit.png)
 
-## 功能
+## 界面预览
 
-### 監控
+### 1. 全息分流星图与实时连接追踪
 
-- 編輯活動頁的卡片及其尺寸。
-- 檢視連線、分流記錄與 DNS 查詢。
-- 檢視後端日誌與事件。
+可视化展示规则/设备到出站策略与节点的实时流量拓扑路径，并支持按协议、来源、目标域名筛选与一键断开会话。
 
-![活動頁卡片的寬度與高度設定](https://daeuniverse.org/doona/screenshots/zh-TW/dashboard-settings.webp)
+![全息分流星图](docs/screenshots/02-flows-topology.png)
 
-在活動頁調整卡片尺寸。
+![实时连接列表](docs/screenshots/03-live-connections.png)
 
-![分流頁地圖顯示經過所選規則或節點的流量路徑](https://daeuniverse.org/doona/screenshots/zh-TW/routing.webp)
+### 2. 订阅源脱敏保护与策略选组矩阵
 
-分流頁地圖；選取規則或節點可檢視經過它的流量路徑。
+订阅卡片默认仅展示脱敏主机名（防止录屏/旁观泄露私密订阅 Token），支持批量粘贴节点链接、全量并发延迟拨测与策略组一键切换覆盖。
 
-### 節點與訂閱
+![节点与订阅管理](docs/screenshots/04-nodes-subscriptions.png)
 
-- 一次貼上多個節點連結。
-- 測試篩選後的節點，並依延遲排序。
-- 更新訂閱並檢視探測結果。
+![出站策略选组](docs/screenshots/05-policy-groups.png)
 
-![節點操作選單與探測結果](https://daeuniverse.org/doona/screenshots/zh-TW/node-actions.webp)
+### 3. 路由规则冰墙与 DNS 探针中心
 
-檢視節點的探測結果，並將節點加入群組。
+支持路由规则模板与高级编排、路由决策模拟追踪，以及 DNS 缓存命中率、P50/P95 延迟分布观测与手动拨测。
 
-### 群組與路由
+![分流规则编排](docs/screenshots/06-routing-rules.png)
 
-- 編輯群組、成員篩選條件與選擇策略。
-- 編輯規則清單並套用路由範本。
-- 填寫行程名稱與防火牆標記，追蹤路由決策。
+![DNS 观测与缓存管理](docs/screenshots/07-dns-telemetry.png)
 
-![策略群組編輯器](https://daeuniverse.org/doona/screenshots/zh-TW/group-editor.webp)
+### 4. `dae` 内核源码工作台与实时日志终端
 
-編輯群組的篩選條件與策略。
+内置 `dae` 语法高亮编辑器、行内校验诊断跳转、`If-Match` 原子保存与未保存草稿源锁定保护，并支持基于 `Last-Event-ID` 游标续传的实时内核日志瀑布流与全量脱敏诊断导出。
 
-![進階檢視中的規則清單](https://daeuniverse.org/doona/screenshots/zh-TW/rules-advanced.webp)
+![内核配置文件编辑器](docs/screenshots/08-config-editor.png)
 
-在進階檢視中檢視規則清單。
+![实时日志瀑布流](docs/screenshots/09-live-logs.png)
 
-### 組態
+![OpenWrt 后端连接与系统参数设置](docs/screenshots/10-system-settings.png)
 
-- 編輯設定檔，並透過診斷結果定位驗證錯誤。
-- 透過表單修改全域設定。
-- 檢視修訂並匯出組態。
+### 5. 手机端自适应与底部悬浮赛博船坞
 
-![顯示驗證錯誤的設定檔編輯器](https://daeuniverse.org/doona/screenshots/zh-TW/config-diagnostics.webp)
+在小屏设备上自动折叠为单列全息卡片栈，底部悬浮船坞保持全路由单手触达。
 
-在設定檔編輯器中定位驗證錯誤。
+<div align="center">
+  <img src="docs/screenshots/11-mobile-cyber-dock.png" width="390" alt="手机端自适应视图">
+</div>
 
-### 外觀與手機
+## 核心特性
 
-- 選擇配色及淺色或深色主題。
-- 使用英語、簡體中文或繁體中文。
-- 在手機上使用頁面分頁、清單與選單。
+- **单一高能赛博视觉系统**：深渊黑曜石底盘 + 44px 全息微网格 + 45° 斜切半透面板 + 幽灵青/超新星霓虹粉双束光谱，无外链字体依赖，离线局域网即开即用。
+- **隐私与凭据安全加固**：订阅源默认隐藏完整凭据 URL；诊断包导出自动执行引号/尖括号配对感知的 `origin` 级全协议脱敏。
+- **流式状态自愈**：SSE 事件流断线自动降级至低频后备轮询、重连自动全量刷新；日志流切换页面自动保留 `Last-Event-ID` 游标无缝续传。
 
-![可用配色比較圖](https://daeuniverse.org/doona/screenshots/palettes.webp)
+## OpenWrt 快速部署
 
-比較可用的配色。
+1. 在本机编译静态产物：
 
-![手機上的連線清單與外觀選單](https://daeuniverse.org/doona/screenshots/zh-TW/phone.webp)
+```bash
+pnpm install
+pnpm build
+```
 
-在手機上瀏覽連線並調整外觀。
+2. 将 `dist/` 上传至 OpenWrt 路由器的 `/usr/share/doona`：
 
-可用功能取決於後端的能力與組態，詳見[功能要求](https://daeuniverse.org/zh-TW/doona/feature-requirements)。
+```bash
+scp -O -r dist/* root@<你的路由器IP>:/usr/share/doona/
+```
 
-## 體驗示範版
+3. 在路由器 `/etc/honk/config.dae` 中将 `experimental.native_api.ui` 指向 `/usr/share/doona` 并重启服务：
 
-使用範例資料體驗介面，無需後端。
+```dae
+experimental {
+    native_api {
+        enabled: true
+        listen: '0.0.0.0:9090'
+        password_auth: true
+        config_write: true
+        ui: '/usr/share/doona'
+    }
+}
+```
 
-[線上示範](https://demo.daeuniverse.org/)
+```bash
+/etc/init.d/honk restart
+```
 
-以 [`?scenario=faults`](https://demo.daeuniverse.org/?scenario=faults) 開啟可檢視錯誤狀態，以 `?scenario=` 開啟則恢復正常的示範版。
+浏览器访问 `http://<你的路由器IP>:9090/ui/` 即可使用（若此前打开过旧版内嵌界面，按 `Ctrl/Cmd + Shift + R` 强制刷新一次即可清除旧缓存）。
 
-## 安裝
+## 本地开发
 
-honk 的完整發布版本已內嵌 doona。依照[快速入門](https://daeuniverse.org/zh-TW/doona/quick-start)即可使用；文件也說明如何單獨安裝 doona。Debian、Ubuntu、Fedora 與 openSUSE 可從 daeuniverse 套件來源安裝：Debian 與 Ubuntu 用 `doona-web`，Fedora 與 openSUSE 用 `doona`，套件來源的設定見 [Debian](https://daeuniverse.org/zh-TW/guide/packages/debian)、[Fedora](https://daeuniverse.org/zh-TW/guide/packages/fedora) 與 [openSUSE](https://daeuniverse.org/zh-TW/guide/packages/opensuse)。發布封存檔與套件仍可從 GitHub Releases 取得。
+无需连接真实路由器后端，直接启动内置演示数据（Mock）模式：
 
-## 後端協定
+```bash
+pnpm install
+pnpm dev --host 127.0.0.1
+```
 
-honk 負責代理流量；支援的協定、傳輸方式與限制見 [honk 節點參考](https://github.com/daeuniverse/honk/blob/main/doc/zh/reference/nodes.md#协议)。
+常用质量检查命令：
 
-## 最新版本
+```bash
+pnpm check        # TypeScript、ESLint、Stylelint、i18n 与单元测试
+pnpm build        # 生产静态构建
+pnpm check:size   # 路由器首屏 gzip 体积预算检查
+```
 
-[0.1.0-rc.6](CHANGELOG.md) 共 13 項更新：新增 4 項、變更 4 項、修正 5 項。
+## 许可证
 
-本版在「新增節點」對話框加入「手動」分頁，新增節點時可同時加入群組。手動選擇的策略群組也能折疊，群組成員會標示所屬訂閱，說明連結改為開啟 daeuniverse.org 上的手冊。Dark Reader 不再重新著色 doona，指向設定或卡片的連結會捲動到目標，頁面骨架也與載入後的版面一致。
-
-## 文件
-
-- [安裝與套件](docs/install.zh-TW.md)：[English](docs/install.md) / [简体中文](docs/install.zh-CN.md)
-- [頁面、頁面導覽與手機版面](docs/pages.zh-TW.md)：[English](docs/pages.md) / [简体中文](docs/pages.zh-CN.md)
-- [主題與配色](docs/themes.zh-TW.md)：[English](docs/themes.md) / [简体中文](docs/themes.zh-CN.md)
-- [字型](docs/fonts.md)
-- [國旗](docs/country-flags.md)
-- [更新記錄](CHANGELOG.md)
-- [文件站](https://daeuniverse.org/zh-TW/doona/)
-
-## 開發
-
-建置、測試與打包指令、原始碼配置與契約的固定提交，見[開發](https://daeuniverse.org/zh-TW/doona/development)一頁；送出 pull request 前先讀 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-## 支援
-
-介面問題與提問請到 [doona issues](https://github.com/Zakkaus/doona/issues)。代理、分流、DNS 等引擎問題請提交至 [honk issues](https://github.com/daeuniverse/honk/issues)。通報安全漏洞的方式見 [SECURITY.md](.github/SECURITY.md)。
-
-## 授權與致謝
-
-[GPL-3.0-only](LICENSE)。[Noto Sans TC 與 SC](docs/fonts.md) 由 Fontsource npm 套件提供，版權歸 Adobe 所有，採用 [Open Font License](LICENSES/OFL-1.1.txt)。[NOTICE](NOTICE) 註明 Adobe Spectrum 圖示（Apache-2.0）。
+[GPL-3.0-only](LICENSE)。基于 [Zakkaus/doona](https://github.com/Zakkaus/doona) 与 [daeuniverse/honk](https://github.com/daeuniverse/honk) 生态构建；中文字体子集采用 [Open Font License](LICENSES/OFL-1.1.txt)，图标声明见 [NOTICE](NOTICE)。

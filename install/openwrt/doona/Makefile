@@ -2,6 +2,8 @@
 #
 # Copyright (C) 2026 Zakkaus
 
+DOONA_PKG_DIR:=$(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=doona
@@ -14,7 +16,7 @@ PKG_RELEASE:=1
 # or when $(DL_DIR)/$(PKG_NAME)-$(PKG_REAL_VERSION).tar.gz is already staged (as tools/package-openwrt.sh does).
 # Before a v$(PKG_REAL_VERSION) GitHub Release tag is published, default local evaluations without a staged archive
 # keep PKG_SOURCE empty so `make -n` or SDK preparation never hits a 404 remote URL; Build/Prepare instead copies
-# DOONA_DIST_DIR (probing $(abspath $(PKG_DIR)/../../../dist) by default) or directs standalone SDK builds to run
+# DOONA_DIST_DIR (probing $(abspath $(DOONA_PKG_DIR)/../../../dist) by default) or directs standalone SDK builds to run
 # tools/package.sh && tools/package-openwrt.sh $(PKG_REAL_VERSION) from the repository root.
 DOONA_EXPLICIT_SOURCE_URL:=$(strip $(DOONA_SOURCE_URL))
 DOONA_REPO?=https://github.com/zhonglouisweiwei/doona
@@ -117,7 +119,7 @@ define Build/Prepare
 	)
 endef
 else
-DOONA_LOCAL_DIST = $(or $(strip $(DOONA_DIST_DIR)),$(abspath $(PKG_DIR)/../../../dist))
+DOONA_LOCAL_DIST = $(or $(strip $(DOONA_DIST_DIR)),$(abspath $(DOONA_PKG_DIR)/../../../dist))
 
 define Build/Prepare
 	if [ ! -f "$(DOONA_LOCAL_DIST)/index.html" ]; then \

@@ -69,8 +69,10 @@ function splitBalancedSuffix(raw: string): [url: string, suffix: string] {
 }
 
 // Scan URLs delimiter-aware:
-// - If immediately preceded by `'`, `"`, `` ` ``, or `<`, consume up to the matching closing delimiter (`'`, `"`, `` ` ``, or `>`) or whitespace (keeping the closing delimiter outside).
-// - If bare (not preceded by a wrapper delimiter), consume up to whitespace (absorbing `'`, `` ` ``, `"`, `<`, `>`, and balanced parens/brackets), then peel only unmatched trailing delimiters.
+// - First scan the full non-whitespace run starting at the URL scheme.
+// - If immediately preceded by `'`, `"`, `` ` ``, or `<`, find the last matching closing delimiter (`'`, `"`, `` ` ``, or `>`)
+//   within that non-whitespace run (keeping the closing delimiter outside), or absorb the whole run if unclosed.
+// - If bare (not preceded by a wrapper delimiter), consume the full non-whitespace run and peel only unmatched trailing delimiters.
 function replaceUrls(text: string, schemePattern: RegExp, redactUrl: (candidate: string, scheme: string) => string): string {
   const re = new RegExp(schemePattern.source, schemePattern.flags);
   let out = '';
@@ -82,12 +84,13 @@ function replaceUrls(text: string, schemePattern: RegExp, redactUrl: (candidate:
     const scheme = match[0];
     const prev = start > 0 ? text[start - 1] : '';
     const closeDelimiter = CLOSE_DELIMITERS[prev] ?? null;
-    let end = start + scheme.length;
-    while (end < text.length) {
-      const ch = text[end];
-      if (/\s/.test(ch)) break;
-      if (closeDelimiter && ch === closeDelimiter) break;
-      end++;
+    let tokenEnd = start + scheme.length;
+    while (tokenEnd < text.length && !/\s/.test(text[tokenEnd])) tokenEnd++;
+    let end = tokenEnd;
+    if (closeDelimiter) {
+      const token = text.slice(start, tokenEnd);
+      const closeIndex = token.lastIndexOf(closeDelimiter);
+      if (closeIndex !== -1) end = start + closeIndex;
     }
     const raw = text.slice(start, end);
     const [candidate, suffix] = closeDelimiter ? [raw, ''] : splitBalancedSuffix(raw);

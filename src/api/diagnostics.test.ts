@@ -25,6 +25,11 @@ it.each([
   ['bare HTTP URL fragment containing closing parenthesis', 'GET https://host/a#foo)bar-secret failed', 'GET https://host failed'],
   ['bare HTTP URL fragment containing angle bracket', 'GET https://example.test/sub#part>synthetic_suffix failed', 'GET https://example.test failed'],
   ['angle-bracket wrapped HTTP URL preserving brackets', 'see <https://example.test/sub?token=secret#part> ok', 'see <https://example.test> ok'],
+  [
+    'angle-bracket wrapped HTTP URL containing inner > before closing >',
+    'see <https://example.test/sub#part>synthetic_suffix> ok',
+    'see <https://example.test> ok'
+  ],
   ['bare HTTP URL inside braces with fragment containing quote and brace', "err {https://host/p#a'b}tail-secret}", 'err {https://host}'],
   ['single-quoted config.dae URL preserving outer quotes', "harbor: 'https://host/sub?token=xxx'", "harbor: 'https://host'"],
   ['double-quoted URL with inner single quote in fragment', 'url="https://host/sub?token=xxx#a\'secret"', 'url="https://host"'],
@@ -57,6 +62,11 @@ it.each([
   ['bare proxy link with quote and closing paren in fragment', "invalid (trojan://pw@example.com:443#hk'a)tail-secret)", 'invalid (trojan://[redacted])'],
   ['bare proxy link containing angle bracket in fragment', 'failed vless://id@host:443#part>suffix', 'failed vless://[redacted]'],
   ['angle-bracket wrapped proxy link preserving brackets', 'node <vless://id@host:443?pbk=secret#part>', 'node <vless://[redacted]>'],
+  [
+    'angle-bracket wrapped proxy link containing inner > before closing >',
+    'see <vless://id@example.test:443#part>synthetic_suffix> ok',
+    'see <vless://[redacted]> ok'
+  ],
   ['trojan link with password and query', 'failed trojan://secretpass@example.com:443?sni=a.example&pinSHA256=ABC#hk', 'failed trojan://[redacted]'],
   ['vless link with IPv6 host and reality key', 'failed vless://uuid-1@[2001:db8::1]:443?pbk=secretkey&sid=ab12#hk', 'failed vless://[redacted]'],
   ['hy2 and tuic links', 'nodes hy2://pw@a.example:443?obfs-password=op and tuic://id:pw@b.example:443', 'nodes hy2://[redacted] and tuic://[redacted]'],

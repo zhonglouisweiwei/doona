@@ -14,8 +14,8 @@ SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}
 case "$SOURCE_DATE_EPOCH" in
     ''|*[!0-9]*) echo 'SOURCE_DATE_EPOCH must be a Unix timestamp' >&2; exit 1 ;;
 esac
-[ -f dist/index.html ] && [ -d dist/fonts ] && [ -f apps/lite/dist/index.html ] || {
-    echo 'Build dist/ with pnpm build and apps/lite/dist/ with pnpm -C apps/lite build before packaging' >&2
+[ -f dist/index.html ] && [ -d dist/fonts ] || {
+    echo 'Build dist/ with pnpm build before packaging' >&2
     exit 1
 }
 for tool in brotli gzip; do
@@ -75,10 +75,6 @@ add_notices() {
     node tools/notices.mjs "$1" "$2/.vite/bundled-packages.json"
 }
 add_notices "$stage/program" dist
-# doona lite unpacks beside the standard edition: index.html at the archive root, system fonts, no font archive.
-mkdir "$stage/lite"
-copy_build apps/lite/dist "$stage/lite"
-add_notices "$stage/lite" apps/lite/dist
 cp -R dist/fonts "$stage/font-package/"
 
 archive() {
@@ -90,11 +86,9 @@ archive() {
 program="doona-$version.tar.gz"
 fonts="doona-fonts-$version.tar.gz"
 precompressed="doona-precompressed-$version.tar.gz"
-lite="doona-lite-$version.tar.gz"
 archive "$stage/program" "$program"
-archive "$stage/lite" "$lite"
 archive "$stage/font-package" "$fonts"
 archive "$stage/precompressed" "$precompressed"
-(cd "$stage" && sha256sum "$program" "$fonts" "$precompressed" "$lite" > SHA256SUMS)
-mv "$stage/$program" "$stage/$fonts" "$stage/$precompressed" "$stage/$lite" "$stage/SHA256SUMS" release/
-printf 'Created release/%s, release/%s, release/%s, release/%s and release/SHA256SUMS\n' "$program" "$fonts" "$precompressed" "$lite"
+(cd "$stage" && sha256sum "$program" "$fonts" "$precompressed" > SHA256SUMS)
+mv "$stage/$program" "$stage/$fonts" "$stage/$precompressed" "$stage/SHA256SUMS" release/
+printf 'Created release/%s, release/%s, release/%s and release/SHA256SUMS\n' "$program" "$fonts" "$precompressed"

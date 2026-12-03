@@ -8,7 +8,7 @@
 let
   version = "0.1.0-rc.6";
   fonts = fetchurl {
-    url = "https://github.com/Zakkaus/doona/releases/download/v${version}/doona-fonts-${version}.tar.gz";
+    url = "https://github.com/zhonglouisweiwei/doona/releases/download/v${version}/doona-fonts-${version}.tar.gz";
     hash = "sha256-YHbu57umZzGT+RMV3uAO/AI9pvB/lV2jzE7UPM+gH/E=";
   };
 in
@@ -17,7 +17,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   inherit version;
 
   src = fetchurl {
-    url = "https://github.com/Zakkaus/doona/releases/download/v${finalAttrs.version}/doona-${finalAttrs.version}.tar.gz";
+    url = "https://github.com/zhonglouisweiwei/doona/releases/download/v${finalAttrs.version}/doona-${finalAttrs.version}.tar.gz";
     hash = "sha256-jCfYFevZBqVFnFurGXcDFzivFoqAEw1H80TRr+pfNto=";
   };
 
@@ -38,7 +38,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   meta = {
     description = "Web UI for the daeuniverse engines";
-    homepage = "https://github.com/Zakkaus/doona";
+    homepage = "https://github.com/zhonglouisweiwei/doona";
     # lib.licenses has no entry for the GitHub mark's logo terms, which LICENSES/LicenseRef-GitHub-Logos.txt holds.
     license =
       with lib.licenses;

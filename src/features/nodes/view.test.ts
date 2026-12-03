@@ -754,6 +754,13 @@ describe('joining added nodes to groups', () => {
   });
 });
 
+it('exposes only the hostname for provider card tooltips and never leaks URL credentials', () => {
+  const row = providerRowView(provider('a', {url_redacted: 'https://user:pass@sub.example.net:8443/sub/secret-path?token=demo#frag'}), undefined, 'en-US', t);
+  expect(row.host).toBe('sub.example.net');
+  expect(providerRowView(provider('b', {url_redacted: 'not-a-url?token=secret'}), undefined, 'en-US', t).host).toBeUndefined();
+  expect(providerRowView(provider('c', {url_redacted: null}), undefined, 'en-US', t).host).toBeUndefined();
+});
+
 it.each([
   ['exact names', ["name('a', b)"], true],
   ['several exact lines', ['name(a)', "name('b c')"], true],

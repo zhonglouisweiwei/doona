@@ -24,7 +24,7 @@ import {
 import Close from '../../ui/icons/Close';
 import Edit from '../../ui/icons/Edit';
 import FileText from '../../ui/icons/FileText';
-import {Coverage} from '../shared/Coverage';
+import {Coverage} from '../shared/Coverage.tsx';
 import {BackendText} from '../shared/BackendText';
 import type {PageProps} from '../../shell/routes';
 import {ruleListSkeleton} from './skeleton';

@@ -67,9 +67,18 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
       shared.waiters.forEach(fn => fn());
     };
     let nudging: ReturnType<typeof setInterval> | undefined;
+    const startFallback = () => {
+      if (nudging !== undefined || shared.controller.signal.aborted) return;
+      nudging = setInterval(() => shared.waiters.forEach(fn => fn()), poll.inventory);
+    };
+    const stopFallback = () => {
+      if (nudging === undefined) return;
+      clearInterval(nudging);
+      nudging = undefined;
+    };
     const silent = setTimeout(() => {
       openBaseline();
-      nudging = setInterval(() => shared.waiters.forEach(fn => fn()), poll.inventory);
+      startFallback();
     }, READY_WAIT);
     let expired = false;
     let capabilityError = false;
@@ -90,7 +99,10 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
           heartbeatSeconds: current!.resources.events.heartbeat_seconds,
           signal: controller.signal,
           onConnectionChange: connected => {
-            if (!controller.signal.aborted) update({connected});
+            if (controller.signal.aborted) return;
+            update({connected});
+            // Once baselines are open, any disconnect restores low-frequency fallback polling until the next ready.
+            if (!connected && shared.baseline) startFallback();
           },
           onCursorExpired: () => {
             if (!controller.signal.aborted) expired = true;
@@ -102,7 +114,7 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
               // Any other ready after the baselines were read may follow a gap, so they are read again.
               if (shared.baseline) reconnected = retuned && !expired ? FLOW_KINDS : true;
               retuned = false;
-              clearInterval(nudging);
+              stopFallback();
               // A resume right after that ready repeats its id and replaces it in the feeds, so it keeps the mark.
               if (expired || (shared.ready && historyLost(shared.ready) && shared.ready.id === event.id)) lostBefore.add(event);
               expired = false;
@@ -123,6 +135,7 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
             refuseCredentials(api, reason);
             update({connected: false, error: reason instanceof Error ? reason : new Error(String(reason))});
             openBaseline();
+            startFallback();
           }
         });
     };
@@ -132,6 +145,7 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
         capabilityError = true;
         update({error: state.error});
         openBaseline();
+        startFallback();
       } else if (capabilityError) {
         // A refetch that returns what was already held keeps the same object, so it is cleared here.
         capabilityError = false;
@@ -144,8 +158,10 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
       connection?.abort();
       connection = undefined;
       update({available: current.resources.events.available, connected: false, error: null});
-      if (!current.resources.events.available) openBaseline();
-      else open();
+      if (!current.resources.events.available) {
+        openBaseline();
+        startFallback();
+      } else open();
     };
     const capabilities = watchResource(api, {key: ['capabilities'], every: 0, retryErrors: true, fetch: signal => api.capabilities(signal)}, changed);
     changed();
@@ -164,7 +180,7 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
       'abort',
       () => {
         clearTimeout(silent);
-        clearInterval(nudging);
+        stopFallback();
         capabilities.dispose();
         connection?.abort();
       },

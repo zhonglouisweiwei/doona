@@ -698,3 +698,31 @@ it('rejects a node probe that specifies members', async () => {
     api.startProbe({target: {type: 'node', node_id: 'hk-01'}, kind: 'http', transport: ['tcp'], ip_version: 'ipv4', warmth: 'warm', members: 'direct'})
   ).rejects.toMatchObject({status: 400, code: 'invalid_request'});
 });
+
+it('cancels ?slow latency timers immediately with AbortError when the AbortSignal aborts', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('location', {search: '?slow=5000'});
+  try {
+    const api = createMockApi();
+    const pendingController = new AbortController();
+    const pendingCall = api.runtime(pendingController.signal);
+    expect(vi.getTimerCount()).toBe(1);
+    pendingController.abort();
+    await expect(pendingCall).rejects.toMatchObject({name: 'AbortError'});
+    expect(vi.getTimerCount()).toBe(0);
+
+    const alreadyAborted = new AbortController();
+    alreadyAborted.abort();
+    await expect(api.config(alreadyAborted.signal)).rejects.toMatchObject({name: 'AbortError'});
+    expect(vi.getTimerCount()).toBe(0);
+
+    const streamController = new AbortController();
+    const streamCall = api.subscribeEvents({signal: streamController.signal, onEvent: vi.fn()});
+    expect(vi.getTimerCount()).toBe(1);
+    streamController.abort();
+    await expect(streamCall).rejects.toMatchObject({name: 'AbortError'});
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

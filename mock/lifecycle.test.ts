@@ -178,4 +178,25 @@ describe.each([{}, {isolated: true}])('healthy seed (%o)', options => {
     expect(new Set(all.map(record => record.id)).size).toBe(200);
     expect((await subscribe('info', info[149].id)).map(record => record.id)).toEqual(info.slice(150).map(record => record.id));
   });
+
+  it('replays live logs added after startup only when resuming with a valid Last-Event-ID', async () => {
+    const api = createMockApi(options);
+    const initial = await open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level: 'info', signal, onRecord}));
+    const cursor = initial.at(-1)!.id;
+    await api.patchRuntimeSettings({log: {level: 'info'}});
+    // A cursorless reopen matches backend cold-open semantics: live logs emitted after startup are not replayed.
+    const cold = await open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level: 'info', signal, onRecord}));
+    expect(cold.map(record => record.id)).toEqual(initial.map(record => record.id));
+    // Resuming with Last-Event-ID replays the live log missed while disconnected.
+    const resumed = await open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level: 'info', lastEventId: cursor, signal, onRecord}));
+    expect(resumed).toHaveLength(1);
+    expect(resumed[0].message).toContain('Runtime settings');
+    // An expired cursor with onCursorExpired reports the gap and starts from head without replaying lost history.
+    const expired = vi.fn();
+    const afterExpiry = await open<LogRecord & {id: string}>((signal, onRecord) =>
+      api.subscribeLogs({level: 'info', lastEventId: 'expired-cursor', signal, onRecord, onCursorExpired: expired})
+    );
+    expect(expired).toHaveBeenCalledOnce();
+    expect(afterExpiry).toEqual([]);
+  });
 });

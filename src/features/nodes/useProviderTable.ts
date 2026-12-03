@@ -81,7 +81,7 @@ export type ProviderTableView = {
   rows: Array<{
     id: string;
     name: string;
-    url?: string;
+    host?: string;
     kind: string;
     count: string;
     usage: string;

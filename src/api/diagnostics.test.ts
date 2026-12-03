@@ -18,6 +18,38 @@ it('keeps the newest entries up to the limit and tells its listeners', () => {
 it.each([
   ['a bearer token', 'denied for Bearer abc.def-1', 'denied for Bearer [redacted]'],
   ['URL credentials and query', 'GET https://user:pw@host/a/b?token=1&x=2 failed', 'GET https://host/a/b failed'],
+  ['HTTP URL fragment', 'GET https://host/a/b#secret-frag failed', 'GET https://host/a/b failed'],
+  ['HTTP URL query and fragment', 'GET https://host/a/b?token=1#frag failed', 'GET https://host/a/b failed'],
+  [
+    'HTTP URL path credentials after secret prefix',
+    'GET https://sub.example.net/sub/my-private-token/export failed',
+    'GET https://sub.example.net/sub/[redacted]/export failed'
+  ],
+  [
+    'HTTP URL UUID path token',
+    'GET https://sub.example.net/files/550e8400-e29b-41d4-a716-446655440000 failed',
+    'GET https://sub.example.net/files/[redacted] failed'
+  ],
+  [
+    'HTTP URL opaque hex/alphanumeric path token',
+    'GET https://sub.example.net/dl/9f86d081884c7d659a2feaa0c55ad015 failed',
+    'GET https://sub.example.net/dl/[redacted] failed'
+  ],
+  [
+    'HTTP URL JWT path segment',
+    'GET https://sub.example.net/x/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature123 failed',
+    'GET https://sub.example.net/x/[redacted] failed'
+  ],
+  [
+    'benign static subscription and geodata paths',
+    'GET https://sub.example.net/api/v1/client/subscribe?token=demo and https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geosite.dat',
+    'GET https://sub.example.net/api/v1/client/subscribe and https://github.com/MetaCubeX/meta-rules-dat/releases/latest/download/geosite.dat'
+  ],
+  ['opaque vmess share link', 'invalid node vmess://eyJhZGQiOiIxLjIuMy40IiwiaWQiOiJzZWNyZXQifQ==#hk', 'invalid node vmess://[redacted]'],
+  ['opaque ss share link', 'invalid node ss://YWVzLTI1Ni1nY206c2VjcmV0QGhvc3Q6ODM4OA==#node', 'invalid node ss://[redacted]'],
+  ['trojan link with password and query', 'failed trojan://secretpass@example.com:443?sni=a.example&pinSHA256=ABC#hk', 'failed trojan://[redacted]'],
+  ['vless link with uuid and reality key', 'failed vless://uuid-1@example.com:443?pbk=secretkey&sid=ab12#hk', 'failed vless://[redacted]'],
+  ['hy2 and tuic links', 'nodes hy2://pw@a.example:443?obfs-password=op and tuic://id:pw@b.example:443', 'nodes hy2://[redacted] and tuic://[redacted]'],
   ['a long text', 'x'.repeat(400), 'x'.repeat(300) + '…'],
   ['plain text', 'upstream unreachable', 'upstream unreachable']
 ])('scrubs %s from text', (_name, text, expected) => {

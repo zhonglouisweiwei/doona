@@ -34,16 +34,51 @@ export const diagnostics = {
 const SECRET_KEY = /secret|token|password|passwd|authorization|credential|cookie|api[_-]?key|private/i;
 // Keys that carry what the person wrote or the backend echoed back, not what went wrong.
 const BODY_KEY = /^(content|body|text|source_text|config|candidate)$/i;
+// Proxy node share-link schemes whose payload may embed passwords, UUIDs, keys or base64 credentials without `@`.
+const PROXY_LINK = /\b((?:vmess|vless|ss|ssr|trojan|hysteria2?|hy2|tuic|anytls|juicity|socks(?:4a?|5h?)?|wireguard|wg):\/\/)[^\s'"`<>)\]]+/gi;
+const HTTP_URL = /\bhttps?:\/\/[^\s'"`<>)\]]+/gi;
+const SECRET_PATH_PREFIX =
+  /^(?:token|tokens|secret|secrets|key|keys|api[_-]?key|auth|pass(?:word|wd)?|cred(?:ential)?s?|sub(?:scribe|scription)?|link|client)$/i;
+const SAFE_ROUTE_SEGMENT =
+  /^(?:v\d+|api|client|subscribe|subscription|config|clash|sing-?box|meta|surge|shadowrocket|quantumult|v2ray|list|download|update|status|info)$/i;
+const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const HEX_SEGMENT = /^[0-9a-f]{16,}$/i;
+const JWT_SEGMENT = /^[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}$/;
+const SAFE_FILE_EXT = /\.(?:dat|ya?ml|json|dae|txt|html?|css|js|svg|png|webp|gz|xz|zip|mmdb)$/i;
 const MAX_TEXT = 300;
 const MAX_ITEMS = 20;
 const MAX_DEPTH = 4;
 
-// A string without credentials in a URL or a bearer token, and without a query string, cut to a readable length.
+function isSuspiciousPathSegment(segment: string, previous: string): boolean {
+  if (!segment) return false;
+  if (SECRET_PATH_PREFIX.test(previous) && !SAFE_ROUTE_SEGMENT.test(segment)) return true;
+  if (SECRET_KEY.test(segment) && /[=:]/.test(segment)) return true;
+  if (UUID_SEGMENT.test(segment) || HEX_SEGMENT.test(segment) || JWT_SEGMENT.test(segment)) return true;
+  if (segment.length >= 16 && !SAFE_FILE_EXT.test(segment)) {
+    const hasLetter = /[a-zA-Z]/.test(segment);
+    const hasDigit = /\d/.test(segment);
+    if ((hasLetter && hasDigit) || (segment.length >= 24 && /^[A-Za-z0-9._~%+-]+$/.test(segment))) return true;
+  }
+  return false;
+}
+
+function scrubHttpUrl(raw: string): string {
+  const match = /^(https?:\/\/)(?:[^\s/@]*@)?([^/\s?#]+)([^?#]*)(?:\?[^#]*)?(?:#.*)?$/i.exec(raw);
+  if (!match) return raw;
+  const [, scheme, host, path] = match;
+  if (!path) return `${scheme}${host}`;
+  const parts = path.split('/');
+  const scrubbed = parts.map((segment, index) => (index > 0 && isSuspiciousPathSegment(segment, parts[index - 1]) ? '[redacted]' : segment));
+  return `${scheme}${host}${scrubbed.join('/')}`;
+}
+
+// A string without credentials in a URL, proxy share link or bearer token, and without query/fragment secrets, cut to a readable length.
 export function scrubText(text: string): string {
   const clean = text
     .replace(/(\bbearer\s+)[\w.~+/=-]+/gi, '$1[redacted]')
-    .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@]*@/gi, '$1')
-    .replace(/(https?:\/\/[^\s?#]*)\?[^\s#]*/gi, '$1');
+    .replace(PROXY_LINK, '$1[redacted]')
+    .replace(HTTP_URL, scrubHttpUrl)
+    .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@]*@/gi, '$1');
   return clean.length > MAX_TEXT ? clean.slice(0, MAX_TEXT) + '…' : clean;
 }
 

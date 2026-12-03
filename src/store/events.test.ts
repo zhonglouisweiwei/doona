@@ -422,3 +422,90 @@ it('asks for flows only where the backend offers them and may send a flow event'
   expect(wantsFlowDemand({...resources, events: {...resources.events, available: false}})).toBe(false);
   expect(wantsFlowDemand({...resources, flows: {...resources.flows, available: false}})).toBe(false);
 });
+
+it('resumes fallback polling when a ready stream disconnects and stops it once ready again', async () => {
+  const api = createMockApi();
+  const opened: EventOptions[] = [];
+  api.subscribeEvents = vi.fn((value: EventOptions) => (opened.push(value), pending()));
+  let value = 'v1';
+  const fetch = vi.fn(async () => value);
+  const resource = watchResource(
+    api,
+    {key: ['config'], every: 0, fetch, events: (listener, onBaseline) => subscribeEvents(api, listener, {onBaseline})},
+    () => {}
+  );
+  disposers.push(resource.dispose);
+  await vi.advanceTimersByTimeAsync(0);
+  opened[0].onConnectionChange?.(true);
+  opened[0].onEvent(ready('r1'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(resource.getSnapshot().data).toBe('v1');
+  // While healthy, event-only resources do not poll.
+  await vi.advanceTimersByTimeAsync(90000);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  // Once the stream disconnects after ready, fallback polling resumes.
+  value = 'v2';
+  opened[0].onConnectionChange?.(false);
+  await vi.advanceTimersByTimeAsync(30000);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(resource.getSnapshot().data).toBe('v2');
+  // Reconnecting with stream.ready refreshes immediately and turns fallback polling back off.
+  value = 'v3';
+  opened[0].onConnectionChange?.(true);
+  opened[0].onEvent(ready('r2'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(resource.getSnapshot().data).toBe('v3');
+  await vi.advanceTimersByTimeAsync(90000);
+  expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it('falls back to polling after terminal stream failure or capability disable, and cleans up on dispose', async () => {
+  const api = createMockApi();
+  let fail!: (error: Error) => void;
+  const opened: EventOptions[] = [];
+  api.subscribeEvents = vi
+    .fn()
+    .mockImplementationOnce((value: EventOptions) => {
+      opened.push(value);
+      return new Promise<void>((_, reject) => {
+        fail = reject;
+      });
+    })
+    .mockImplementation((value: EventOptions) => (opened.push(value), pending()));
+  const fetch = vi.fn(async () => 'config');
+  const resource = watchResource(
+    api,
+    {key: ['config'], every: 0, fetch, events: (listener, onBaseline) => subscribeEvents(api, listener, {onBaseline})},
+    () => {}
+  );
+  await vi.advanceTimersByTimeAsync(0);
+  opened[0].onConnectionChange?.(true);
+  opened[0].onEvent(ready('r1'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  // Terminal stream termination starts fallback polling.
+  fail(new ApiError(413, 'frame_too_large', 'oversized'));
+  await vi.advanceTimersByTimeAsync(30000);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  // Reopening and becoming ready refreshes and halts fallback polling.
+  reopenEvents(api);
+  await vi.advanceTimersByTimeAsync(0);
+  opened[1].onConnectionChange?.(true);
+  opened[1].onEvent(ready('r2'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(fetch).toHaveBeenCalledTimes(3);
+  await vi.advanceTimersByTimeAsync(60000);
+  expect(fetch).toHaveBeenCalledTimes(3);
+  // Disabling events capability starts fallback polling until disposed.
+  const unavailable = structuredClone(capabilities);
+  unavailable.resources.events.available = false;
+  api.capabilities = vi.fn().mockResolvedValue(unavailable);
+  await refetchResource(api, normalizeResourceKey(['capabilities']));
+  await vi.advanceTimersByTimeAsync(30000);
+  expect(fetch).toHaveBeenCalledTimes(4);
+  resource.dispose();
+  await vi.advanceTimersByTimeAsync(90000);
+  expect(fetch).toHaveBeenCalledTimes(4);
+});

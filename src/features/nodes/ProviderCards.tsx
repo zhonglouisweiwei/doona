@@ -18,7 +18,7 @@ export function ProviderCards({model: m, intro}: {model: ProviderTableView; intr
       <CardViewItem
         id={row.id}
         title={row.name}
-        titleFull={row.url}
+        titleFull={row.host}
         meta={
           <>
             <Badge className="rp-provider-kind">{row.kind}</Badge>

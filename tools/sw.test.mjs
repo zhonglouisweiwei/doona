@@ -28,20 +28,9 @@ function worker(scope, offline = false) {
   return {request, caches, fetch};
 }
 
-it.each(['https://demo.example/', 'https://demo.example/ui/'])('leaves every Lite request to the network under %s', scope => {
-  for (const offline of [false, true]) {
-    const sw = worker(scope, offline);
-    for (const path of ['lite/', 'lite/?page=nodes', 'lite/index.html', 'lite/nested/page', 'lite/assets/app.js', 'lite/fonts/font.woff2']) {
-      for (const mode of ['navigate', 'cors', 'no-cors']) expect(sw.request(path, mode)).not.toHaveBeenCalled();
-    }
-    expect(sw.caches.open).not.toHaveBeenCalled();
-    expect(sw.fetch).not.toHaveBeenCalled();
-  }
-});
-
 it.each(['https://demo.example/', 'https://demo.example/ui/'])('keeps the doona offline fallback under %s', async scope => {
   const sw = worker(scope, true);
-  for (const path of ['', 'index.html', 'lite-other/']) {
+  for (const path of ['', 'index.html', 'other/']) {
     const respond = sw.request(path);
     expect(respond).toHaveBeenCalledOnce();
     const response = await respond.mock.calls[0][0];

@@ -24,7 +24,7 @@ import {
   type TableColumn,
   Toolbar
 } from '../../ui/ui';
-import {Coverage} from '../shared/Coverage';
+import {Coverage} from '../shared/Coverage.tsx';
 import type {PageProps} from '../../shell/routes';
 import {useT} from '../../i18n';
 import Close from '../../ui/icons/Close';

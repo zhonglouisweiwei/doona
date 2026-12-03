@@ -33,6 +33,7 @@ import {useCompleteness} from '../../store/config';
 import {useBackgroundValidation} from './useBackgroundValidation';
 import {offered} from '../../api/capabilities';
 import {configOf, engineOf} from '../../api/engines';
+import {copyText} from '../shared/copy';
 import {limitHint} from '../shared/limitHint';
 import type {NewSourceProps} from './useNewSource';
 export type ConfigEditor = {
@@ -75,8 +76,14 @@ export function useConfigPage({go, query}: PageProps) {
   const params = useMemo(() => new URLSearchParams(query), [query]);
   const sources = useMemo(() => config.data?.sources ?? [], [config.data]);
   const mainSource = sources.find(item => item.kind === 'main') ?? null;
-  // A stale link to a source that no longer exists opens the first one rather than an empty card.
-  const source = sources.find(item => item.id === params.get('source')) ?? sources[0] ?? null;
+  // While the editor holds unsaved changes, pin its source so a background refetch that removes that source keeps the
+  // card mounted and preserves the draft instead of unmounting it under a fallback source's key.
+  const [pinnedDraft, setPinnedDraft] = useState<{origin: ConfigSource; text: string} | null>(null);
+  const livePinned = pinnedDraft ? (sources.find(item => item.id === pinnedDraft.origin.id) ?? null) : null;
+  const sourceRemoved = pinnedDraft !== null && livePinned === null;
+  // A stale link to a source that no longer exists opens the first one rather than an empty card, unless an unsaved
+  // draft is pinned to that removed source.
+  const source = pinnedDraft ? (livePinned ?? pinnedDraft.origin) : (sources.find(item => item.id === params.get('source')) ?? sources[0] ?? null);
   const selectedId = source?.id ?? null;
   const select = (id: string | null) => go('config', within(query, {source: id, line: null}));
   const openSource = (sourceId: string, line: number | null) =>
@@ -95,8 +102,8 @@ export function useConfigPage({go, query}: PageProps) {
   const engine = useMemo(() => engineOf(version), [version]);
   const tabs = configTabs(!!engine.globalSettings, configOf(version), capabilities.data);
   const hint = capabilities.data && limitHint('config', capabilities.data, version, t, lang);
-  const readOnly = source ? readOnlyBadge(source, configWritable, isComplete(source), engine, t, hint) : null;
-  const canWrite = !!source && !readOnly;
+  const readOnly = source && !sourceRemoved ? readOnlyBadge(source, configWritable, isComplete(source), engine, t, hint) : null;
+  const canWrite = !!source && !sourceRemoved && !readOnly;
   // Each source keeps the person's last open or collapse of its diagnostics, and the card reports the errors it shows
   // for the tab, a draft's included; away from the card the tab counts the accepted configuration's.
   const [choices, setChoices] = useState<ReadonlyMap<string, DiagnosticsChoice>>(noChoices);
@@ -112,6 +119,7 @@ export function useConfigPage({go, query}: PageProps) {
   const sourceProps: SourceCardProps | null = source
     ? {
         source,
+        sourceRemoved,
         sources,
         open: openSource,
         diagnostics: sourceDiagnostics,
@@ -125,7 +133,8 @@ export function useConfigPage({go, query}: PageProps) {
         focusDiagnostics: params.get('tab') === 'validate',
         diagnosticsChoice: choices.get(source.id) ?? null,
         chooseDiagnostics: choice => setChoices(previous => new Map(previous).set(source.id, choice)),
-        reportErrors: setShownErrors
+        reportErrors: setShownErrors,
+        reportDraft: setPinnedDraft
       }
     : null;
   const newSourceProps: NewSourceProps | null =
@@ -153,12 +162,13 @@ export function useConfigPage({go, query}: PageProps) {
     newSourceProps,
     modulesProps: config.data ? {config: config.data} : null,
     sourceModel: source ? {...sourceView(source, locale, t), readOnly} : null,
-    sourceOptions: sources.map(item => {
+    sourceOptions: (sourceRemoved && pinnedDraft ? [pinnedDraft.origin, ...sources] : sources).map(item => {
       const view = sourceView(item, locale, t);
       return {id: view.id, label: view.label, desc: view.kind};
     }),
     exportSource: () => {
-      if (source) downloadFile(fileName(source), source.content, 'text/plain;charset=utf-8');
+      if (source)
+        downloadFile(fileName(source), pinnedDraft && pinnedDraft.origin.id === source.id ? pinnedDraft.text : source.content, 'text/plain;charset=utf-8');
     },
     summaryTone: counts.error ? ('err' as const) : counts.warning ? ('warn' as const) : ('ok' as const),
     summaryText: counts.error ? t('config.errors', {n: counts.error}) : counts.warning ? t('config.warnings', {n: counts.warning}) : t('config.clean')
@@ -166,6 +176,7 @@ export function useConfigPage({go, query}: PageProps) {
 }
 export type SourceCardProps = {
   source: ConfigSource;
+  sourceRemoved?: boolean;
   sources: ConfigSource[];
   open: (sourceId: string, line: number | null) => void;
   diagnostics: ConfigDiagnostic[];
@@ -180,10 +191,12 @@ export type SourceCardProps = {
   diagnosticsChoice: DiagnosticsChoice | null;
   chooseDiagnostics: (choice: DiagnosticsChoice) => void;
   reportErrors: (errors: number | null) => void;
+  reportDraft?: (draft: {origin: ConfigSource; text: string} | null) => void;
 };
 
 export function useSourceCard({
   source,
+  sourceRemoved = false,
   sources,
   diagnostics,
   canValidate,
@@ -196,7 +209,8 @@ export function useSourceCard({
   open,
   diagnosticsChoice,
   chooseDiagnostics,
-  reportErrors
+  reportErrors,
+  reportDraft
 }: SourceCardProps) {
   const t = useT();
   const locale = LOCALE[useLang()];
@@ -217,8 +231,8 @@ export function useSourceCard({
   const [found, setFound] = useState<ConfigDiagnostic[] | null>(null);
   // The diagnostics of the last write the backend refused after its own check; a refusal at the HTTP level is the editor's.
   const [refusal, setRefusal] = useState<ConfigDiagnostic[] | null>(null);
-  // Editable until busy; while the digest check is pending the text is not known to be whole yet.
-  const writable = canWrite && isComplete(source) === true;
+  // Editable until busy; while the digest check is pending or the source disappeared on disk, writes are blocked.
+  const writable = canWrite && !sourceRemoved && isComplete(source) === true;
   // The read-only notice shows once for this source; the card remounts when another source is chosen.
   const told = useRef(false);
   const saveErrors = editor.errorSource === source.id ? editor.diagnostics : null;
@@ -235,10 +249,10 @@ export function useSourceCard({
   const jumpTo = (line: number | null) => setJump(line === null ? null : {line, key: ++jumps.current});
   // A line asked for through the address (a diagnostic in another source) wins over the last validation's first error.
   useLinked(focusLine, () => setJump(null));
-  const dirty = draft !== null && draft.text !== source.content;
-  // The file changed on disk under the draft, whether a refetch or a refused save showed it. Saving waits until the
-  // person keeps the draft over the new text or cancels it, since the draft would replace a change they have not seen.
-  const conflict = dirty && draft.origin.content_sha256 !== source.content_sha256;
+  const dirty = draft !== null && (sourceRemoved || draft.text !== source.content);
+  // The file changed or disappeared on disk under the draft. Saving waits until the person keeps the draft over the
+  // new text or discards it, since the draft would replace a change they have not seen (or a removed source).
+  const conflict = dirty && (sourceRemoved || draft.origin.content_sha256 !== source.content_sha256);
   const guard = useDraftGuard(
     dirty,
     () => {
@@ -248,9 +262,13 @@ export function useSourceCard({
     'config.draftConfig'
   );
   useEffect(() => editor.cancel, [editor.cancel, guard.revision]);
+  useEffect(() => {
+    if (!dirty) reportDraft?.(null);
+  }, [dirty, reportDraft]);
+  useEffect(() => () => reportDraft?.(null), [reportDraft]);
   const draftText = draft?.text;
   const candidates = useValidationSources(sources, isComplete, {id: source.id, content: text});
-  useBackgroundValidation(canValidate && draftText !== undefined ? candidates : null, setFound);
+  useBackgroundValidation(canValidate && !sourceRemoved && draftText !== undefined ? candidates : null, setFound);
   const presentValidation = (result: Pick<ConfigValidationResult, 'valid' | 'diagnostics'>, announce = true) => {
     setFound(result.diagnostics);
     // Put the cursor on the first error so the problem is on screen, not below a long file.
@@ -275,7 +293,7 @@ export function useSourceCard({
     return result ? presentValidation(result) : false;
   };
   const save = async () => {
-    if (draft === null || editor.busy || !writable || conflict) return;
+    if (draft === null || editor.busy || !writable || conflict || sourceRemoved) return;
     setRefusal(null);
     const result = await editor.apply(draft.origin, draft.text);
     setFound(null);
@@ -288,23 +306,32 @@ export function useSourceCard({
     toast('positive', t('config.saved', {path: sourceView(source, locale, t).label}));
     guard.clear();
     setDraft(null);
+    reportDraft?.(null);
   };
   const cancel = () => {
     editor.cancel();
     setDraft(null);
     setFound(null);
     setRefusal(null);
+    reportDraft?.(null);
   };
   // Typing back to the loaded text leaves nothing to save, so it ends the draft as a cancel does.
   const change = (value: string) => {
     editor.cancel();
-    if (value === source.content) cancel();
+    if (!sourceRemoved && value === source.content) cancel();
     else {
       setFound(null);
       setRefusal(null);
-      setDraft(prev => ({text: value, origin: prev?.origin ?? source}));
+      const next = {text: value, origin: draft?.origin ?? source};
+      setDraft(next);
+      reportDraft?.(next);
     }
   };
+  const copyDraft = async () => {
+    const copied = await copyText(text);
+    toast(copied ? 'positive' : 'negative', t(copied ? 'config.draftCopied' : 'config.draftCopyFailed'));
+  };
+  const exportDraft = () => downloadFile(fileName(source), text, 'text/plain;charset=utf-8');
   const refused = readOnly
     ? () => {
         if (told.current) return;
@@ -374,8 +401,18 @@ export function useSourceCard({
     focus: jump?.line ?? focusLine,
     focusKey: jump?.key ?? 0,
     dirty,
-    conflict: conflict ? t('config.changedOnDisk') : null,
-    keep: () => setDraft(current => current && {...current, origin: source}),
+    sourceRemoved,
+    conflict: sourceRemoved ? t('config.sourceRemoved') : conflict ? t('config.changedOnDisk') : null,
+    keep: sourceRemoved
+      ? null
+      : () => {
+          if (!draft) return;
+          const next = {...draft, origin: source};
+          setDraft(next);
+          reportDraft?.(next);
+        },
+    copyDraft,
+    exportDraft,
     validate,
     save,
     cancel,
@@ -384,8 +421,12 @@ export function useSourceCard({
     busy: !!editor.busy,
     validating: editor.busy === 'validate',
     saving: editor.busy === 'save',
-    saveButton: conflict ? {disabled: true, tip: t('config.changedOnDisk')} : saveView(editor.busy, writable, readOnly?.note ?? null, isMac, t),
-    validateDisabled: !!editor.busy || !candidates,
+    saveButton: sourceRemoved
+      ? {disabled: true, tip: t('config.sourceRemoved')}
+      : conflict
+        ? {disabled: true, tip: t('config.changedOnDisk')}
+        : saveView(editor.busy, writable, readOnly?.note ?? null, isMac, t),
+    validateDisabled: !!editor.busy || !candidates || sourceRemoved,
     // Save shows only with a draft; a refetch that made the source read-only while it was open says so here, since the
     // draft's hint replaces the read-only line.
     reason: dirty

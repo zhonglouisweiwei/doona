@@ -207,6 +207,7 @@ export function createLifecycle(
     else log('info', 'honk::dns', 'Query answered.', {queries: 12 + (n % 15)}, at);
   }
   for (const record of examples) log(record.level, record.target, record.message, record.fields ?? null);
+  const seededLogEnd = logSequence;
   // Healthy history fills the default Events view; faults retain gaps and a failed operation.
   for (let i = faults ? 28 : 200; i > 0; i--) {
     const data = {instance_id: instanceId, observed_at: new Date(started - i * (faults ? 10000 : 1000)).toISOString()};
@@ -228,7 +229,7 @@ export function createLifecycle(
     else publish({id: '', event: 'runtime.updated', data: {...data, href: '/api/v1/runtime'}});
   }
   let logTimer: ReturnType<typeof setInterval> | undefined;
-  async function logs({level, target, lastEventId, signal, onRecord, onConnectionChange}: LogOptions): Promise<void> {
+  async function logs({level, target, lastEventId, signal, onRecord, onConnectionChange, onCursorExpired}: LogOptions): Promise<void> {
     if (signal?.aborted) return;
     if (!logsCapability.available) throw new ApiError(404, 'capability_not_supported', 'Logs are unavailable');
     if (level && !logsCapability.levels?.includes(level)) throw new ApiError(400, 'invalid_request', `Level ${level} is not advertised`);
@@ -238,11 +239,30 @@ export function createLifecycle(
       if (logLevels.indexOf(record.level) >= floor && (!target || record.target?.startsWith(target)))
         onRecord({...structuredClone(record), id: issueCursor('logs', filter, Number(record.id.split(':')[2]))});
     };
-    const cursor = resume(lastEventId, 'logs', filter, 0);
+    let cursor = logSequence;
+    let replaying = lastEventId !== undefined;
+    if (lastEventId !== undefined) {
+      try {
+        cursor = resume(lastEventId, 'logs', filter, logSequence);
+      } catch (error) {
+        if (onCursorExpired && error instanceof ApiError && error.status === 409 && error.code === 'event_cursor_expired') {
+          onCursorExpired();
+          cursor = logSequence;
+          replaying = false;
+        } else {
+          throw error;
+        }
+      }
+    }
     const release = recording.attach('logs');
     try {
       onConnectionChange?.(true);
-      for (const record of logRing) if (Number(record.id.split(':')[2]) > cursor) emit(record);
+      if (replaying) {
+        for (const record of logRing) if (Number(record.id.split(':')[2]) > cursor) emit(record);
+      } else if (lastEventId === undefined) {
+        // Initial demo seed fills the cold page, while live logs emitted after startup require a valid Last-Event-ID.
+        for (const record of logRing) if (Number(record.id.split(':')[2]) <= seededLogEnd) emit(record);
+      }
       if (signal?.aborted) {
         onConnectionChange?.(false);
         return;

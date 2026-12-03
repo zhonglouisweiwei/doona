@@ -326,7 +326,8 @@ export function providerRowView(item: ProviderRow, seconds: number | null | unde
   return {
     id: item.id,
     name,
-    url: item.url_redacted ?? undefined,
+    // Hover/focus tooltips expose only the hostname so path/query credentials in a subscription URL never leak passively.
+    host: urlHost(item.url_redacted) ?? undefined,
     kind: enumLabel(kinds, item.kind, t),
     count: formatNumber(item.node_count, locale),
     usage: used === null ? '—' : item.traffic?.total_bytes ? formatBytesFraction(used, item.traffic.total_bytes, locale, t) : formatBytes(used, locale),

@@ -11,7 +11,7 @@ section: fonts
 priority: optional
 maintainer: Zakkaus <zakk@gentoozh.org>
 vendor: Zakkaus
-homepage: https://github.com/Zakkaus/doona
+homepage: https://github.com/zhonglouisweiwei/doona
 license: OFL-1.1
 description: |
   Noto Sans TC and SC for doona

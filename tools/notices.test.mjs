@@ -1,4 +1,4 @@
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {afterEach, expect, it} from 'vitest';
@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 function tree(files) {
-  const dir = mkdtempSync(join(tmpdir(), 'doona-notices-'));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'doona-notices-')));
   dirs.push(dir);
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), {recursive: true});
@@ -208,18 +208,18 @@ it('fails when a build tool licence lacks a section the build ships', () => {
   expect(() => stageNotices(tree({NOTICE: ''}), packageList(root), root)).toThrow('vite/LICENSE.md has no section for @rollup/plugin-commonjs');
 });
 
-it('reads only listed packages, including lite packages and shared root packages', () => {
+it('reads only listed packages and deduplicates repeated entries', () => {
   const root = checkout();
-  const lite = tree({
-    'node_modules/astryx/package.json': {name: 'astryx', version: '1.0.0', license: 'MIT'},
-    'node_modules/astryx/LICENSE': 'Astryx licence'
+  const extra = tree({
+    'node_modules/extra/package.json': {name: 'extra', version: '1.0.0', license: 'MIT'},
+    'node_modules/extra/LICENSE': 'Extra licence'
   });
   const list = packageList(root, ['@scope/beta']);
   const manifest = JSON.parse(readFileSync(list, 'utf8'));
-  manifest.packages.push(join(lite, 'node_modules/astryx'), join(lite, 'node_modules/astryx'));
+  manifest.packages.push(join(extra, 'node_modules/extra'), join(extra, 'node_modules/extra'));
   writeFileSync(list, JSON.stringify(manifest));
   const {packages, skipped} = stageNotices(tree({NOTICE: ''}), list, root);
-  expect(packages.map(pkg => pkg.name)).toEqual(['@react-aria/optimize-locales-plugin', '@scope/beta', 'astryx', 'rollup', 'vite']);
+  expect(packages.map(pkg => pkg.name)).toEqual(['@react-aria/optimize-locales-plugin', '@scope/beta', 'extra', 'rollup', 'vite']);
   expect(skipped).toEqual([]);
 });
 
@@ -230,24 +230,6 @@ it('fails on a missing or malformed package list instead of falling back to root
   const list = packageList(root);
   writeFileSync(list, '{}');
   expect(() => stageNotices(stage, list, root)).toThrow('Invalid bundled package list');
-});
-
-it('uses lite build helpers without adding standard-only helpers or CommonJS licence sections', () => {
-  const root = checkout();
-  const lite = tree({
-    'node_modules/vite/package.json': {name: 'vite', version: '8.0.0', license: 'MIT'},
-    'node_modules/vite/LICENSE.md': '# Vite core license\nVite MIT\n',
-    'node_modules/vite/node_modules/rolldown/package.json': {name: 'rolldown', version: '1.0.0', license: 'MIT'},
-    'node_modules/vite/node_modules/rolldown/LICENSE': 'Rolldown MIT\n'
-  });
-  const list = packageList(root, []);
-  writeFileSync(list, JSON.stringify({root: lite, packages: [], buildRuntime: ['vite', 'rolldown']}));
-  const {packages} = stageNotices(tree({NOTICE: ''}), list, root);
-  expect(packages.map(({name, version}) => [name, version])).toEqual([
-    ['rolldown', '1.0.0'],
-    ['vite', '8.0.0']
-  ]);
-  expect(packages[1].text).not.toContain('@rollup/plugin-commonjs');
 });
 
 it('records chunk and asset packages, resolves pnpm paths, and excludes unbundled dependencies', () => {

@@ -7,9 +7,9 @@ MY_VERSION="${PV/_alpha/-alpha.}"
 MY_VERSION="${MY_VERSION/_beta/-beta.}"
 MY_VERSION="${MY_VERSION/_rc/-rc.}"
 MY_TAG="v${MY_VERSION}"
-MY_URI="https://github.com/Zakkaus/doona/releases/download/${MY_TAG}"
+MY_URI="https://github.com/zhonglouisweiwei/doona/releases/download/${MY_TAG}"
 DESCRIPTION="Web UI for the daeuniverse engines"
-HOMEPAGE="https://github.com/Zakkaus/doona"
+HOMEPAGE="https://github.com/zhonglouisweiwei/doona"
 SRC_URI="
 	${MY_URI}/${PN}-${MY_VERSION}.tar.gz -> ${P}.tar.gz
 	fonts? ( ${MY_URI}/${PN}-fonts-${MY_VERSION}.tar.gz -> ${P}-fonts.tar.gz )

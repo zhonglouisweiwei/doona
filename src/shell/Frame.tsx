@@ -6,7 +6,7 @@ import {useApplyHeld} from '../features/shared/usePendingApply';
 import {useLifecycle} from '../features/shared/useLifecycle';
 import {refetchAll, useCapabilities} from '../store';
 import {SettingsContext, type Settings} from './preferences';
-import {Shortcuts} from './Shortcuts';
+import {Shortcuts} from './Shortcuts.tsx';
 import {SideNav} from './SideNav';
 import {HubBar} from './HubBar';
 import {PageHead} from './PageHead';

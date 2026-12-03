@@ -139,7 +139,7 @@ export const providers: Provider[] = [
     id: 'harbor',
     name: 'harbor',
     kind: 'subscription',
-    url_redacted: 'https://sub.example.net/api/v1/client/subscribe?token=<redacted>',
+    url_redacted: 'https://sub.example.net/api/v1/client/subscribe?token=demo',
     node_count: 120,
     updated_at: ago(1800),
     expires_at: new Date(now + 23 * 86400 * 1000).toISOString(),

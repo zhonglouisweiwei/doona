@@ -32,12 +32,6 @@ const BUILD_RUNTIME = [
     file: 'LICENSE',
     license: 'Apache-2.0',
     note: 'Only the empty.js locale helper emitted by the plugin ships.'
-  },
-  {
-    name: 'rolldown',
-    from: ['vite'],
-    file: 'LICENSE',
-    note: 'Only the module and CommonJS interop helpers that Rolldown writes into the build ship.'
   }
 ];
 
@@ -134,11 +128,7 @@ function buildRuntimeLicenses(root, names) {
   return names.map(name => {
     const runtime = BUILD_RUNTIME.find(entry => entry.name === name);
     if (!runtime) throw new Error(`Unknown build runtime: ${name}`);
-    let {from, sections, note, file = 'LICENSE.md', license} = runtime;
-    if (name === 'vite' && names.includes('rolldown')) {
-      sections = ['Vite core license'];
-      note = 'Only the module preload polyfill and the preload helper for dynamic imports that Vite writes into the build ship.';
-    }
+    const {from, sections, note, file = 'LICENSE.md', license} = runtime;
     const directory = resolvePackage(
       from.reduce((start, parent) => resolvePackage(start, parent), checkout),
       name

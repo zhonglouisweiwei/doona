@@ -7,5 +7,5 @@ export {NoticeList} from './Notices';
 export {GroupMenu} from './GroupMenu';
 export {useActivityNode} from './useActivityNode';
 
-export {GettingStarted} from './GettingStarted';
+export {GettingStarted} from './GettingStarted.tsx';
 export {useGettingStarted} from './useGettingStarted';

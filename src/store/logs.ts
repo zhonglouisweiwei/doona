@@ -1,4 +1,5 @@
-import {useContext, useEffect, useMemo, useRef, useSyncExternalStore} from 'react';
+import {useContext, useEffect, useMemo, useSyncExternalStore} from 'react';
+import {ApiError} from '../api/error';
 import {eventKey} from '../api/eventKey';
 import {getApi} from '../api/index';
 import type {Api} from '../api/api';
@@ -63,61 +64,82 @@ export function useNoticeFeed(keep: (event: ApiEvent) => boolean) {
   return {...status, records: sampled ? (sample as ApiEvent[]) : records};
 }
 
+export function createLogStream(api: Api, {available, level, target}: {available?: boolean; level?: LogLevel; target?: string}) {
+  const feed = createFeed<LogRecord & {id: string}, {connected: boolean; error: Error | null}>(LOG_FEED_LIMIT, {connected: false, error: null}, 'ignore', {
+    every: LOG_PUBLISH_MS
+  });
+  // Retained across hidden Activity unmount/remount and Retry for the same filter; cleared on manual clear or cursor expiry.
+  let cursor: string | undefined;
+  let reopen = () => {};
+  return {
+    getSnapshot: feed.getSnapshot,
+    clear() {
+      cursor = undefined;
+      feed.clear();
+    },
+    hold: feed.hold,
+    retry: () => reopen(),
+    subscribe(notify: () => void) {
+      const stopPublishing = feed.subscribe(notify);
+      let controller = new AbortController();
+      const open = () => {
+        controller = new AbortController();
+        const {signal} = controller;
+        feed.update({error: null});
+        if (available)
+          void api
+            .subscribeLogs({
+              level,
+              target: target || undefined,
+              lastEventId: cursor,
+              signal,
+              onConnectionChange: connected => {
+                if (!signal.aborted) feed.update({connected});
+              },
+              onRecord: record => {
+                if (!signal.aborted) {
+                  if (record.id) cursor = record.id;
+                  feed.append(record);
+                }
+              },
+              onCursorExpired: () => {
+                if (!signal.aborted) {
+                  cursor = undefined;
+                  feed.markGap();
+                }
+              }
+            })
+            .catch((reason: unknown) => {
+              if (signal.aborted) return;
+              if (cursor && reason instanceof ApiError && reason.status === 409 && reason.code === 'event_cursor_expired') {
+                cursor = undefined;
+                feed.markGap();
+                open();
+                return;
+              }
+              feed.update({error: reason instanceof Error ? reason : new Error(String(reason))});
+            });
+      };
+      open();
+      reopen = () => {
+        controller.abort();
+        open();
+      };
+      return () => {
+        controller.abort();
+        reopen = () => {};
+        stopPublishing();
+      };
+    }
+  };
+}
+
 export function useLogFeed({level, target, paused}: {level?: LogLevel; target?: string; paused: boolean}) {
   const api = getApi();
   const capabilities = useCapabilities();
   const available = capabilities.data?.resources.logs.available;
-  // A terminal stream error stays until the person asks again; retry reopens the stream and keeps the records.
-  const reopen = useRef<() => void>(() => {});
-  const stream = useMemo(() => {
-    const feed = createFeed<LogRecord & {id: string}, {connected: boolean; error: Error | null}>(LOG_FEED_LIMIT, {connected: false, error: null}, 'ignore', {
-      every: LOG_PUBLISH_MS
-    });
-    return {
-      getSnapshot: feed.getSnapshot,
-      clear: feed.clear,
-      hold: feed.hold,
-      subscribe(notify: () => void) {
-        const stopPublishing = feed.subscribe(notify);
-        let controller = new AbortController();
-        const open = () => {
-          controller = new AbortController();
-          const {signal} = controller;
-          feed.update({error: null});
-          if (available)
-            void api
-              .subscribeLogs({
-                level,
-                target: target || undefined,
-                signal,
-                onConnectionChange: connected => {
-                  if (!signal.aborted) feed.update({connected});
-                },
-                onRecord: record => {
-                  if (!signal.aborted) feed.append(record);
-                },
-                onCursorExpired: () => {
-                  if (!signal.aborted) feed.markGap();
-                }
-              })
-              .catch((reason: unknown) => {
-                if (!signal.aborted) feed.update({error: reason instanceof Error ? reason : new Error(String(reason))});
-              });
-        };
-        open();
-        reopen.current = () => {
-          controller.abort();
-          open();
-        };
-        return () => {
-          controller.abort();
-          reopen.current = () => {};
-          stopPublishing();
-        };
-      }
-    };
-  }, [api, available, level, target]);
+  const stream = useMemo(() => createLogStream(api, {available, level, target}), [api, available, level, target]);
   // Pausing freezes the shown list; records collected meanwhile appear on resume.
   useEffect(() => stream.hold(paused), [stream, paused]);
-  return {...useSyncExternalStore(stream.subscribe, stream.getSnapshot), available, clear: stream.clear, retry: () => reopen.current()};
+  return {...useSyncExternalStore(stream.subscribe, stream.getSnapshot), available, clear: stream.clear, retry: stream.retry};
 }

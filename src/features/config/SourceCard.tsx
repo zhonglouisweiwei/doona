@@ -46,8 +46,11 @@ export function SourceCard(props: SourceCardProps) {
     focus,
     focusKey,
     dirty,
+    sourceRemoved,
     conflict,
     keep,
+    copyDraft,
+    exportDraft,
     validate,
     save,
     cancel,
@@ -184,7 +187,16 @@ export function SourceCard(props: SourceCardProps) {
           )}
         </span>
       </div>
-      {conflict && <ChangedOnDisk message={conflict} busy={busy} keep={keep} />}
+      {conflict && (
+        <ChangedOnDisk
+          message={conflict}
+          busy={busy}
+          keep={keep}
+          discard={sourceRemoved ? cancel : undefined}
+          copy={sourceRemoved ? () => void copyDraft() : undefined}
+          exportDraft={sourceRemoved ? exportDraft : undefined}
+        />
+      )}
       {restart.length > 0 && <RestartNotice settings={restart} sources={props.sources} command={restartCommand} />}
       {located.length ? formLinks : links.length > 0 && <Disclosure title={t('config.forms')}>{formLinks}</Disclosure>}
       <Suspense fallback={<PageSkeleton panel shape={editorBlock} />}>

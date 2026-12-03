@@ -16,8 +16,7 @@ export type MockApi = Api & OperationReader;
 // A saved demo profile signs in as a password backend does; with no profile at all (development, the test suites)
 // the mock serves every read straight away. `faults` selects the faults scenario where storage cannot, as for the
 // specs' in-process backend. `acceptWrites` answers node and provider writes with 202 and an operation, as a honk
-// that runs them in the background does. `fixtures` replaces the seeded configuration and inventory, as lite's demo
-// does to show more subscriptions.
+// that runs them in the background does. `fixtures` replaces the seeded configuration and inventory.
 export type MockOptions = {
   capabilities?: typeof fullCapabilities;
   faults?: boolean;
@@ -47,7 +46,11 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   // The default demo is a healthy honk; the faults scenario seeds the degraded states that specs need.
   let faults = options.faults ?? false;
   let latency = 0;
-  if (!options.isolated)
+  if (!options.isolated) {
+    // ?slow=<ms> (or ?slow alone, two seconds) holds every call for this page load, so a first load's placeholders
+    // can be seen in the demo; read independently of localStorage so restricted storage does not suppress it.
+    const slow = new URLSearchParams(globalThis.location?.search).get('slow');
+    if (slow !== null) latency = Number(slow) || 2000;
     try {
       // ?scenario=faults in the page address turns the scenario on for this browser, and an empty ?scenario= turns it
       // off, so the public demo can show the error states from a link.
@@ -55,16 +58,13 @@ export function createMockApi(options: MockOptions = {}): MockApi {
       if (scenario === 'faults') localStorage.setItem('doona-mock-scenario', 'faults');
       else if (scenario === '') localStorage.removeItem('doona-mock-scenario');
       faults ||= localStorage.getItem('doona-mock-scenario') === 'faults';
-      // ?slow=<ms> (or ?slow alone, two seconds) holds every call for this page load, so a first load's placeholders
-      // can be seen in the demo.
-      const slow = new URLSearchParams(globalThis.location?.search).get('slow');
-      if (slow !== null) latency = Number(slow) || 2000;
       profile = localStorage.getItem('doona-mock-profile');
       if (profile === 'base') capabilities = capabilitiesBase;
       if (profile === 'm1') capabilities = capabilitiesM1;
     } catch {
       /* Storage can be unavailable. */
     }
+  }
   capabilities = options.capabilities ?? capabilities;
   const runtime = createRuntime(capabilities, big, () => configuration.flowRecorder(), faults);
   const geodata = createGeodataState(capabilities, () => inventory.groupIds(), faults);
@@ -129,10 +129,38 @@ export function createMockApi(options: MockOptions = {}): MockApi {
   return mockSessionValid(options.session) ? withPasswordAuth(api) : refuseWithoutSession(api);
 }
 
-// Every API call returns a promise, so each can start late.
+function signalOf(args: unknown[]): AbortSignal | undefined {
+  for (const arg of args) {
+    if (arg instanceof AbortSignal) return arg;
+    if (arg && typeof arg === 'object' && 'signal' in arg && arg.signal instanceof AbortSignal) return arg.signal;
+  }
+  return undefined;
+}
+
+// Every API call returns a promise, so each can start late while still honouring AbortSignal cancellation.
 function withLatency<T extends object>(api: T, ms: number): T {
-  const wait = () => new Promise(resolve => setTimeout(resolve, ms));
+  const abortError = (signal: AbortSignal) =>
+    signal.reason instanceof DOMException && signal.reason.name === 'AbortError' ? signal.reason : new DOMException('The operation was aborted.', 'AbortError');
+  const delay = (signal?: AbortSignal) =>
+    new Promise<void>((resolve, reject) => {
+      if (signal?.aborted) {
+        reject(abortError(signal));
+        return;
+      }
+      const onAbort = () => {
+        clearTimeout(timer);
+        reject(abortError(signal!));
+      };
+      const timer = setTimeout(() => {
+        signal?.removeEventListener('abort', onAbort);
+        resolve();
+      }, ms);
+      signal?.addEventListener('abort', onAbort, {once: true});
+    });
   return Object.fromEntries(
-    Object.entries(api).map(([key, call]) => [key, (...args: unknown[]) => wait().then(() => (call as (...args: unknown[]) => unknown)(...args))])
+    Object.entries(api).map(([key, call]) => [
+      key,
+      (...args: unknown[]) => delay(signalOf(args)).then(() => (call as (...args: unknown[]) => unknown)(...args))
+    ])
   ) as T;
 }

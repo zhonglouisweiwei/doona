@@ -73,7 +73,7 @@ export function Config(props: PageProps) {
           )}
         </Toolbar>
         {sourceModel && <span className="rp-label">{t('config.exportWarning')}</span>}
-        {sourceProps ? <SourceCard key={sourceModel!.id} {...sourceProps} /> : loading && <PageSkeleton panel shape={sourceEditor} />}
+        {sourceProps ? <SourceCard key={sourceProps.source.id} {...sourceProps} /> : loading && <PageSkeleton panel shape={sourceEditor} />}
       </>
     )
   };

@@ -19,7 +19,10 @@ vi.mock('../../store', () => ({
 vi.mock('../../store/config', () => ({useCompleteness: () => () => complete}));
 vi.mock('../../shell/draft', () => ({useDraftGuard: () => ({clear: vi.fn(), revision: 0})}));
 vi.mock('./useBackgroundValidation', () => ({useBackgroundValidation: vi.fn()}));
-vi.mock('../../ui/ui', () => ({toast: vi.fn(), toastFailure: vi.fn(), useLinked, isMac: false}));
+const downloadFile = vi.hoisted(() => vi.fn());
+const copyText = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('../shared/copy', () => ({copyText}));
+vi.mock('../../ui/ui', () => ({toast: vi.fn(), toastFailure: vi.fn(), downloadFile, useLinked, isMac: false}));
 vi.mock('../../i18n', async original => {
   const actual = await original<typeof import('../../i18n')>();
   return {
@@ -244,4 +247,52 @@ it.each(['constructor', '__proto__', 'toString'])('keeps no diagnostics choice f
   hookHarness.reset();
   props = chosen;
   expect(read().diagnostics.open).toBe(true);
+});
+
+it('pins a dirty source when a background refetch removes it and preserves copy, export and discard actions', async () => {
+  downloadFile.mockReset();
+  copyText.mockReset().mockResolvedValue(true);
+  const removed = config.sources[1];
+  const draftText = removed.content + '\n# unsaved draft';
+  // Page keeps pinnedDraft while SourceCard is dirty, even after the source disappears from config.sources.
+  const page = () => hookHarness.render(() => useConfigPage({query: `tab=source&source=${removed.id}`, go: vi.fn()}));
+  const initial = page();
+  expect(initial.sourceProps!.source.id).toBe(removed.id);
+  expect(initial.sourceProps!.sourceRemoved).toBe(false);
+  initial.sourceProps!.reportDraft!({origin: removed, text: draftText});
+  config = {...config, sources: config.sources.filter(item => item.id !== removed.id)};
+  const whileRemoved = page();
+  expect(whileRemoved.sourceProps!.source.id).toBe(removed.id);
+  expect(whileRemoved.sourceProps!.sourceRemoved).toBe(true);
+  expect(whileRemoved.sourceOptions.some(option => option.id === removed.id)).toBe(true);
+  whileRemoved.exportSource();
+  expect(downloadFile).toHaveBeenCalledWith(expect.stringContaining('rules.dae'), draftText, 'text/plain;charset=utf-8');
+  // Discarding the draft unpins the removed source and falls back to the first remaining source.
+  whileRemoved.sourceProps!.reportDraft!(null);
+  expect(page().sourceProps!.source.id).toBe(config.sources[0].id);
+  expect(page().sourceProps!.sourceRemoved).toBe(false);
+
+  // SourceCard keeps the draft text, reports the removed conflict without keep, and exposes copy/export/discard.
+  hookHarness.reset();
+  const reportDraft = vi.fn();
+  props = {...props, source: removed, sources: [removed, config.sources[0]], reportDraft};
+  read().change(draftText);
+  props = {...props, sourceRemoved: true, canWrite: false, sources: [config.sources[0]]};
+  const card = read();
+  expect(card.dirty).toBe(true);
+  expect(card.text).toBe(draftText);
+  expect(card.conflict).toContain('removed');
+  expect(card.keep).toBeNull();
+  expect(card.saveButton.disabled).toBe(true);
+  expect(card.validateDisabled).toBe(true);
+  await card.copyDraft();
+  expect(copyText).toHaveBeenCalledWith(draftText);
+  downloadFile.mockReset();
+  card.exportDraft();
+  expect(downloadFile).toHaveBeenCalledWith(expect.stringContaining('rules.dae'), draftText, 'text/plain;charset=utf-8');
+  await card.save();
+  expect(editor.apply).not.toHaveBeenCalled();
+  card.cancel();
+  expect(read().dirty).toBe(false);
+  expect(reportDraft).toHaveBeenLastCalledWith(null);
 });

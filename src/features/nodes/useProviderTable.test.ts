@@ -42,6 +42,7 @@ it('looks up opaque provider intervals by verified tags and keeps editing in the
     editAction: () => ({kind: 'edit', run: vi.fn()})
   };
   const row = providerTable(input).rows.find(item => item.id === 'harbor')!;
+  expect(row.host).toBe('sub.example.net');
   expect(row.interval).toBe('Every 1 hour');
   expect(row.action?.kind).toBe('edit');
   expect(row.removeReason).toBeNull();

@@ -28,7 +28,6 @@ fi
 
 cd "$root"
 pnpm build --outDir "$out" --emptyOutDir
-(cd "$root/apps/lite" && VITE_LITE_DEMO=1 pnpm build --base ./ --outDir "$out/lite" --emptyOutDir)
 node --input-type=module - "$root/tools/demo-snippet.html" "$out/index.html" <<'JS'
 import {readFileSync, writeFileSync} from 'node:fs';
 const [, , snippetPath, indexPath] = process.argv;
@@ -49,6 +48,6 @@ if "$push"; then
     cp -R -- "$out/." "$checkout/"
     git -C "$checkout" init --initial-branch=gh-pages
     git -C "$checkout" add --all
-    git -C "$checkout" commit -m 'build(demo): publish doona and lite'
+    git -C "$checkout" commit -m 'build(demo): publish doona'
     git -C "$checkout" push --force "$remote" HEAD:refs/heads/gh-pages
 fi

@@ -35,38 +35,63 @@ const SECRET_KEY = /secret|token|password|passwd|authorization|credential|cookie
 // Keys that carry what the person wrote or the backend echoed back, not what went wrong.
 const BODY_KEY = /^(content|body|text|source_text|config|candidate)$/i;
 // Proxy node share-link schemes whose payload may embed passwords, UUIDs, keys or base64 credentials without `@`.
-const PROXY_LINK =
-  /\b((?:vmess|vless|ss|ssr|trojan|hysteria2?|hy2|tuic|anytls|juicity|socks(?:4a?|5h?)?|wireguard|wg):\/\/)(?:\[[0-9a-f:.]+\]|[^\s'"`<>)\]])+/gi;
-// Match HTTP/HTTPS URLs including bracketed IPv6 hosts (e.g. http://[::1]:9527/ui#token=secret) without truncating at `]`.
-const HTTP_URL = /\bhttps?:\/\/(?:[^\s/@'"`<>)]*@)?(?:\[[0-9a-f:.]+\]|[^\s/?#'"`<>)\]]+)[^\s'"`<>)\]]*/gi;
-// Only known safe UI and native API path prefixes keep their path; any opaque external path (such as /s/<token> or /sub/<id>) is redacted.
-const SAFE_HTTP_PATH =
-  /^\/(?:ui(?:\/[\w.-]+)*|api\/v1(?:\/(?:runtime|datapath|nodes|groups|providers|rules|dns|flows|connections|config|geodata|events|logs|operations|capabilities|version|discovery|auth|routing)(?:\/[\w.-]+)*)?)\/?$/i;
+// Absorb legal characters up to whitespace so fragments containing `)` or `]` never leak their trailing suffix.
+const PROXY_LINK = /\b((?:vmess|vless|ss|ssr|trojan|hysteria2?|hy2|tuic|anytls|juicity|socks(?:4a?|5h?)?|wireguard|wg):\/\/)[^\s'"`<>]+/gi;
+// Match HTTP/HTTPS URLs up to whitespace (including IPv6 hosts and fragments with parentheses), then peel only unmatched
+// trailing delimiters in splitBalancedSuffix so surrounding prose like `(https://host/a)` stays intact without leaking fragments.
+const HTTP_URL = /\bhttps?:\/\/(?:[^\s/@'"`<>]*@)?(?:\[[0-9a-f:.]+\]|[^\s/?#'"`<>]+)[^\s'"`<>]*/gi;
 const MAX_TEXT = 300;
 const MAX_ITEMS = 20;
 const MAX_DEPTH = 4;
 
+// Split trailing unmatched closing delimiters (`)` / `]` / trailing sentence punctuation) from a matched URL so
+// prose like `(https://host/a#tok)` keeps its outer `)`, while `https://host/a#foo)bar-secret` absorbs the entire fragment.
+function splitBalancedSuffix(raw: string): [url: string, suffix: string] {
+  let end = raw.length;
+  while (end > 0) {
+    const ch = raw[end - 1];
+    if (ch === ')' || ch === ']') {
+      const open = ch === ')' ? '(' : '[';
+      let balance = 0;
+      for (let i = 0; i < end - 1; i++) {
+        if (raw[i] === open) balance++;
+        else if (raw[i] === ch) balance--;
+      }
+      if (balance <= 0) {
+        end--;
+        continue;
+      }
+    } else if (ch === ',' || ch === ';' || ch === '.') {
+      end--;
+      continue;
+    }
+    break;
+  }
+  return [raw.slice(0, end), raw.slice(end)];
+}
+
+// Uniformly redact every HTTP/HTTPS URL down to `url.origin` only (never whitelisting subpaths on arbitrary origins).
 function scrubHttpUrl(raw: string): string {
+  const [candidate, suffix] = splitBalancedSuffix(raw);
   try {
-    const parsed = new URL(raw);
-    parsed.username = '';
-    parsed.password = '';
-    parsed.search = '';
-    parsed.hash = '';
-    if (parsed.pathname === '/' || parsed.pathname === '') return parsed.origin;
-    if (SAFE_HTTP_PATH.test(parsed.pathname) && !SECRET_KEY.test(parsed.pathname)) return `${parsed.origin}${parsed.pathname}`;
-    return `${parsed.origin}/[redacted]`;
+    const parsed = new URL(candidate);
+    return `${parsed.origin}${suffix}`;
   } catch {
-    const match = /^(https?:\/\/)(?:[^\s/@]*@)?(\[[0-9a-f:.]+\]|[^/\s?#]+)(?::\d+)?/i.exec(raw);
-    return match ? `${match[1]}${match[2]}/[redacted]` : '[redacted]';
+    const match = /^(https?:\/\/)(?:[^\s/@]*@)?(\[[0-9a-f:.]+\]|[^/\s?#]+)(:\d+)?/i.exec(candidate);
+    return match ? `${match[1]}${match[2]}${match[3] ?? ''}${suffix}` : `[redacted]${suffix}`;
   }
 }
 
-// A string without credentials in a URL, proxy share link or bearer token, and without query/fragment secrets, cut to a readable length.
+function scrubProxyLink(raw: string, scheme: string): string {
+  const [, suffix] = splitBalancedSuffix(raw);
+  return `${scheme}[redacted]${suffix}`;
+}
+
+// A string without credentials in a URL, proxy share link or bearer token, and without path/query/fragment secrets, cut to a readable length.
 export function scrubText(text: string): string {
   const clean = text
     .replace(/(\bbearer\s+)[\w.~+/=-]+/gi, '$1[redacted]')
-    .replace(PROXY_LINK, '$1[redacted]')
+    .replace(PROXY_LINK, scrubProxyLink)
     .replace(HTTP_URL, scrubHttpUrl)
     .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@]*@/gi, '$1');
   return clean.length > MAX_TEXT ? clean.slice(0, MAX_TEXT) + '…' : clean;

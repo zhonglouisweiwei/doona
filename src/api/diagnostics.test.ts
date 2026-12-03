@@ -17,39 +17,35 @@ it('keeps the newest entries up to the limit and tells its listeners', () => {
 
 it.each([
   ['a bearer token', 'denied for Bearer abc.def-1', 'denied for Bearer [redacted]'],
-  ['URL credentials and query', 'GET https://user:pw@host/a/b?token=1&x=2 failed', 'GET https://host/[redacted] failed'],
-  ['HTTP URL fragment', 'GET https://host/a/b#secret-frag failed', 'GET https://host/[redacted] failed'],
-  ['HTTP URL query and fragment', 'GET https://host/a/b?token=1#frag failed', 'GET https://host/[redacted] failed'],
-  ['IPv6 URL fragment on trusted UI path', 'GET http://[::1]:9527/ui#token=secret failed', 'GET http://[::1]:9527/ui failed'],
+  ['URL credentials and query', 'GET https://user:pw@host/a/b?token=1&x=2 failed', 'GET https://host failed'],
+  ['HTTP URL fragment', 'GET https://host/a/b#secret-frag failed', 'GET https://host failed'],
+  ['HTTP URL query and fragment', 'GET https://host/a/b?token=1#frag failed', 'GET https://host failed'],
+  ['HTTP URL fragment containing closing parenthesis', 'GET https://host/a#foo)bar-secret failed', 'GET https://host failed'],
+  ['parenthesized HTTP URL with fragment containing closing parenthesis', 'see (https://host/a#foo)bar-secret)', 'see (https://host)'],
+  ['HTTP URL with balanced parentheses in path and fragment', 'GET https://host/a(1)/b#tok(secret) failed', 'GET https://host failed'],
+  ['IPv6 URL fragment redacted to origin only', 'GET http://[::1]:9527/ui#token=secret failed', 'GET http://[::1]:9527 failed'],
   [
     'IPv6 URL with userinfo, short path token and fragment',
     'GET http://user:pw@[::1]:9527/s/abc123xyz?k=1#token=secret failed',
-    'GET http://[::1]:9527/[redacted] failed'
+    'GET http://[::1]:9527 failed'
   ],
-  ['short subscription path token', 'GET https://sub.example.net/s/abc123xyz failed', 'GET https://sub.example.net/[redacted] failed'],
-  ['sub path credential', 'GET https://sub.example.net/sub/v2ray failed', 'GET https://sub.example.net/[redacted] failed'],
+  ['short subscription path token', 'GET https://sub.example.net/s/abc123xyz failed', 'GET https://sub.example.net failed'],
+  ['sub path credential', 'GET https://sub.example.net/sub/v2ray failed', 'GET https://sub.example.net failed'],
   [
-    'HTTP URL path credentials after secret prefix',
-    'GET https://sub.example.net/sub/my-private-token/export failed',
-    'GET https://sub.example.net/[redacted] failed'
+    'external domain /ui or /api/v1/config path credentials redacted to origin only',
+    'GET https://sub.example.net/ui/my-secret-id and POST https://api.example.com/api/v1/config/my-secret?force=1#frag',
+    'GET https://sub.example.net and POST https://api.example.com'
   ],
-  [
-    'HTTP URL UUID path token',
-    'GET https://sub.example.net/files/550e8400-e29b-41d4-a716-446655440000 failed',
-    'GET https://sub.example.net/[redacted] failed'
-  ],
+  ['HTTP URL path credentials after secret prefix', 'GET https://sub.example.net/sub/my-private-token/export failed', 'GET https://sub.example.net failed'],
+  ['HTTP URL UUID path token', 'GET https://sub.example.net/files/550e8400-e29b-41d4-a716-446655440000 failed', 'GET https://sub.example.net failed'],
   [
     'HTTP URL JWT path segment',
     'GET https://sub.example.net/x/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature123 failed',
-    'GET https://sub.example.net/[redacted] failed'
-  ],
-  [
-    'trusted native API paths while stripping query and fragment',
-    'POST https://api.example.com/api/v1/geodata/update?force=1#frag and GET http://[::1]:9527/api/v1/config/sources/src-main#line=5',
-    'POST https://api.example.com/api/v1/geodata/update and GET http://[::1]:9527/api/v1/config/sources/src-main'
+    'GET https://sub.example.net failed'
   ],
   ['opaque vmess share link', 'invalid node vmess://eyJhZGQiOiIxLjIuMy40IiwiaWQiOiJzZWNyZXQifQ==#hk', 'invalid node vmess://[redacted]'],
   ['opaque ss share link', 'invalid node ss://YWVzLTI1Ni1nY206c2VjcmV0QGhvc3Q6ODM4OA==#node', 'invalid node ss://[redacted]'],
+  ['proxy link with closing parenthesis inside fragment', 'invalid (trojan://pw@example.com:443#hk)tail-secret)', 'invalid (trojan://[redacted])'],
   ['trojan link with password and query', 'failed trojan://secretpass@example.com:443?sni=a.example&pinSHA256=ABC#hk', 'failed trojan://[redacted]'],
   ['vless link with IPv6 host and reality key', 'failed vless://uuid-1@[2001:db8::1]:443?pbk=secretkey&sid=ab12#hk', 'failed vless://[redacted]'],
   ['hy2 and tuic links', 'nodes hy2://pw@a.example:443?obfs-password=op and tuic://id:pw@b.example:443', 'nodes hy2://[redacted] and tuic://[redacted]'],
@@ -66,7 +62,7 @@ it.each([
     {secret: '[redacted]', api_token: '[redacted]', Password: '[redacted]', nested: {Authorization: '[redacted]'}}
   ],
   ['body keys', {content: 'config text', body: 'b', text: 't', stage: 'write'}, {content: '[omitted]', body: '[omitted]', text: '[omitted]', stage: 'write'}],
-  ['strings in arrays', {urls: ['http://h/p?key=1']}, {urls: ['http://h/[redacted]']}],
+  ['strings in arrays', {urls: ['http://h/p?key=1']}, {urls: ['http://h']}],
   ['deep values', {a: {b: {c: {d: {e: 1}}}}}, {a: {b: {c: {d: '[omitted]'}}}}],
   ['scalars', {written: false, count: 3, none: null}, {written: false, count: 3, none: null}]
 ])('redacts %s', (_name, value, expected) => {

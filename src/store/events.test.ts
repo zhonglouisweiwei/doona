@@ -509,3 +509,42 @@ it('falls back to polling after terminal stream failure or capability disable, a
   await vi.advanceTimersByTimeAsync(90000);
   expect(fetch).toHaveBeenCalledTimes(4);
 });
+
+it('keeps fallback polling and full recovery when flow demand toggles while disconnected', async () => {
+  const api = createMockApi();
+  const opened: EventOptions[] = [];
+  api.subscribeEvents = vi.fn((value: EventOptions) => (opened.push(value), pending()));
+  const config = vi.fn(async () => 'config');
+  const flows = vi.fn(async () => 'flows');
+  watchConfig(api, config);
+  const flowList = watchResource(
+    api,
+    {key: ['flows'], every: 0, fetch: flows, events: (listener, onBaseline) => subscribeEvents(api, listener, {onBaseline})},
+    () => {}
+  );
+  disposers.push(flowList.dispose);
+  await vi.advanceTimersByTimeAsync(0);
+  opened[0].onConnectionChange?.(true);
+  opened[0].onEvent(ready('r1'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(config).toHaveBeenCalledTimes(1);
+  expect(flows).toHaveBeenCalledTimes(1);
+  // Disconnect starts fallback polling and marks full recovery required.
+  opened[0].onConnectionChange?.(false);
+  // Toggling flow demand before reconnect must keep fallback polling alive and must not downgrade recovery to flows only.
+  disposers.push(holdFlowDemand(api));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(api.subscribeEvents).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(30000);
+  expect(config).toHaveBeenCalledTimes(2);
+  expect(flows).toHaveBeenCalledTimes(2);
+  // Once the retuned stream finally becomes ready, both config and flows perform a full refresh and fallback polling stops.
+  opened[1].onConnectionChange?.(true);
+  opened[1].onEvent(ready('r2'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(config).toHaveBeenCalledTimes(3);
+  expect(flows).toHaveBeenCalledTimes(3);
+  await vi.advanceTimersByTimeAsync(90000);
+  expect(config).toHaveBeenCalledTimes(3);
+  expect(flows).toHaveBeenCalledTimes(3);
+});

@@ -77,10 +77,13 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
       nudging = undefined;
     };
     const silent = setTimeout(() => {
+      needsFullRecovery = true;
       openBaseline();
       startFallback();
     }, READY_WAIT);
     let expired = false;
+    // Once a stream disconnects or fails before completing a full recovery, a flow-demand retune must not narrow recovery to flows only.
+    let needsFullRecovery = false;
     let capabilityError = false;
     let current: Capabilities | undefined;
     let connection: AbortController | undefined;
@@ -92,6 +95,8 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
       connection = controller;
       tuned = shared.demand > 0;
       let retuned = lastEventId !== undefined;
+      let hadReady = false;
+      let hadConnecting = false;
       void api
         .subscribeEvents({
           kinds: tuned ? (current!.resources.events.kinds ?? eventKinds) : undefined,
@@ -102,7 +107,11 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
             if (controller.signal.aborted) return;
             update({connected});
             // Once baselines are open, any disconnect restores low-frequency fallback polling until the next ready.
-            if (!connected && shared.baseline) startFallback();
+            if (!connected && shared.baseline) {
+              startFallback();
+              if (!retuned || hadReady || hadConnecting) needsFullRecovery = true;
+              else hadConnecting = true;
+            }
           },
           onCursorExpired: () => {
             if (!controller.signal.aborted) expired = true;
@@ -111,9 +120,11 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
             if (controller.signal.aborted) return;
             let reconnected: Reconnected = false;
             if (event.event === 'stream.ready') {
+              hadReady = true;
               // Any other ready after the baselines were read may follow a gap, so they are read again.
-              if (shared.baseline) reconnected = retuned && !expired ? FLOW_KINDS : true;
+              if (shared.baseline) reconnected = retuned && !expired && !needsFullRecovery ? FLOW_KINDS : true;
               retuned = false;
+              needsFullRecovery = false;
               stopFallback();
               // A resume right after that ready repeats its id and replaces it in the feeds, so it keeps the mark.
               if (expired || (shared.ready && historyLost(shared.ready) && shared.ready.id === event.id)) lostBefore.add(event);
@@ -132,6 +143,7 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
           if (!controller.signal.aborted) {
             connection = undefined;
             capabilityError = false;
+            needsFullRecovery = true;
             refuseCredentials(api, reason);
             update({connected: false, error: reason instanceof Error ? reason : new Error(String(reason))});
             openBaseline();
@@ -143,6 +155,7 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
       const state = capabilities.getSnapshot();
       if (state.error) {
         capabilityError = true;
+        needsFullRecovery = true;
         update({error: state.error});
         openBaseline();
         startFallback();
@@ -159,6 +172,7 @@ export function subscribeEvents(api: Api, listener: Listener, {notify, replayRec
       connection = undefined;
       update({available: current.resources.events.available, connected: false, error: null});
       if (!current.resources.events.available) {
+        needsFullRecovery = true;
         openBaseline();
         startFallback();
       } else open();

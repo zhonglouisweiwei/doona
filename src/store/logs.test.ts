@@ -118,3 +118,26 @@ it('resets the cursor on manual clear', async () => {
   expect(opened[1].lastEventId).toBeUndefined();
   stop2();
 });
+
+it('retains the ready cursor across page switches when zero records matched before leaving', async () => {
+  const api = createMockApi();
+  const opened: LogOptions[] = [];
+  api.subscribeLogs = vi.fn((options: LogOptions) => {
+    opened.push(options);
+    return new Promise<void>(resolve => options.signal?.addEventListener('abort', () => resolve(), {once: true}));
+  });
+  const stream = createLogStream(api, {available: true, level: 'error', target: 'honk::rare'});
+  const stop1 = stream.subscribe(() => {});
+  expect(opened[0].lastEventId).toBeUndefined();
+  // Stream opens with a ready cursor, but zero records match the strict filter before the user leaves the page.
+  opened[0].onReady?.('ready:100');
+  await vi.advanceTimersByTimeAsync(250);
+  stop1();
+  // Returning to Logs resumes from the ready cursor so records produced while away are replayed.
+  const stop2 = stream.subscribe(() => {});
+  expect(opened[1].lastEventId).toBe('ready:100');
+  opened[1].onRecord(record('log:101', 'Missed while away'));
+  await vi.advanceTimersByTimeAsync(250);
+  expect(stream.getSnapshot().records.map(item => item.id)).toEqual(['log:101']);
+  stop2();
+});

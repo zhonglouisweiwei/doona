@@ -569,6 +569,20 @@ describe('native transport', () => {
     expect(received).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledTimes(1);
   });
+  it('delivers the stream.ready cursor to subscribeLogs even when zero log frames match', async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const request = vi.fn(
+      async () => new Response('id: instance-1:logs:42\nevent: stream.ready\ndata: {"instance_id":"instance-1","observed_at":"2026-09-14T10:00:00Z"}\n\n')
+    );
+    vi.stubGlobal('fetch', request);
+    const ready = vi.fn(() => controller.abort());
+    const received = vi.fn();
+    const api = createApi('https://honk.test');
+    await api.subscribeLogs({level: 'error', target: 'honk::rare', signal: controller.signal, onReady: ready, onRecord: received});
+    expect(ready).toHaveBeenCalledWith('instance-1:logs:42');
+    expect(received).not.toHaveBeenCalled();
+  });
   it.each(['events', 'logs'] as const)('ends the %s stream on an oversized frame instead of resuming into it', async kind => {
     vi.useFakeTimers();
     const huge = new TextEncoder().encode(`data: ${'x'.repeat(64 * 1024)}`);

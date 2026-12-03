@@ -96,6 +96,9 @@ export function createLogStream(api: Api, {available, level, target}: {available
               onConnectionChange: connected => {
                 if (!signal.aborted) feed.update({connected});
               },
+              onReady: readyCursor => {
+                if (!signal.aborted && readyCursor) cursor = readyCursor;
+              },
               onRecord: record => {
                 if (!signal.aborted) {
                   if (record.id) cursor = record.id;

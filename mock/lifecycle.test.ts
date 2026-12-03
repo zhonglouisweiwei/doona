@@ -58,12 +58,12 @@ it('keeps an events cursor when the stream names every kind instead of none', as
 
 it('binds log cursors to filters and the retained buffer', async () => {
   const api = createMockApi();
-  const records: Array<LogRecord & {id: string}> = [];
+  let cursor = '';
   const controller = new AbortController();
-  const stream = api.subscribeLogs({level: 'info', signal: controller.signal, onRecord: record => records.push(record)});
+  const stream = api.subscribeLogs({level: 'info', signal: controller.signal, onReady: id => (cursor = id), onRecord: vi.fn()});
   controller.abort();
   await stream;
-  const cursor = records[0].id;
+  expect(cursor).not.toBe('');
   await expect(api.subscribeLogs({level: 'error', lastEventId: cursor, onRecord: vi.fn()})).rejects.toMatchObject({code: 'event_cursor_expired'});
   await expect(api.subscribeLogs({level: 'info', target: 'honk::dns', lastEventId: cursor, onRecord: vi.fn()})).rejects.toMatchObject({
     code: 'event_cursor_expired'
@@ -167,36 +167,42 @@ describe.each([{}, {isolated: true}])('healthy seed (%o)', options => {
     }
   );
 
-  it('opens Logs with 200 records unfiltered and at info and resumes only the tail', async () => {
+  it('cold-opens Logs at the current head without replaying history and resumes incrementally from ready or record cursors', async () => {
     const api = createMockApi(options);
-    const subscribe = (level?: LogRecord['level'], lastEventId?: string) =>
-      open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level, lastEventId, signal, onRecord}));
-    const all = await subscribe();
-    const info = await subscribe('info');
-    expect(all).toHaveLength(200);
-    expect(info).toHaveLength(200);
-    expect(new Set(all.map(record => record.id)).size).toBe(200);
-    expect((await subscribe('info', info[149].id)).map(record => record.id)).toEqual(info.slice(150).map(record => record.id));
-  });
-
-  it('replays live logs added after startup only when resuming with a valid Last-Event-ID', async () => {
-    const api = createMockApi(options);
-    const initial = await open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level: 'info', signal, onRecord}));
-    const cursor = initial.at(-1)!.id;
+    let readyCursor = '';
+    const cold = await open<LogRecord & {id: string}>((signal, onRecord) =>
+      api.subscribeLogs({level: 'info', signal, onReady: id => (readyCursor = id), onRecord})
+    );
+    expect(readyCursor).not.toBe('');
+    expect(cold).toEqual([]);
     await api.patchRuntimeSettings({log: {level: 'info'}});
-    // A cursorless reopen matches backend cold-open semantics: live logs emitted after startup are not replayed.
-    const cold = await open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level: 'info', signal, onRecord}));
-    expect(cold.map(record => record.id)).toEqual(initial.map(record => record.id));
-    // Resuming with Last-Event-ID replays the live log missed while disconnected.
-    const resumed = await open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level: 'info', lastEventId: cursor, signal, onRecord}));
+    // A second cursorless cold open does not replay logs emitted before it opened.
+    const coldAgain = await open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level: 'info', signal, onRecord}));
+    expect(coldAgain).toEqual([]);
+    // Resuming from the ready cursor replays only the logs produced after that checkpoint.
+    const resumed = await open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level: 'info', lastEventId: readyCursor, signal, onRecord}));
     expect(resumed).toHaveLength(1);
     expect(resumed[0].message).toContain('Runtime settings');
-    // An expired cursor with onCursorExpired reports the gap and starts from head without replaying lost history.
+    // Resuming from the received record's cursor replays subsequent logs without duplicates.
+    await api.patchRuntimeSettings({log: {level: 'info'}});
+    const tail = await open<LogRecord & {id: string}>((signal, onRecord) => api.subscribeLogs({level: 'info', lastEventId: resumed[0].id, signal, onRecord}));
+    expect(tail).toHaveLength(1);
+    expect(tail[0].id).not.toBe(resumed[0].id);
+    // An expired cursor with onCursorExpired reports the gap, emits a fresh ready cursor at head, and replays no lost history.
     const expired = vi.fn();
+    let recoveredCursor = '';
     const afterExpiry = await open<LogRecord & {id: string}>((signal, onRecord) =>
-      api.subscribeLogs({level: 'info', lastEventId: 'expired-cursor', signal, onRecord, onCursorExpired: expired})
+      api.subscribeLogs({
+        level: 'info',
+        lastEventId: 'expired-cursor',
+        signal,
+        onReady: id => (recoveredCursor = id),
+        onRecord,
+        onCursorExpired: expired
+      })
     );
     expect(expired).toHaveBeenCalledOnce();
+    expect(recoveredCursor).not.toBe('');
     expect(afterExpiry).toEqual([]);
   });
 });

@@ -149,6 +149,8 @@ export type LogOptions = {
   lastEventId?: string;
   signal?: AbortSignal;
   onRecord: (record: LogRecord & {id: string}) => void;
+  /** Emitted when the stream opens with a resume cursor, even before any log record matches the current filter. */
+  onReady?: (cursor: string) => void;
   onConnectionChange?: (connected: boolean) => void;
   /** The backend no longer held the resume cursor; what it sent meanwhile is lost and the stream restarts at the head. */
   onCursorExpired?: () => void;

@@ -73,4 +73,4 @@ iPhone 与 iPad Safari 中，轻点共享，再轻点添加到主屏幕。macOS 
 3. 导航可用性规则由 `navAvailable` 处理。有资源要求的页面，只要至少一项所需资源未被明确标为不可用，即视为可用。配置页还检查导出、导入与修订版本功能。
 4. 行为变更时更新对应的使用指南。用户操作步骤放在文档站，本页保留源码索引。操作补充须等指南承接内容且本页提供对应链接后才能删除。
 
-[registry.test.ts](../src/shell/registry.test.ts) 与 [navGroups.test.ts](../src/shell/navGroups.test.ts) 覆盖注册表与导航分区折叠状态的保存。仓库检查要求见 [CONTRIBUTING.md](../CONTRIBUTING.md)。本页的源码索引适用于标准版；lite 应用的源码独立放在 [apps/lite/](../apps/lite/)。
+[registry.test.ts](../src/shell/registry.test.ts) 与 [navGroups.test.ts](../src/shell/navGroups.test.ts) 覆盖注册表与导航分区折叠状态的保存。仓库检查要求见 [CONTRIBUTING.md](../CONTRIBUTING.md)。

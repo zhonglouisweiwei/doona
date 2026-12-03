@@ -1,6 +1,6 @@
 # Fonts
 
-The standard edition's Noto Sans TC and SC fonts ship in an optional archive. Without it, the application uses its system-font fallbacks. The flag font ships with the program instead; see [Country flags](country-flags.md). doona lite uses system fonts.
+doona's Noto Sans TC and SC fonts ship in an optional archive. Without it, the application uses its system-font fallbacks. The flag font ships with the program instead; see [Country flags](country-flags.md).
 
 ## Sources and licence
 

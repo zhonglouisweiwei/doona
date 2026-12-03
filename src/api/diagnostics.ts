@@ -35,41 +35,31 @@ const SECRET_KEY = /secret|token|password|passwd|authorization|credential|cookie
 // Keys that carry what the person wrote or the backend echoed back, not what went wrong.
 const BODY_KEY = /^(content|body|text|source_text|config|candidate)$/i;
 // Proxy node share-link schemes whose payload may embed passwords, UUIDs, keys or base64 credentials without `@`.
-const PROXY_LINK = /\b((?:vmess|vless|ss|ssr|trojan|hysteria2?|hy2|tuic|anytls|juicity|socks(?:4a?|5h?)?|wireguard|wg):\/\/)[^\s'"`<>)\]]+/gi;
-const HTTP_URL = /\bhttps?:\/\/[^\s'"`<>)\]]+/gi;
-const SECRET_PATH_PREFIX =
-  /^(?:token|tokens|secret|secrets|key|keys|api[_-]?key|auth|pass(?:word|wd)?|cred(?:ential)?s?|sub(?:scribe|scription)?|link|client)$/i;
-const SAFE_ROUTE_SEGMENT =
-  /^(?:v\d+|api|client|subscribe|subscription|config|clash|sing-?box|meta|surge|shadowrocket|quantumult|v2ray|list|download|update|status|info)$/i;
-const UUID_SEGMENT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const HEX_SEGMENT = /^[0-9a-f]{16,}$/i;
-const JWT_SEGMENT = /^[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}$/;
-const SAFE_FILE_EXT = /\.(?:dat|ya?ml|json|dae|txt|html?|css|js|svg|png|webp|gz|xz|zip|mmdb)$/i;
+const PROXY_LINK =
+  /\b((?:vmess|vless|ss|ssr|trojan|hysteria2?|hy2|tuic|anytls|juicity|socks(?:4a?|5h?)?|wireguard|wg):\/\/)(?:\[[0-9a-f:.]+\]|[^\s'"`<>)\]])+/gi;
+// Match HTTP/HTTPS URLs including bracketed IPv6 hosts (e.g. http://[::1]:9527/ui#token=secret) without truncating at `]`.
+const HTTP_URL = /\bhttps?:\/\/(?:[^\s/@'"`<>)]*@)?(?:\[[0-9a-f:.]+\]|[^\s/?#'"`<>)\]]+)[^\s'"`<>)\]]*/gi;
+// Only known safe UI and native API path prefixes keep their path; any opaque external path (such as /s/<token> or /sub/<id>) is redacted.
+const SAFE_HTTP_PATH =
+  /^\/(?:ui(?:\/[\w.-]+)*|api\/v1(?:\/(?:runtime|datapath|nodes|groups|providers|rules|dns|flows|connections|config|geodata|events|logs|operations|capabilities|version|discovery|auth|routing)(?:\/[\w.-]+)*)?)\/?$/i;
 const MAX_TEXT = 300;
 const MAX_ITEMS = 20;
 const MAX_DEPTH = 4;
 
-function isSuspiciousPathSegment(segment: string, previous: string): boolean {
-  if (!segment) return false;
-  if (SECRET_PATH_PREFIX.test(previous) && !SAFE_ROUTE_SEGMENT.test(segment)) return true;
-  if (SECRET_KEY.test(segment) && /[=:]/.test(segment)) return true;
-  if (UUID_SEGMENT.test(segment) || HEX_SEGMENT.test(segment) || JWT_SEGMENT.test(segment)) return true;
-  if (segment.length >= 16 && !SAFE_FILE_EXT.test(segment)) {
-    const hasLetter = /[a-zA-Z]/.test(segment);
-    const hasDigit = /\d/.test(segment);
-    if ((hasLetter && hasDigit) || (segment.length >= 24 && /^[A-Za-z0-9._~%+-]+$/.test(segment))) return true;
-  }
-  return false;
-}
-
 function scrubHttpUrl(raw: string): string {
-  const match = /^(https?:\/\/)(?:[^\s/@]*@)?([^/\s?#]+)([^?#]*)(?:\?[^#]*)?(?:#.*)?$/i.exec(raw);
-  if (!match) return raw;
-  const [, scheme, host, path] = match;
-  if (!path) return `${scheme}${host}`;
-  const parts = path.split('/');
-  const scrubbed = parts.map((segment, index) => (index > 0 && isSuspiciousPathSegment(segment, parts[index - 1]) ? '[redacted]' : segment));
-  return `${scheme}${host}${scrubbed.join('/')}`;
+  try {
+    const parsed = new URL(raw);
+    parsed.username = '';
+    parsed.password = '';
+    parsed.search = '';
+    parsed.hash = '';
+    if (parsed.pathname === '/' || parsed.pathname === '') return parsed.origin;
+    if (SAFE_HTTP_PATH.test(parsed.pathname) && !SECRET_KEY.test(parsed.pathname)) return `${parsed.origin}${parsed.pathname}`;
+    return `${parsed.origin}/[redacted]`;
+  } catch {
+    const match = /^(https?:\/\/)(?:[^\s/@]*@)?(\[[0-9a-f:.]+\]|[^/\s?#]+)(?::\d+)?/i.exec(raw);
+    return match ? `${match[1]}${match[2]}/[redacted]` : '[redacted]';
+  }
 }
 
 // A string without credentials in a URL, proxy share link or bearer token, and without query/fragment secrets, cut to a readable length.

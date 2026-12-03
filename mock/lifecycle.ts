@@ -207,7 +207,6 @@ export function createLifecycle(
     else log('info', 'honk::dns', 'Query answered.', {queries: 12 + (n % 15)}, at);
   }
   for (const record of examples) log(record.level, record.target, record.message, record.fields ?? null);
-  const seededLogEnd = logSequence;
   // Healthy history fills the default Events view; faults retain gaps and a failed operation.
   for (let i = faults ? 28 : 200; i > 0; i--) {
     const data = {instance_id: instanceId, observed_at: new Date(started - i * (faults ? 10000 : 1000)).toISOString()};
@@ -229,7 +228,7 @@ export function createLifecycle(
     else publish({id: '', event: 'runtime.updated', data: {...data, href: '/api/v1/runtime'}});
   }
   let logTimer: ReturnType<typeof setInterval> | undefined;
-  async function logs({level, target, lastEventId, signal, onRecord, onConnectionChange, onCursorExpired}: LogOptions): Promise<void> {
+  async function logs({level, target, lastEventId, signal, onRecord, onReady, onConnectionChange, onCursorExpired}: LogOptions): Promise<void> {
     if (signal?.aborted) return;
     if (!logsCapability.available) throw new ApiError(404, 'capability_not_supported', 'Logs are unavailable');
     if (level && !logsCapability.levels?.includes(level)) throw new ApiError(400, 'invalid_request', `Level ${level} is not advertised`);
@@ -257,11 +256,10 @@ export function createLifecycle(
     const release = recording.attach('logs');
     try {
       onConnectionChange?.(true);
+      // Emit the stream.ready cursor first on every open; cold opens start at the head without replaying history.
+      onReady?.(issueCursor('logs', filter, cursor));
       if (replaying) {
         for (const record of logRing) if (Number(record.id.split(':')[2]) > cursor) emit(record);
-      } else if (lastEventId === undefined) {
-        // Initial demo seed fills the cold page, while live logs emitted after startup require a valid Last-Event-ID.
-        for (const record of logRing) if (Number(record.id.split(':')[2]) <= seededLogEnd) emit(record);
       }
       if (signal?.aborted) {
         onConnectionChange?.(false);

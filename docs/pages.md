@@ -73,4 +73,4 @@ On iPhone and iPad Safari, tap Share, then Add to Home Screen. On macOS Sonoma o
 3. Use `navAvailable` for the navigation availability rule. A page with resource requirements is available when at least one required resource is not explicitly unavailable. Configuration also checks export, import and revision capabilities.
 4. Update the corresponding user guide when behavior changes. Keep user procedures on the documentation site and source references here. Remove an operation note only after the guide covers it and this page links to that coverage.
 
-[registry.test.ts](../src/shell/registry.test.ts) and [navGroups.test.ts](../src/shell/navGroups.test.ts) cover the registry and persistence of collapsed navigation groups. For repository checks, see [CONTRIBUTING.md](../CONTRIBUTING.md). This source map covers the standard edition; the lite app has separate source under [apps/lite/](../apps/lite/).
+[registry.test.ts](../src/shell/registry.test.ts) and [navGroups.test.ts](../src/shell/navGroups.test.ts) cover the registry and persistence of collapsed navigation groups. For repository checks, see [CONTRIBUTING.md](../CONTRIBUTING.md).

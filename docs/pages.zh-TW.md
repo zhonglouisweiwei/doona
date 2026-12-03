@@ -73,4 +73,4 @@ iPhone 與 iPad Safari 中，選擇分享 > 加入主畫面。macOS Sonoma 或�
 3. 導覽可用性規則由 `navAvailable` 處理。有資源需求的頁面，只要至少一項所需資源未被明確標為無法使用，即視為可用。組態頁還檢查匯出、匯入與修訂版本功能。
 4. 行為變更時更新對應的使用指南。使用者操作步驟放在文件站，本頁保留原始碼索引。操作補充須等指南承接內容且本頁提供對應連結後才能刪除。
 
-[registry.test.ts](../src/shell/registry.test.ts) 與 [navGroups.test.ts](../src/shell/navGroups.test.ts) 涵蓋登錄表與導覽分區摺疊狀態的儲存。倉庫檢查要求見 [CONTRIBUTING.md](../CONTRIBUTING.md)。本頁的原始碼索引適用於標準版；lite 應用程式的原始碼獨立放在 [apps/lite/](../apps/lite/)。
+[registry.test.ts](../src/shell/registry.test.ts) 與 [navGroups.test.ts](../src/shell/navGroups.test.ts) 涵蓋登錄表與導覽分區摺疊狀態的儲存。倉庫檢查要求見 [CONTRIBUTING.md](../CONTRIBUTING.md)。

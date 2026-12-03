@@ -6,7 +6,7 @@
 
 **[daeuniverse](https://github.com/daeuniverse) 引擎的靜態 Web 介面：在瀏覽器中管理節點、群組、規則與組態。**
 
-**[線上示範](https://demo.daeuniverse.org/)** / **[Lite 示範（預覽版）](https://demo.daeuniverse.org/lite/)** / **[文件](https://daeuniverse.org/zh-TW/doona/)**
+**[線上示範](https://demo.daeuniverse.org/)** / **[文件](https://daeuniverse.org/zh-TW/doona/)**
 
 繁體中文 / [简体中文](README.zh-CN.md) / [English](README.en.md)
 
@@ -84,29 +84,11 @@ doona 是用於監控代理流量、管理節點、群組、規則與組態的�
 
 可用功能取決於後端的能力與組態，詳見[功能要求](https://daeuniverse.org/zh-TW/doona/feature-requirements)。
 
-## 兩個版本
-
-在 0.1.0-rc.6 中，doona lite 是仍在測試的預覽版，頁面與行為可能繼續變動。兩者連線同一個 honk，使用相同的管理員憑證。
-
-| 項目       | 標準版                             | doona lite（預覽版）     |
-| ---------- | ---------------------------------- | ------------------------ |
-| 流量監控   | 活動、連線、分流、DNS、日誌與事件  | 不含監控頁面             |
-| 組態       | 設定檔編輯器、診斷、全域設定與修訂 | 節點、訂閱與全域設定表單 |
-| 群組與規則 | 編輯器、範本與路由追蹤             | 群組、路由與 DNS 編輯器  |
-| 用途       | 用於日常管理的完整介面             | 體積更小的設定檔編輯器   |
-| 狀態       | 候選版本                           | 仍在測試的預覽版         |
-
-功能、後端要求及版本切換方式見[版本比較](https://daeuniverse.org/zh-TW/doona/editions)。
-
-![doona lite 節點頁面](https://daeuniverse.org/doona/images/lite-nodes-light.webp)
-
 ## 體驗示範版
 
 使用範例資料體驗介面，無需後端。
 
-[標準版](https://demo.daeuniverse.org/)
-
-[doona lite（預覽版）](https://demo.daeuniverse.org/lite/)
+[線上示範](https://demo.daeuniverse.org/)
 
 以 [`?scenario=faults`](https://demo.daeuniverse.org/?scenario=faults) 開啟可檢視錯誤狀態，以 `?scenario=` 開啟則恢復正常的示範版。
 
@@ -137,8 +119,6 @@ honk 負責代理流量；支援的協定、傳輸方式與限制見 [honk 節�
 ## 開發
 
 建置、測試與打包指令、原始碼配置與契約的固定提交，見[開發](https://daeuniverse.org/zh-TW/doona/development)一頁；送出 pull request 前先讀 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-lite 的獨立相依套件安裝與建置指令見[開發](https://daeuniverse.org/zh-TW/doona/development#doona-lite)一頁。
 
 ## 支援
 

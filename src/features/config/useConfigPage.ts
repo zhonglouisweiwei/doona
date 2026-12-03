@@ -110,12 +110,16 @@ export function useConfigPage({go, query}: PageProps) {
   const [shownErrors, setShownErrors] = useState<number | null>(null);
   const tabErrors = shownErrors ?? counts.error;
   // The Modules tab until the read says the configuration has no readable source, so the tab does not change on arrival.
-  const fallback = params.has('source') || (config.data && mainSource?.content === undefined) ? 'source' : 'modules';
-  const tab = pickTab(
-    params.get('tab') === 'validate' ? within(query, {tab: 'source'}) : query,
-    tabs.map(item => item.id),
-    fallback
-  );
+  // While an unsaved draft is pinned, stay locked on the Source tab even if a new main source appears during a refetch.
+  const fallback = pinnedDraft !== null || params.has('source') || (config.data && mainSource?.content === undefined) ? 'source' : 'modules';
+  const tab =
+    pinnedDraft !== null && tabs.some(item => item.id === 'source')
+      ? 'source'
+      : pickTab(
+          params.get('tab') === 'validate' ? within(query, {tab: 'source'}) : query,
+          tabs.map(item => item.id),
+          fallback
+        );
   const sourceProps: SourceCardProps | null = source
     ? {
         source,

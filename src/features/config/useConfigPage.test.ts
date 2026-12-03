@@ -296,3 +296,27 @@ it('pins a dirty source when a background refetch removes it and preserves copy,
   expect(read().dirty).toBe(false);
   expect(reportDraft).toHaveBeenLastCalledWith(null);
 });
+
+it('keeps the implicit Source tab pinned when the edited source disappears and a new main source arrives', () => {
+  const main = config.sources.find(item => item.kind === 'main')!;
+  const include = config.sources.find(item => item.kind !== 'main')!;
+  // Arrive at #/config without explicit ?tab= or ?source=, where absent main implicitly selects the Source tab.
+  config = {...config, sources: [include]};
+  const page = () => hookHarness.render(() => useConfigPage({query: '', go: vi.fn()}));
+  const initial = page();
+  expect(initial.tab).toBe('source');
+  expect(initial.sourceProps!.source.id).toBe(include.id);
+  initial.sourceProps!.reportDraft!({origin: include, text: include.content + '\n# implicit draft'});
+  // A background refetch removes the include source and introduces a readable main source.
+  config = {...config, sources: [main]};
+  const afterRefetch = page();
+  expect(afterRefetch.tab).toBe('source');
+  expect(afterRefetch.sourceProps!.source.id).toBe(include.id);
+  expect(afterRefetch.sourceProps!.sourceRemoved).toBe(true);
+  // Once the draft is discarded, the page unpins and returns to the default Modules tab for the new main source.
+  afterRefetch.sourceProps!.reportDraft!(null);
+  const afterDiscard = page();
+  expect(afterDiscard.tab).toBe('modules');
+  expect(afterDiscard.sourceProps!.source.id).toBe(main.id);
+  expect(afterDiscard.sourceProps!.sourceRemoved).toBe(false);
+});

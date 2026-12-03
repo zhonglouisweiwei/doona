@@ -83,34 +83,42 @@ it("keeps the faults scenario's memory high but not critical at both ends of the
 });
 
 it('serves a healthy honk by default and the seeded faults only in the faults scenario', async () => {
-  const healthy = async (api: ReturnType<typeof createMockApi>) => {
-    const [datapath, nodes, flows, config, geodata, dns] = await Promise.all([
-      api.datapath(),
-      api.nodes(),
-      api.flows(),
-      api.config(),
-      api.geodata(),
-      api.dnsLog({limit: 500})
-    ]);
-    const levels = new Set<string>();
-    const controller = new AbortController();
-    const stream = api.subscribeLogs({level: 'trace', signal: controller.signal, onRecord: record => levels.add(record.level)});
-    controller.abort();
-    await stream;
-    const preset = geodataPresets.find(preset => preset.urls.geosite.includes(geodata.assets.find(asset => asset.kind === 'geosite')!.source_redacted ?? ''));
-    return {
-      datapath: datapath.state === 'active' && datapath.errors.length === 0,
-      nodes: nodes.nodes.every(node => node.health.every(sample => sample.state === 'healthy')),
-      flows: flows.dropped_records === '0',
-      config: config.diagnostics.length === 0,
-      logs: !levels.has('warn') && !levels.has('error'),
-      dns: dns.records.every(record => record.status === 'NOERROR' || record.status === 'NXDOMAIN'),
-      geodata: geodata.last_error === null && geodata.required_codes!.geosite.every(code => !preset?.categories || preset.categories.geosite.includes(code))
+  vi.useFakeTimers();
+  let step = 0;
+  const random = vi.spyOn(Math, 'random').mockImplementation(() => [0, 0.25, 0.5, 0.7, 0.95][step++ % 5]);
+  try {
+    const healthy = async (api: ReturnType<typeof createMockApi>) => {
+      const [datapath, nodes, flows, config, geodata, dns] = await Promise.all([
+        api.datapath(),
+        api.nodes(),
+        api.flows(),
+        api.config(),
+        api.geodata(),
+        api.dnsLog({limit: 500})
+      ]);
+      const levels = new Set<string>();
+      const controller = new AbortController();
+      const stream = api.subscribeLogs({level: 'trace', signal: controller.signal, onRecord: record => levels.add(record.level)});
+      await vi.advanceTimersByTimeAsync(2500 * 5);
+      controller.abort();
+      await stream;
+      const preset = geodataPresets.find(preset => preset.urls.geosite.includes(geodata.assets.find(asset => asset.kind === 'geosite')!.source_redacted ?? ''));
+      return {
+        datapath: datapath.state === 'active' && datapath.errors.length === 0,
+        nodes: nodes.nodes.every(node => node.health.every(sample => sample.state === 'healthy')),
+        flows: flows.dropped_records === '0',
+        config: config.diagnostics.length === 0,
+        logs: !levels.has('warn') && !levels.has('error'),
+        dns: dns.records.every(record => record.status === 'NOERROR' || record.status === 'NXDOMAIN'),
+        geodata: geodata.last_error === null && geodata.required_codes!.geosite.every(code => !preset?.categories || preset.categories.geosite.includes(code))
+      };
     };
-  };
-  const all = {datapath: true, nodes: true, flows: true, config: true, logs: true, dns: true, geodata: true};
-  expect(await healthy(createMockApi())).toEqual(all);
-  expect(await healthy(faultsApi())).toEqual(Object.fromEntries(Object.keys(all).map(key => [key, false])));
+    const all = {datapath: true, nodes: true, flows: true, config: true, logs: true, dns: true, geodata: true};
+    expect(await healthy(createMockApi())).toEqual(all);
+    expect(await healthy(faultsApi())).toEqual(Object.fromEntries(Object.keys(all).map(key => [key, false])));
+  } finally {
+    random.mockRestore();
+  }
 });
 
 it('turns the faults scenario on and off from the page address, and keeps the choice', async () => {
@@ -188,13 +196,18 @@ it('keeps the fuller demo history, cache and rankings internally consistent', as
     expect(Math.abs(Number(usage.samples.at(-1)!.cgroup_current_bytes) - Number(memory.cgroup!.current_bytes))).toBeLessThan(100000);
   }
   const logRecords: Array<{level: string; ts: string}> = [];
+  let readyCursor = '';
   const logController = new AbortController();
-  const logStream = api.subscribeLogs({level: 'trace', signal: logController.signal, onRecord: record => logRecords.push(record)});
+  const logStream = api.subscribeLogs({
+    level: 'trace',
+    signal: logController.signal,
+    onReady: cursor => (readyCursor = cursor),
+    onRecord: record => logRecords.push(record)
+  });
   logController.abort();
   await logStream;
-  expect(logRecords.length).toBeGreaterThan(300);
-  expect(new Set(logRecords.map(record => record.level))).toEqual(new Set(['trace', 'debug', 'info', 'warn', 'error']));
-  expect(Date.parse(logRecords.at(-1)!.ts) - Date.parse(logRecords[0].ts)).toBeGreaterThan(3 * 3600 * 1000);
+  expect(readyCursor).not.toBe('');
+  expect(logRecords).toEqual([]);
   const eventRecords: ApiEvent[] = [];
   const eventController = new AbortController();
   const eventStream = api.subscribeEvents({signal: eventController.signal, onEvent: event => eventRecords.push(event)});

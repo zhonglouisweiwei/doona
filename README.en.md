@@ -6,7 +6,7 @@
 
 **Static web UI for the [daeuniverse](https://github.com/daeuniverse) engines: manage nodes, groups, rules and configuration in a browser.**
 
-**[Live demo](https://demo.daeuniverse.org/)** / **[Lite demo (preview)](https://demo.daeuniverse.org/lite/)** / **[Documentation](https://daeuniverse.org/doona/)**
+**[Live demo](https://demo.daeuniverse.org/)** / **[Documentation](https://daeuniverse.org/doona/)**
 
 [繁體中文](README.md) / [简体中文](README.zh-CN.md) / English
 
@@ -84,29 +84,11 @@ Browse connections and change appearance on a phone.
 
 Available features depend on the backend’s capabilities and configuration; see the [feature requirements](https://daeuniverse.org/doona/feature-requirements).
 
-## Two editions
-
-doona lite is a preview in testing in 0.1.0-rc.6; its pages and behaviour may change. Both editions connect to the same honk with the same administrator credentials.
-
-| Area               | Standard edition                                          | doona lite (preview)                               |
-| ------------------ | --------------------------------------------------------- | -------------------------------------------------- |
-| Traffic monitoring | Activity, connections, flows, DNS, logs and events        | no monitoring pages                                |
-| Configuration      | source editor, diagnostics, global settings and revisions | forms for nodes, subscriptions and global settings |
-| Groups and rules   | editors, templates and route trace                        | group, routing and DNS editors                     |
-| Intended use       | full interface for everyday management                    | smaller configuration editor                       |
-| Status             | release candidate                                         | preview in testing                                 |
-
-See the [edition comparison](https://daeuniverse.org/doona/editions) for features, backend requirements and switching editions.
-
-![The doona lite Nodes page](https://daeuniverse.org/doona/images/lite-nodes-light.webp)
-
 ## Try the demo
 
 Try the UI with sample data; no backend is needed.
 
-[Standard edition](https://demo.daeuniverse.org/)
-
-[doona lite (preview)](https://demo.daeuniverse.org/lite/)
+[Live demo](https://demo.daeuniverse.org/)
 
 To see error states, use [`?scenario=faults`](https://demo.daeuniverse.org/?scenario=faults); `?scenario=` returns to the healthy demo.
 
@@ -137,8 +119,6 @@ This release adds a Manual tab to the Add node dialog, and new nodes can join gr
 ## Development
 
 The build, test and packaging commands, the source layout and the contract pin are on the [development page](https://daeuniverse.org/doona/development). See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
-
-For lite’s separate dependency install and build commands, see [Development](https://daeuniverse.org/doona/development#doona-lite).
 
 ## Support
 

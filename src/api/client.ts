@@ -242,7 +242,7 @@ export function createApi(base: string, token?: string, clock: ServerClock = cre
             response.body,
             frame => {
               if (frame.id !== undefined) cursor = frame.id;
-              if (frame.event === 'stream.ready') {
+              if (frame.event === 'stream.ready' || frame.event === 'ready') {
                 backoff = 1;
                 onConnectionChange?.(true);
               }
@@ -254,6 +254,8 @@ export function createApi(base: string, token?: string, clock: ServerClock = cre
                   return;
                 }
                 onFrame(frame.event, value, cursor ?? '');
+              } else if (frame.event === 'stream.ready' || frame.event === 'ready') {
+                onFrame(frame.event, {}, cursor ?? '');
               }
             },
             attempt.signal,
@@ -302,12 +304,19 @@ export function createApi(base: string, token?: string, clock: ServerClock = cre
       heartbeatSeconds
     );
   }
-  function subscribeLogs({level, target, lastEventId, signal, onRecord, onConnectionChange, onCursorExpired}: LogOptions): Promise<void> {
+  function subscribeLogs({level, target, lastEventId, signal, onRecord, onReady, onConnectionChange, onCursorExpired}: LogOptions): Promise<void> {
     const url = new URL(baseUrl + '/api/v1/logs', globalThis.location?.href);
     if (level) url.searchParams.set('level', level);
     if (target) url.searchParams.set('target', target);
     return subscribeStream(url, lastEventId, signal, onConnectionChange, onCursorExpired, (event, data, cursor) => {
-      if (event === 'log') onRecord({id: cursor, ...(data as LogRecord)});
+      if (event === 'stream.ready' || event === 'ready') {
+        const payloadCursor =
+          typeof data === 'object' && data !== null && 'cursor' in data && typeof (data as {cursor?: unknown}).cursor === 'string'
+            ? (data as {cursor: string}).cursor
+            : '';
+        const readyCursor = cursor || payloadCursor;
+        if (readyCursor) onReady?.(readyCursor);
+      } else if (event === 'log') onRecord({id: cursor, ...(data as LogRecord)});
     });
   }
   return {

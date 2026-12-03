@@ -9,8 +9,15 @@ PKG_REAL_VERSION:=0.1.0-rc.6
 PKG_VERSION:=$(subst -rc.,_rc,$(subst -beta.,_beta,$(PKG_REAL_VERSION)))
 PKG_RELEASE:=1
 
+# Overridable repository and archive source base URL.
+# Remote downloads require tag v$(PKG_REAL_VERSION) with tools/package.sh archives published under $(DOONA_REPO);
+# before publishing a GitHub Release, stage local archives from release/ into $(DL_DIR) (as tools/package-openwrt.sh
+# does) or override DOONA_SOURCE_URL (e.g. file:///path/to/release/) or DOONA_REPO.
+DOONA_REPO?=https://github.com/zhonglouisweiwei/doona
+DOONA_SOURCE_URL?=$(DOONA_REPO)/releases/download/v$(PKG_REAL_VERSION)/
+
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_REAL_VERSION).tar.gz
-PKG_SOURCE_URL:=https://github.com/zhonglouisweiwei/doona/releases/download/v$(PKG_REAL_VERSION)/
+PKG_SOURCE_URL:=$(DOONA_SOURCE_URL)
 PKG_HASH:=8c27d815ebd906a5459c5bab1977031738af168a80130d47f344d1afea5f36da
 
 PKG_LICENSE:=GPL-3.0-only 0BSD Apache-2.0 BSD-3-Clause ISC MIT CC-BY-3.0 CC-BY-4.0 CC-BY-SA-4.0 CC0-1.0 LicenseRef-GitHub-Logos
@@ -21,7 +28,7 @@ include $(INCLUDE_DIR)/package.mk
 
 FONTS_FILE:=$(PKG_NAME)-fonts-$(PKG_REAL_VERSION).tar.gz
 define Download/doona-fonts
-	URL:=https://github.com/zhonglouisweiwei/doona/releases/download/v$(PKG_REAL_VERSION)/
+	URL:=$(DOONA_SOURCE_URL)
 	URL_FILE:=$(FONTS_FILE)
 	FILE:=$(FONTS_FILE)
 	HASH:=6076eee7bba6673193f91315dee00efc023da6f07f955da3cc4ed43ccfa01ff1
@@ -29,7 +36,7 @@ endef
 
 PRECOMPRESSED_FILE:=$(PKG_NAME)-precompressed-$(PKG_REAL_VERSION).tar.gz
 define Download/doona-precompressed
-	URL:=https://github.com/zhonglouisweiwei/doona/releases/download/v$(PKG_REAL_VERSION)/
+	URL:=$(DOONA_SOURCE_URL)
 	HASH:=0f363a110657bebb58e8ebd3b9bd56284cf28d15ca119c710cf1f6ba608494ef
 	URL_FILE:=$(PRECOMPRESSED_FILE)
 	FILE:=$(PRECOMPRESSED_FILE)
@@ -39,7 +46,7 @@ define Package/doona/template
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=Web Servers/Proxies
-  URL:=https://github.com/zhonglouisweiwei/doona
+  URL:=$(DOONA_REPO)
   PKGARCH:=all
 endef
 

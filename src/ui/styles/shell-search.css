@@ -1,53 +1,26 @@
 .rp-shell {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto 1fr;
-  min-height: 100vh;
-  max-width: 1600px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  width: 100%;
   margin: 0 auto;
 }
-/* With the side nav, the top bar and the sidebar are fixed to the viewport and the first row holds the bar's place.
-   Sticky boxes in the document scroller move with the scroll offset: Chrome draws them on a fractional device pixel
-   whenever that offset is one, at 125% or 150% zoom, and their icons step a pixel up and down while the page scrolls. */
-@media (min-width: 1024px) {
-  .rp-shell {
-    grid-template-columns: var(--rp-sidebar-width) minmax(0, 1fr);
-    grid-template-rows: var(--rp-topbar) 1fr;
-  }
-}
-/* The top bar's height; toasts placed at the top start below it. */
+/* The top telemetry ribbon's height; toasts placed at the top start below it. */
 :root {
-  --rp-topbar: 64px;
+  --rp-topbar: 48px;
 }
 .rp-top {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 2;
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  inset-inline: 0;
+  z-index: 20;
+  display: flex;
   align-items: center;
-  column-gap: var(--rp-space-6);
-  padding: 0 var(--rp-space-6);
+  justify-content: space-between;
+  column-gap: var(--rp-space-4);
+  padding: 0 var(--rp-space-5);
   min-height: var(--rp-topbar);
-  background: var(--rp-base);
-}
-/* A landscape phone is too short for the top bar to stay pinned above the hub's own page switcher and tabs: pinned,
-   they would fill the whole height before any page content shows. It scrolls away with the page instead; portrait
-   phones have the height to keep it. */
-@media (max-width: 1023.98px) and (max-height: 500px) {
-  .rp-top {
-    position: static;
-  }
-}
-@media (min-width: 1024px) {
-  .rp-top {
-    position: fixed;
-    inset-inline: 0;
-    max-width: 1600px;
-    margin-inline: auto;
-    grid-template-columns: calc(var(--rp-sidebar-width) - var(--rp-space-6)) minmax(0, 1fr) auto;
-  }
+  background: var(--gm-surface-glass);
 }
 .rp-brand {
   grid-column: 1;
@@ -313,76 +286,6 @@
     white-space: nowrap;
   }
 }
-.rp-side {
-  /* The scrollbar fills the outer padding, and the content stays the top bar's inline gap clear of it. */
-  --rp-sidebar-inset-end: calc(var(--rp-scrollbar) + var(--rp-space-6));
-  --rp-sidebar-content-width: calc(var(--rp-sidebar-width) - var(--rp-sidebar-padding) - var(--rp-sidebar-inset-end) - var(--rp-space-3) - var(--rp-space-2));
-  display: none;
-  flex-direction: column;
-  padding-block: var(--rp-space-4);
-  padding-inline: var(--rp-sidebar-padding);
-  overflow: auto;
-}
-@media (min-width: 1024px) {
-  .rp-side {
-    display: flex;
-    position: fixed;
-    top: var(--rp-topbar);
-    bottom: 0;
-    inset-inline-start: max(0px, (100% - 1600px) / 2);
-    width: var(--rp-sidebar-width);
-  }
-}
-.rp-group {
-  font-size: var(--rp-text-xs);
-  line-height: 16px;
-  color: var(--rp-subtle);
-  margin: 0 0 var(--rp-space-1);
-}
-.rp-side > div + div,
-.rp-side-links > div + div {
-  margin-top: var(--rp-space-4);
-}
-.rp-side-links .rp-nav-slider {
-  inset-inline-start: var(--rp-sidebar-padding);
-}
-.rp-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--rp-space-2);
-  height: var(--rp-control);
-  padding: 0 var(--rp-space-3);
-  border-radius: var(--rp-r-md);
-  color: var(--rp-subtle);
-  text-decoration: none;
-  position: relative;
-}
-/* A page the backend has no capability for stays listed, dimmed; opening it says so. */
-.rp-nav[data-unavailable] {
-  color: var(--rp-muted);
-}
-.rp-nav[data-unavailable] > svg {
-  opacity: 0.6;
-}
-.rp-nav[data-hovered] {
-  background: var(--rp-fill);
-  color: var(--rp-text);
-}
-
-.rp-nav-slider {
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--rp-group, var(--rp-accent));
-  transition:
-    translate var(--rp-duration-panel) var(--rp-ease-out),
-    height var(--rp-duration-panel) var(--rp-ease-out),
-    background-color var(--rp-duration-panel) var(--rp-ease);
-  pointer-events: none;
-  clip-path: inset(8px 0);
-}
 .rp-version {
   display: inline-flex;
   align-items: center;
@@ -428,121 +331,39 @@
   margin-block-start: var(--rp-space-2);
 }
 .rp-main {
+  flex: 1 1 auto;
   margin-inline-end: 0;
-  padding: var(--rp-space-8) var(--rp-space-10) calc(var(--rp-space-12) + var(--rp-dock));
-  background: var(--rp-surface);
-  border-radius: var(--rp-r-xl) var(--rp-r-xl) 0 0;
+  padding: calc(var(--rp-topbar) + var(--rp-space-4)) var(--rp-space-6) calc(var(--rp-dock) + env(safe-area-inset-bottom));
+  background: transparent;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--rp-space-6);
-}
-@media (min-width: 1024px) {
-  .rp-main {
-    /* Pinned to the content column, so the startup screen without a side nav lands where the page will. */
-    grid-area: 2 / 2;
-    margin-inline-end: var(--rp-space-4);
-  }
+  gap: var(--rp-space-4);
 }
 .rp-content {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1560px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--rp-space-6);
+  gap: var(--rp-space-4);
   min-width: 0;
-  /* Fill the column even while a page's chunk is still loading: without this the content collapses to the
-     heading and springs back to full height a tenth of a second later. */
   flex: 1;
 }
 .rp-head {
   display: flex;
   flex-direction: column;
-  gap: var(--rp-space-4);
+  gap: var(--rp-space-3);
 }
-/* ---- Hubs below the side navigation's breakpoint: the open hub's pages above the content, and the hubs in a
-   bottom bar after the Material 3 navigation bar. The page, the action bar and the toasts keep --rp-dock clear. ---- */
+/* Floating Bottom Cyber-Dock reserves --rp-dock clearance on desktop and mobile alike. */
 :root {
-  --rp-dock: 0px;
+  --rp-dock: 92px;
 }
-/* Where popovers may sit without the sidebar (usePopoverBoundary): the viewport between the top bar and the bottom bar. */
+/* Where popovers may sit: the viewport between the top ribbon and the floating bottom dock. */
 .rp-popover-band {
   position: absolute;
   inset: var(--rp-topbar) 0 var(--rp-dock);
   visibility: hidden;
-}
-@media (max-width: 1023.98px) {
-  :root {
-    --rp-dock: calc(64px + env(safe-area-inset-bottom));
-  }
-}
-/* The top bar scrolls away on a landscape phone (.rp-top above), so the band starts at the top. */
-@media (max-width: 1023.98px) and (max-height: 500px) {
-  .rp-popover-band {
-    top: 0;
-  }
-}
-.rp-hubbar {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 3;
-  display: flex;
-  padding: 0 var(--rp-space-2) env(safe-area-inset-bottom);
-  background: var(--rp-base);
-}
-@media (min-width: 1024px) {
-  .rp-hubnav,
-  .rp-hubbar {
-    display: none;
-  }
-}
-.rp-hubbar > a {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 64px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--rp-space-1);
-  font-size: var(--rp-text-xs);
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--rp-subtle);
-  text-decoration: none;
-  white-space: nowrap;
-  outline: none;
-}
-.rp-hubbar-pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 32px;
-  border-radius: var(--rp-r-pill);
-  transition:
-    background-color var(--rp-duration) var(--rp-ease),
-    transform var(--rp-duration) var(--rp-ease);
-}
-.rp-hubbar > [data-hovered] .rp-hubbar-pill {
-  background: var(--rp-fill);
-}
-/* The press shows on the pill, in the selected pill's shape; the selected one keeps its fill (motion.css sinks both). */
-.rp-hubbar > [data-pressed] .rp-hubbar-pill {
-  background: var(--rp-hl-med);
-}
-.rp-hubbar > [aria-current='page'] {
-  color: var(--rp-text);
-  font-weight: 600;
-}
-.rp-hubbar > [aria-current='page'] .rp-hubbar-pill {
-  background: var(--rp-selected);
-  color: var(--rp-accent);
-}
-.rp-hubbar > [data-focus-visible] .rp-hubbar-pill {
-  outline: 2px solid var(--rp-accent);
-  outline-offset: 2px;
 }
 .rp-title {
   display: flex;

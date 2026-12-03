@@ -4,9 +4,9 @@ import {Button, Card, ErrorMessage, Form, InlineAlert, Link, Loading, TextField}
 import LinkOut from '../ui/icons/LinkOut';
 import logo from '../logo.svg';
 import {href} from './route';
-import {LanguageMenu, PaletteMenu, SchemeToggle, type PaletteMenuProps} from './AppearanceControls';
+import {LanguageMenu} from './AppearanceControls';
 
-type LoginProps = {
+type LoginProps = Readonly<{
   profileId: string;
   api: string;
   backend: string;
@@ -14,34 +14,14 @@ type LoginProps = {
   missingApi: boolean;
   lang: Lang;
   pickLang: (lang: Lang) => void;
-  dark: boolean;
-  themeLabel: string;
-  toggleScheme: () => void;
-  palette: PaletteMenuProps;
   wordmark: string;
   // A failure the shell met besides the refusal, such as an unreachable version endpoint.
   error: Error | null;
   onRetry: () => void;
-};
+}>;
 
-// The whole page until the backend accepts the credentials: nothing behind it works before then. One card centred on
-// the page background, the same on a phone and a desktop, with the appearance controls in the corner.
-export function Login({
-  profileId,
-  api,
-  backend,
-  rejected,
-  missingApi,
-  lang,
-  pickLang,
-  dark,
-  themeLabel,
-  toggleScheme,
-  palette,
-  wordmark,
-  error,
-  onRetry
-}: LoginProps) {
+// Full-viewport Ghost Matrix authentication gate until the backend accepts the session.
+export function Login({profileId, api, backend, rejected, missingApi, lang, pickLang, wordmark, error, onRetry}: LoginProps) {
   const t = useT();
   const view = useLogin(profileId, api, backend, rejected, missingApi);
   const reveal = {shown: view.secretType === 'text', label: view.toggleText, onToggle: view.toggle};
@@ -60,8 +40,6 @@ export function Login({
     <div className="rp-login-page">
       <header className="rp-login-controls">
         <LanguageMenu lang={lang} pickLang={pickLang} />
-        <PaletteMenu {...palette} />
-        <SchemeToggle dark={dark} label={themeLabel} toggle={toggleScheme} />
       </header>
       <main className="rp-login-main">
         <Card className="rp-login-card">

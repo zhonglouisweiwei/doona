@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&amp;family=Public+Sans:wght@400;500;600&amp;family=Geist:wght@400;500;600&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Public+Sans:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.cyber-grid-bg{background-image:linear-gradient(to right,rgba(0,245,212,0.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,245,212,0.04) 1px,transparent 1px);background-size:44px 44px;}.cyber-dock-blade{clip-path:polygon(18px 0%,calc(100% - 18px) 0%,100% 50%,calc(100% - 18px) 100%,18px 100%,0% 50%);}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-container":"#8534c5","tertiary-fixed-dim":"#e0b6ff","surface-container-high":"#292839","surface-container":"#1f1e2f","inverse-on-surface":"#302e40","surface-container-highest":"#343345","primary-fixed-dim":"#00dfc1","secondary":"#ffb1c5","surface-container-low":"#1b1a2a","secondary-container":"#e30071","surface-tint":"#00dfc1","inverse-surface":"#e4e0f7","on-secondary-container":"#fffbff","on-tertiary":"#4c007d","on-primary-container":"#006c5c","surface-variant":"#343345","tertiary-container":"#edd0ff","inverse-primary":"#006b5b","on-error-container":"#ffdad6","secondary-fixed":"#ffd9e1","on-primary-fixed":"#00201a","on-primary":"#00382f","on-primary-fixed-variant":"#005144","background":"#131222","tertiary":"#fef4ff","error":"#ffb4ab","primary-container":"#00f5d4","on-secondary-fixed":"#3f001b","outline":"#83948f","primary":"#d7fff3","on-surface-variant":"#b9cac4","surface-container-lowest":"#0d0c1c","secondary-fixed-dim":"#ffb1c5","on-secondary":"#65002f","surface-dim":"#131222","primary-fixed":"#26fedc","on-secondary-fixed-variant":"#8f0045","tertiary-fixed":"#f2daff","outline-variant":"#3a4a46","on-background":"#e4e0f7","on-tertiary-fixed":"#2e004e","on-error":"#690005","on-tertiary-fixed-variant":"#6a0baa","surface-bright":"#393749","error-container":"#93000a","on-surface":"#e4e0f7","surface":"#131222"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-xs":"0.25rem","space-xl":"2rem","gutter":"1rem","space-sm":"0.5rem","space-md":"1rem","margin":"1.5rem","space-lg":"1.5rem"},"fontFamily":{"headline-sm":["Space Grotesk"],"body-sm":["Public Sans"],"headline-hero":["Space Grotesk"],"headline-lg":["Space Grotesk"],"body-lg":["Geist"],"label-sm":["Public Sans"],"body-md":["Geist"],"label-md":["Public Sans"],"headline-md":["Space Grotesk"]},"fontSize":{"headline-sm":["1.125rem",{"lineHeight":"1.4","letterSpacing":"0.04em","fontWeight":"600"}],"body-sm":["0.75rem",{"lineHeight":"1.4","fontWeight":"400"}],"headline-hero":["2.75rem",{"lineHeight":"1.1","letterSpacing":"0.1em","fontWeight":"800"}],"headline-lg":["2rem",{"lineHeight":"1.2","letterSpacing":"0.08em","fontWeight":"700"}],"body-lg":["1rem",{"lineHeight":"1.45","fontWeight":"400"}],"label-sm":["0.7rem",{"letterSpacing":"0.05em","fontWeight":"500"}],"body-md":["0.875rem",{"lineHeight":"1.45","fontWeight":"400"}],"label-md":["0.8125rem",{"letterSpacing":"0.05em","fontWeight":"600"}],"headline-md":["1.5rem",{"lineHeight":"1.3","letterSpacing":"0.06em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface cyber-grid-bg min-h-screen"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_16px_rgba(0,245,212,0.08)]"><div class="relative h-[46px] w-full px-margin flex items-center justify-between"><div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container"></div><div class="absolute right-0 top-0 bottom-0 w-1 bg-secondary-container"></div><div class="flex items-center gap-space-md"><span class="font-headline-sm text-headline-sm tracking-widest uppercase bg-gradient-to-r from-primary-container to-secondary-container bg-clip-text text-transparent font-bold">GHOST // DOONA</span><span class="hidden sm:inline-flex items-center px-space-sm py-space-xs rounded bg-surface-container text-primary-container font-label-sm text-label-sm">[ eBPF TPROXY · OPENWRT 25.12 · :9527 ]</span></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-xs bg-surface-container px-space-sm py-space-xs rounded"><button class="-skew-x-12 px-space-sm py-space-xs bg-gradient-to-r from-secondary-container to-on-tertiary-container text-on-secondary-container font-label-sm text-label-sm font-bold" type="button"><span class="inline-block skew-x-12">RULE // 智能分流</span></button><button class="-skew-x-12 px-space-sm py-space-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-colors" type="button"><span class="inline-block skew-x-12">GLOBAL // 全域代理</span></button><button class="-skew-x-12 px-space-sm py-space-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-colors" type="button"><span class="inline-block skew-x-12">DIRECT // 物理直连</span></button></div><button class="px-space-md py-space-xs rounded bg-primary-container text-on-primary-container hover:bg-primary-fixed hover:text-on-primary-fixed font-label-sm text-label-sm font-bold transition-colors whitespace-nowrap" type="button">⟳ RELOAD ENGINE</button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-[46px] pb-[84px] px-margin bg-transparent"><div class="flex flex-col w-full gap-space-lg pt-space-md">
+<!-- 1. Page Header & Action Bar -->
+<section class="relative flex flex-col xl:flex-row xl:items-center justify-between gap-space-md bg-surface-container-lowest/85 backdrop-blur-xl p-space-lg shadow-[0_8px_32px_rgba(0,245,212,0.08)]" style="clip-path: polygon(16px 0%, 100% 0%, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0% 100%, 0% 16px);">
+<div class="absolute inset-0 bg-gradient-to-r from-primary-container/5 via-transparent to-secondary-container/5 pointer-events-none"></div>
+<div class="relative flex flex-col gap-space-xs min-w-0">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="font-headline-md text-headline-md tracking-widest uppercase text-primary-container font-bold">GHOST // DOONA</span>
+<span class="px-space-sm py-space-xs rounded bg-surface-container text-primary-fixed-dim font-label-sm text-label-sm tabular-nums">[ 6 POLICY GROUPS · 3 SUBSCRIPTIONS · 64 NODES ]</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">策略与节点军火库 · eBPF TPROXY 实时分流矩阵与多协议低延迟拨测中枢</p>
+</div>
+<div class="relative flex flex-wrap items-center gap-space-sm">
+<button class="px-space-md py-space-sm rounded bg-primary-container text-on-primary-container hover:bg-primary-fixed hover:text-on-primary-fixed font-label-md text-label-md font-bold shadow-[0_0_20px_rgba(0,245,212,0.3)] transition-all flex items-center gap-space-xs cursor-pointer" id="btn-urltest-all" type="button">
+<span>⚡ 全量并发测速 URLTEST</span>
+</button>
+<button class="px-space-md py-space-sm rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors flex items-center gap-space-xs cursor-pointer" id="btn-sync-all" type="button">
+<span>↻ 更新全部订阅</span>
+</button>
+<button class="px-space-md py-space-sm rounded bg-surface-container hover:bg-surface-container-high text-secondary font-label-md text-label-md transition-colors flex items-center gap-space-xs cursor-pointer" type="button">
+<span>+ 导入节点 / 订阅</span>
+</button>
+</div>
+</section>
+<!-- Protocol / Latency Filter Chips -->
+<div class="flex flex-wrap items-center justify-between gap-space-md px-space-xs">
+<div class="flex flex-wrap items-center gap-space-sm" id="filter-chips">
+<button class="filter-chip px-space-md py-space-xs rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold shadow-[0_0_12px_rgba(0,245,212,0.25)] transition-all cursor-pointer" data-filter="ALL" type="button">ALL</button>
+<button class="filter-chip px-space-md py-space-xs rounded bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-all cursor-pointer" data-filter="HY2" type="button">HY2</button>
+<button class="filter-chip px-space-md py-space-xs rounded bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-all cursor-pointer" data-filter="VLESS" type="button">VLESS</button>
+<button class="filter-chip px-space-md py-space-xs rounded bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-all cursor-pointer" data-filter="TUIC" type="button">TUIC</button>
+<button class="filter-chip px-space-md py-space-xs rounded bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-all cursor-pointer" data-filter="FAST" type="button">&lt; 80ms</button>
+</div>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant tabular-nums">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span>ACTIVE MATRIX: <strong class="text-primary-container" id="visible-node-count">7</strong> / 7 BLADES</span>
+</div>
+</div>
+<!-- 2. Upper Subscription Providers Strip (2-column asymmetric deck) -->
+<section class="relative bg-surface-container-lowest/85 backdrop-blur-xl p-space-lg shadow-[0_4px_24px_rgba(13,12,28,0.6)]" style="clip-path: polygon(0% 0%, calc(100% - 18px) 0%, 100% 18px, 100% 100%, 18px 100%, 0% calc(100% - 18px));">
+<div class="flex items-center justify-between mb-space-md">
+<h2 class="font-label-md text-label-md text-primary-container tracking-widest uppercase">// SUBSCRIPTION PROVIDERS (凭据默认脱敏保护)</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">AES-256-GCM MASKED</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Card 1 (wider: 7 cols) -->
+<div class="lg:col-span-7 bg-surface-container p-space-md flex flex-col justify-between gap-space-md relative overflow-hidden shadow-md" style="clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 0% 100%);">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary-container/5 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex flex-wrap items-start justify-between gap-space-sm">
+<div class="min-w-0">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary-container text-[20px]">hub</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">Carrier-Edge IEPL 专线</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs tabular-nums">sub.carrier-edge.net · 凭据已脱敏</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-space-xs rounded bg-surface-container-high text-primary-container font-label-sm text-label-sm tabular-nums">32 NODES</span>
+<span class="px-space-sm py-space-xs rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm tabular-nums">SYNC: 2m ago</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between font-label-sm text-label-sm tabular-nums">
+<span class="text-on-surface-variant">TRAFFIC QUOTA</span>
+<span class="text-primary-container font-bold">184.6 GB / 500 GB</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary-container to-primary-fixed rounded-full shadow-[0_0_10px_rgba(0,245,212,0.5)]" style="width: 36.9%;"></div>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">EXPIRE: <strong class="text-on-surface">2026-12-31</strong></span>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-sm py-space-xs rounded bg-surface-container-high hover:bg-primary-container hover:text-on-primary-container text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer" type="button">同步更新</button>
+<button class="px-space-sm py-space-xs rounded bg-surface-container-high hover:bg-surface-bright text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer" type="button">复制脱敏摘要</button>
+</div>
+</div>
+</div>
+<!-- Card 2 (5 cols) -->
+<div class="lg:col-span-5 bg-surface-container p-space-md flex flex-col justify-between gap-space-md relative overflow-hidden shadow-md" style="clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 0% 100%);">
+<div class="absolute top-0 right-0 w-28 h-28 bg-tertiary-container/10 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex flex-wrap items-start justify-between gap-space-sm">
+<div class="min-w-0">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[20px]">neurology</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">Global-AI Relay 订阅</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs tabular-nums">relay.global-ai.io · 凭据已脱敏</p>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-space-xs rounded bg-surface-container-high text-tertiary-fixed-dim font-label-sm text-label-sm tabular-nums">24 NODES</span>
+<span class="px-space-sm py-space-xs rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm tabular-nums">14m ago</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between font-label-sm text-label-sm tabular-nums">
+<span class="text-on-surface-variant">TRAFFIC QUOTA</span>
+<span class="text-tertiary-fixed-dim font-bold">62.1 GB / 200 GB</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-gradient-to-r from-on-tertiary-container to-tertiary-fixed-dim rounded-full" style="width: 31%;"></div>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">EXPIRE: <strong class="text-on-surface">2026-09-15</strong></span>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-sm py-space-xs rounded bg-surface-container-high hover:bg-primary-container hover:text-on-primary-container text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer" type="button">同步更新</button>
+<button class="px-space-sm py-space-xs rounded bg-surface-container-high hover:bg-surface-bright text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer" type="button">复制脱敏摘要</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Lower Asymmetric Split Workspace (5:7 ratio) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+<!-- Left Policy Group Deck (5 columns) -->
+<section class="lg:col-span-5 bg-surface-container-lowest/85 backdrop-blur-xl p-space-lg shadow-[0_4px_24px_rgba(13,12,28,0.6)] flex flex-col gap-space-md" style="clip-path: polygon(16px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 16px);">
+<div class="flex items-center justify-between">
+<h2 class="font-label-md text-label-md text-primary-container tracking-widest uppercase">// OUTBOUND POLICY GROUPS</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4 GROUPS</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Group 1: Expanded / Active -->
+<div class="bg-surface-container p-space-md rounded-lg shadow-[0_0_20px_rgba(0,245,212,0.18)] flex flex-col gap-space-sm relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container"></div>
+<div class="flex items-center justify-between gap-space-sm pl-space-xs">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="font-headline-sm text-headline-sm text-primary-container truncate">PROXY_MAIN · URLTest 30s</span>
+</div>
+<span class="px-space-sm py-space-xs rounded bg-primary-container/15 text-primary-container font-label-sm text-label-sm font-bold shrink-0">URLTEST</span>
+</div>
+<div class="flex items-center justify-between gap-space-sm pl-space-xs">
+<div class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface tabular-nums">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span>ACTIVE: <strong class="text-primary-fixed" id="proxy-main-active">HKG-IEPL-01 · 14ms</strong></span>
+</div>
+<div class="flex items-center gap-space-sm">
+<label class="inline-flex items-center gap-space-xs cursor-pointer font-label-sm text-label-sm text-on-surface-variant">
+<input class="accent-primary-container" type="checkbox"/>
+<span>手动接管</span>
+</label>
+<button class="group-test-btn px-space-sm py-space-xs rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold hover:bg-primary-fixed transition-colors cursor-pointer" type="button">测速</button>
+</div>
+</div>
+</div>
+<!-- Group 2 -->
+<div class="bg-surface-container p-space-md rounded-lg flex flex-col gap-space-sm relative overflow-hidden hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">AI_GATEWAY · Selector 手动锁定</span>
+<span class="px-space-sm py-space-xs rounded bg-tertiary-container/20 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold shrink-0">SELECTOR</span>
+</div>
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">ACTIVE: <strong class="text-on-surface">HKG-IEPL-01</strong></span>
+<div class="flex items-center gap-space-sm">
+<label class="inline-flex items-center gap-space-xs cursor-pointer font-label-sm text-label-sm text-on-surface-variant">
+<input checked="" class="accent-primary-container" type="checkbox"/>
+<span>锁定</span>
+</label>
+<button class="group-test-btn px-space-sm py-space-xs rounded bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container font-label-sm text-label-sm transition-colors cursor-pointer" type="button">测速</button>
+</div>
+</div>
+</div>
+<!-- Group 3 -->
+<div class="bg-surface-container p-space-md rounded-lg flex flex-col gap-space-sm relative overflow-hidden hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">STREAMING_MEDIA · Fallback</span>
+<span class="px-space-sm py-space-xs rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-bold shrink-0">FALLBACK</span>
+</div>
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">ACTIVE: <strong class="text-on-surface">TYO-BBTEC-01</strong></span>
+<div class="flex items-center gap-space-sm">
+<label class="inline-flex items-center gap-space-xs cursor-pointer font-label-sm text-label-sm text-on-surface-variant">
+<input class="accent-primary-container" type="checkbox"/>
+<span>接管</span>
+</label>
+<button class="group-test-btn px-space-sm py-space-xs rounded bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container font-label-sm text-label-sm transition-colors cursor-pointer" type="button">测速</button>
+</div>
+</div>
+</div>
+<!-- Group 4 -->
+<div class="bg-surface-container p-space-md rounded-lg flex flex-col gap-space-sm relative overflow-hidden hover:bg-surface-container-high transition-colors">
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">GAME_UDP · Score 智能评分</span>
+<span class="px-space-sm py-space-xs rounded bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-bold shrink-0">SCORE</span>
+</div>
+<div class="flex items-center justify-between gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">ACTIVE: <strong class="text-on-surface">SGP-EQX-01</strong></span>
+<div class="flex items-center gap-space-sm">
+<label class="inline-flex items-center gap-space-xs cursor-pointer font-label-sm text-label-sm text-on-surface-variant">
+<input class="accent-primary-container" type="checkbox"/>
+<span>接管</span>
+</label>
+<button class="group-test-btn px-space-sm py-space-xs rounded bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container font-label-sm text-label-sm transition-colors cursor-pointer" type="button">测速</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Node Latency Matrix (7 columns) -->
+<section class="lg:col-span-7 bg-surface-container-lowest/85 backdrop-blur-xl p-space-lg shadow-[0_4px_24px_rgba(13,12,28,0.6)] flex flex-col gap-space-md" style="clip-path: polygon(0% 0%, calc(100% - 16px) 0%, 100% 16px, 100% 100%, 0% 100%);">
+<div class="flex items-center justify-between">
+<h2 class="font-label-md text-label-md text-primary-container tracking-widest uppercase">// NODE ARSENAL &amp; LATENCY MATRIX</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">EBPF TPROXY · LIVE</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md" id="node-matrix">
+<!-- Node 1: HKG-IEPL-01 (Active) -->
+<article class="node-blade bg-surface-container-lowest p-space-md shadow-[0_0_20px_rgba(0,245,212,0.22)] relative overflow-hidden flex flex-col gap-space-sm transition-all" data-latency="14" data-proto="HY2" style="clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 0% 100%);">
+<div class="absolute inset-0 bg-gradient-to-br from-primary-container/10 via-transparent to-on-tertiary-container/15 pointer-events-none"></div>
+<div class="relative flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container shadow-[0_0_8px_rgba(0,245,212,0.8)] shrink-0"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">HKG-IEPL-01</h3>
+</div>
+<span class="px-space-sm py-space-xs rounded bg-on-tertiary-container/25 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold shrink-0">HY2</span>
+</div>
+<div class="relative flex items-baseline justify-between">
+<span class="node-latency font-headline-md text-headline-md text-primary-container font-bold tabular-nums">14ms</span>
+<!-- 4-bar signal -->
+<div aria-label="4 bars signal" class="flex items-end gap-1 h-4">
+<span class="w-1 h-1.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-2.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-3.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-4 bg-primary-container rounded-sm"></span>
+</div>
+</div>
+<div class="relative flex items-center gap-space-xs pt-space-xs">
+<button class="set-primary-btn px-space-sm py-space-xs rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold cursor-pointer" type="button">设为主选</button>
+<button class="ping-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">单点拨测</button>
+<button class="px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">分享二维码</button>
+</div>
+</article>
+<!-- Node 2: HKG-IEPL-02 -->
+<article class="node-blade bg-surface-container-lowest p-space-md shadow-md hover:bg-surface-container/60 relative overflow-hidden flex flex-col gap-space-sm transition-all" data-latency="17" data-proto="HY2" style="clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 0% 100%);">
+<div class="relative flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container shrink-0"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">HKG-IEPL-02</h3>
+</div>
+<span class="px-space-sm py-space-xs rounded bg-on-tertiary-container/25 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold shrink-0">HY2</span>
+</div>
+<div class="relative flex items-baseline justify-between">
+<span class="node-latency font-headline-md text-headline-md text-primary-container font-bold tabular-nums">17ms</span>
+<div aria-label="4 bars signal" class="flex items-end gap-1 h-4">
+<span class="w-1 h-1.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-2.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-3.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-4 bg-primary-container rounded-sm"></span>
+</div>
+</div>
+<div class="relative flex items-center gap-space-xs pt-space-xs">
+<button class="set-primary-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer" type="button">设为主选</button>
+<button class="ping-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">单点拨测</button>
+<button class="px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">分享二维码</button>
+</div>
+</article>
+<!-- Node 3: TYO-BBTEC-01 -->
+<article class="node-blade bg-surface-container-lowest p-space-md shadow-md hover:bg-surface-container/60 relative overflow-hidden flex flex-col gap-space-sm transition-all" data-latency="38" data-proto="VLESS" style="clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 0% 100%);">
+<div class="relative flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container shrink-0"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">TYO-BBTEC-01</h3>
+</div>
+<span class="px-space-sm py-space-xs rounded bg-on-tertiary-container/25 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold shrink-0">VLESS</span>
+</div>
+<div class="relative flex items-baseline justify-between">
+<span class="node-latency font-headline-md text-headline-md text-primary-fixed-dim font-bold tabular-nums">38ms</span>
+<div aria-label="4 bars signal" class="flex items-end gap-1 h-4">
+<span class="w-1 h-1.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-2.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-3.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-4 bg-primary-container rounded-sm"></span>
+</div>
+</div>
+<div class="relative flex items-center gap-space-xs pt-space-xs">
+<button class="set-primary-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer" type="button">设为主选</button>
+<button class="ping-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">单点拨测</button>
+<button class="px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">分享二维码</button>
+</div>
+</article>
+<!-- Node 4: SGP-EQX-01 -->
+<article class="node-blade bg-surface-container-lowest p-space-md shadow-md hover:bg-surface-container/60 relative overflow-hidden flex flex-col gap-space-sm transition-all" data-latency="51" data-proto="TUIC" style="clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 0% 100%);">
+<div class="relative flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container shrink-0"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">SGP-EQX-01</h3>
+</div>
+<span class="px-space-sm py-space-xs rounded bg-on-tertiary-container/25 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold shrink-0">TUIC</span>
+</div>
+<div class="relative flex items-baseline justify-between">
+<span class="node-latency font-headline-md text-headline-md text-primary-fixed-dim font-bold tabular-nums">51ms</span>
+<div aria-label="3 bars signal" class="flex items-end gap-1 h-4">
+<span class="w-1 h-1.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-2.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-3.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-4 bg-surface-container-high rounded-sm"></span>
+</div>
+</div>
+<div class="relative flex items-center gap-space-xs pt-space-xs">
+<button class="set-primary-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer" type="button">设为主选</button>
+<button class="ping-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">单点拨测</button>
+<button class="px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">分享二维码</button>
+</div>
+</article>
+<!-- Node 5: TPE-HINET-03 -->
+<article class="node-blade bg-surface-container-lowest p-space-md shadow-md hover:bg-surface-container/60 relative overflow-hidden flex flex-col gap-space-sm transition-all" data-latency="64" data-proto="ANYTLS" style="clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 0% 100%);">
+<div class="relative flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container shrink-0"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">TPE-HINET-03</h3>
+</div>
+<span class="px-space-sm py-space-xs rounded bg-on-tertiary-container/25 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold shrink-0">ANYTLS</span>
+</div>
+<div class="relative flex items-baseline justify-between">
+<span class="node-latency font-headline-md text-headline-md text-primary-fixed-dim font-bold tabular-nums">64ms</span>
+<div aria-label="3 bars signal" class="flex items-end gap-1 h-4">
+<span class="w-1 h-1.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-2.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-3.5 bg-primary-container rounded-sm"></span>
+<span class="w-1 h-4 bg-surface-container-high rounded-sm"></span>
+</div>
+</div>
+<div class="relative flex items-center gap-space-xs pt-space-xs">
+<button class="set-primary-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer" type="button">设为主选</button>
+<button class="ping-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">单点拨测</button>
+<button class="px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">分享二维码</button>
+</div>
+</article>
+<!-- Node 6: SJC-GIA-08 -->
+<article class="node-blade bg-surface-container-lowest p-space-md shadow-md hover:bg-surface-container/60 relative overflow-hidden flex flex-col gap-space-sm transition-all" data-latency="136" data-proto="VLESS" style="clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 0% 100%);">
+<div class="relative flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-fixed-dim shrink-0"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">SJC-GIA-08</h3>
+</div>
+<span class="px-space-sm py-space-xs rounded bg-on-tertiary-container/25 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold shrink-0">VLESS</span>
+</div>
+<div class="relative flex items-baseline justify-between">
+<span class="node-latency font-headline-md text-headline-md text-tertiary-fixed-dim font-bold tabular-nums">136ms</span>
+<div aria-label="2 bars signal" class="flex items-end gap-1 h-4">
+<span class="w-1 h-1.5 bg-tertiary-fixed-dim rounded-sm"></span>
+<span class="w-1 h-2.5 bg-tertiary-fixed-dim rounded-sm"></span>
+<span class="w-1 h-3.5 bg-surface-container-high rounded-sm"></span>
+<span class="w-1 h-4 bg-surface-container-high rounded-sm"></span>
+</div>
+</div>
+<div class="relative flex items-center gap-space-xs pt-space-xs">
+<button class="set-primary-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer" type="button">设为主选</button>
+<button class="ping-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">单点拨测</button>
+<button class="px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">分享二维码</button>
+</div>
+</article>
+<!-- Node 7: FRA-DECIX-09 (TIMEOUT) -->
+<article class="node-blade bg-surface-container-lowest p-space-md shadow-[0_0_16px_rgba(227,0,113,0.18)] relative overflow-hidden flex flex-col gap-space-sm transition-all" data-latency="9999" data-proto="SS2022" style="clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 14px, 100% 100%, 0% 100%);">
+<div class="absolute inset-0 bg-gradient-to-br from-secondary-container/10 via-transparent to-transparent pointer-events-none"></div>
+<div class="relative flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container shrink-0"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">FRA-DECIX-09</h3>
+</div>
+<span class="px-space-sm py-space-xs rounded bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-bold shrink-0">SS2022</span>
+</div>
+<div class="relative flex items-baseline justify-between">
+<span class="node-latency font-headline-md text-headline-md text-secondary-container font-bold tabular-nums">TIMEOUT</span>
+<div aria-label="0 bars signal" class="flex items-end gap-1 h-4">
+<span class="w-1 h-1.5 bg-surface-container-high rounded-sm"></span>
+<span class="w-1 h-2.5 bg-surface-container-high rounded-sm"></span>
+<span class="w-1 h-3.5 bg-surface-container-high rounded-sm"></span>
+<span class="w-1 h-4 bg-surface-container-high rounded-sm"></span>
+</div>
+</div>
+<div class="relative flex items-center gap-space-xs pt-space-xs">
+<button class="set-primary-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-primary-container hover:text-on-primary-container text-on-surface-variant font-label-sm text-label-sm transition-colors cursor-pointer" type="button">设为主选</button>
+<button class="ping-btn px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">单点拨测</button>
+<button class="px-space-sm py-space-xs rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm cursor-pointer" type="button">分享二维码</button>
+</div>
+</article>
+</div>
+</section>
+</div>
+</div>
+<script>
+  (function () {
+    const dockTab = document.querySelector('nav a[data-path="策略与节点"]');
+    if (dockTab) {
+      dockTab.classList.remove('text-on-surface-variant');
+      dockTab.classList.add('text-primary-container', 'border-b-2', 'border-primary-container', 'font-bold');
+    }
+
+    const chips = document.querySelectorAll('.filter-chip');
+    const blades = document.querySelectorAll('.node-blade');
+    const countEl = document.getElementById('visible-node-count');
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chips.forEach((c) => {
+          c.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-bold', 'shadow-[0_0_12px_rgba(0,245,212,0.25)]');
+          c.classList.add('bg-surface-container', 'text-on-surface-variant');
+        });
+        chip.classList.remove('bg-surface-container', 'text-on-surface-variant');
+        chip.classList.add('bg-primary-container', 'text-on-primary-container', 'font-bold', 'shadow-[0_0_12px_rgba(0,245,212,0.25)]');
+
+        const filter = chip.getAttribute('data-filter');
+        let visible = 0;
+        blades.forEach((blade) => {
+          const proto = blade.getAttribute('data-proto');
+          const latency = parseInt(blade.getAttribute('data-latency') || '9999', 10);
+          const show =
+            filter === 'ALL' ||
+            (filter === 'FAST' && latency < 80) ||
+            proto === filter;
+          blade.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        if (countEl) countEl.textContent = String(visible);
+      });
+    });
+
+    const urlTestBtn = document.getElementById('btn-urltest-all');
+    if (urlTestBtn) {
+      urlTestBtn.addEventListener('click', () => {
+        urlTestBtn.textContent = '⚡ 并发拨测中...';
+        setTimeout(() => {
+          urlTestBtn.textContent = '⚡ 全量并发测速 URLTEST';
+        }, 700);
+      });
+    }
+  })();
+</script></main><footer class="fixed bottom-space-md left-1/2 -translate-x-1/2 z-50"><nav class="cyber-dock-blade h-[52px] px-space-xl bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_0_24px_rgba(0,245,212,0.16)] flex items-center gap-space-lg" data-active-classes="text-primary-container border-b-2 border-primary-container font-bold"><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="活动全息舱" href="#">◈ 活动全息舱</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="实时连接" href="#">⇄ 实时连接</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="分流星图" href="#">❖ 分流星图</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="策略与节点" href="#">⚡ 策略与节点</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="规则与-dns" href="#">⛨ 规则与 DNS</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="内核编辑器" href="#">⌘ 内核编辑器</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="系统终端" href="#">⚙ 系统终端</a></nav></footer></body></html>

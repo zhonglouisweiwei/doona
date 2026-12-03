@@ -5,14 +5,13 @@ import {consumeProfileReadError} from '../api/profiles';
 import {storageKeys} from '../api/storage';
 import {readSettings, writeSetting} from './preferences';
 import type {SettingsContext} from './preferences';
-import {FONT, LANGS, languages, LOCALE, loadLanguage, pageDirection, translate, useT, type Lang} from '../i18n';
+import {FONT, LANGS, LOCALE, loadLanguage, pageDirection, translate, useT, type Lang} from '../i18n';
 import {toast} from '../ui/Toast';
 import {isMac} from '../ui/hooks';
 import {features} from './registry';
 import {searchDialog} from './search/load';
 import {parseHash, useRoute} from './route';
 import {useAppearance} from './useAppearance';
-import {appearanceMenu, paletteMenu} from './view';
 
 // `initial` is the language startup actually loaded, which may be the fallback rather than the saved one.
 export function useShellController(initial: Lang) {
@@ -29,9 +28,6 @@ export function useShellController(initial: Lang) {
     d.dir = pageDirection(LOCALE[lang], mirrored);
     d.toggleAttribute('data-mirror', mirrored);
   }, [lang, mirrored]);
-  // `data-scrolled` on the root while the page is off its top, for the palettes whose pinned top bar changes once content
-  // runs under it (Glass and Clear's scroll edge, Qiangguo's top bar). The listener only reads the offset and toggles the
-  // attribute, which is a no-op when it holds.
   useEffect(() => {
     const mark = () => document.documentElement.toggleAttribute('data-scrolled', scrollY > 0);
     mark();
@@ -39,7 +35,6 @@ export function useShellController(initial: Lang) {
     return () => removeEventListener('scroll', mark);
   }, []);
   const {route, query, go, setDirty, ask, revision, confirming, discard, cancel} = useRoute(settings.api, settings.startPage);
-  // Another page opens at its top; a tab or filter change within the page keeps the reader's place.
   const shownRoute = useRef(route);
   useLayoutEffect(() => {
     if (shownRoute.current === route) return;
@@ -47,7 +42,6 @@ export function useShellController(initial: Lang) {
     scrollTo(0, 0);
   }, [route]);
   const [searchOpen, setSearchOpen] = useState(false);
-  // The page keeps its language until the new catalogue has loaded; of several quick choices, the last one wins.
   const pickLang = useCallback((next: Lang) => {
     wanted.current = next;
     loadLanguage(next).then(
@@ -65,8 +59,6 @@ export function useShellController(initial: Lang) {
       }
     );
   }, []);
-  // The dialog opens once its chunk is here; a chunk that fails leaves nothing open. Escape, a close or a newer
-  // request while the chunk loads drops the request, so the dialog never opens after the user has moved on.
   const searchRequest = useRef(0);
   const openSearch = useCallback(() => {
     const request = ++searchRequest.current;
@@ -98,15 +90,6 @@ export function useShellController(initial: Lang) {
     [go]
   );
   const draft = useMemo(() => ({setDirty, revision, ask}), [setDirty, revision, ask]);
-  // Warm accented menu glyphs to avoid a font swap when opening a menu.
-  useEffect(() => {
-    const sample = 'Rosé Pine Frappé Macchiato Mocha Catppuccin Nord Glass';
-    const [face] = languages.find(language => language.id === lang)!.faces;
-    if (face) document.fonts?.load(`14px '${face}'`, sample).catch(() => {});
-  }, [lang]);
-  // react-aria tracks elements with a running CSS transition until transitionend or transitioncancel, which a removed
-  // element never receives, so a page left mid-transition would keep its detached tree. runAfterTransition drops
-  // disconnected entries first. It is a private export: react-aria is pinned, so recheck this path on upgrade.
   useEffect(() => {
     runAfterTransition(() => {});
   }, [route]);
@@ -115,14 +98,12 @@ export function useShellController(initial: Lang) {
 
 export function useShellFrame(lang: Lang, pickLang: (lang: Lang) => void, ap: NonNullable<ContextType<typeof SettingsContext>>['ap']) {
   const t = useT();
-  const paletteSections = useMemo(() => paletteMenu(t), [t]);
   const startPageItems = useMemo<NonNullable<ContextType<typeof SettingsContext>>['startPageItems']>(
     () => features.flatMap(feature => (feature.nav ? [{id: feature.path, label: t(feature.nav.titleKey)}] : [])),
     [t]
   );
-  const settingsValue = useMemo(() => ({lang, pickLang, ap, paletteSections, startPageItems}), [lang, pickLang, ap, paletteSections, startPageItems]);
-  const menu = useMemo(() => appearanceMenu(t, ap.scheme, ap.dark), [t, ap.scheme, ap.dark]);
-  return {paletteSections, settingsValue, menu};
+  const settingsValue = useMemo(() => ({lang, pickLang, ap, startPageItems}), [lang, pickLang, ap, startPageItems]);
+  return {settingsValue};
 }
 
 export function useStartupToasts() {

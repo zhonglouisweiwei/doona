@@ -4,8 +4,7 @@ import type {PageShape} from '../ui/PageSkeleton';
 import {ApiError} from '../api/error';
 import {expectsAccess} from '../api';
 import {isDemoApi} from '../api/profiles';
-import type {Scheme, Settings} from './preferences';
-import {palettes, type PaletteId} from './palettes';
+import type {Settings} from './preferences';
 import {defaultRoute, hubs, type PageProps} from './routes';
 import {LANGS, type Translator} from '../i18n';
 import {features, navAvailable} from './registry';
@@ -35,24 +34,19 @@ type NavItem = {
   unavailable: boolean;
   description: string | undefined;
 };
-export type NavGroup = {id: string; label: string; items: NavItem[]};
+export type NavGroup = {id: string; label: string; glyph: string; items: NavItem[]};
 type BackendTone = 'ok' | 'warn' | 'err' | 'neutral';
 export type BackendView = {
-  // The engine's name and version, as the indicator shows them.
   text: string;
   tone: BackendTone;
   state: string;
-  // The indicator's accessible name: what it is, and the state.
   label: string;
-  // The overflow menu's row, and the popover's title when the engine is not known yet.
   title: string;
   heading: string;
   facts: Array<[string, string]>;
   about: string;
   edit: {href: string; label: string};
 };
-export type PaletteSection = {title: string; plain?: boolean; items: Array<{id: PaletteId; label: string; desc?: string}>};
-export type AppearanceMenu = ReturnType<typeof appearanceMenu>;
 export type ShellView = {
   groups: NavGroup[];
   current: {id: string; title: string; hint: string | undefined; Page: ComponentType<PageProps>; skeleton: PageShape};
@@ -65,6 +59,7 @@ export type ShellView = {
   shortcuts: ShortcutView[];
   shortcutPaths: Record<string, string>;
 };
+
 // A 401 on any read means the credential no longer works, whatever discovery last reported; sign-in comes first.
 export const accessError = (discovery: Error | null, refusal: Error | null) => refusal ?? discovery;
 
@@ -73,11 +68,12 @@ export function headingOf(feature: (typeof features)[number], t: Translator) {
   return {title: t(feature.nav?.titleKey ?? 'nav.activity'), hint: feature.nav?.hintKey ? t(feature.nav.hintKey) : undefined};
 }
 
-// The side navigation's hubs with their pages, the current page marked, and what the backend does not offer greyed out.
+// The Floating Cyber-Dock modules with their child pages, the current page marked, and unavailable routes dimmed.
 export function navGroups(route: string, t: Translator, offered: (path: string) => boolean): NavGroup[] {
   return hubs.map(hub => ({
     id: hub.id,
     label: t(hub.titleKey),
+    glyph: hub.glyph,
     items: hub.pages.flatMap(path => {
       const item = features.find(feature => feature.path === path);
       return item?.nav
@@ -113,7 +109,6 @@ export function shellView(
   const offered = (path: string) => navAvailable(path, capabilities, config);
   const groups = navGroups(route, t, offered);
   const refused = (error: Error | null) => error instanceof ApiError && (error.status === 401 || error.status === 403);
-  // Capabilities that answer 404 even with the saved credential come from a backend without the native API.
   const missingApi = capabilityError instanceof ApiError && capabilityError.status === 404;
   const needsLogin = refused(capabilityError) || missingApi;
   const content: ShellView['content'] =
@@ -154,7 +149,6 @@ export function shellView(
     },
     content,
     busy: !capabilities && !capabilityError,
-    // The login surface explains refused credentials and missing API routes itself.
     error:
       content.kind === 'login'
         ? refused(versionError) || (versionError instanceof ApiError && versionError.status === 404)
@@ -172,7 +166,6 @@ export function shellView(
         [t('ov.f.api'), apiText],
         ...fact(t('ov.f.build'), version?.build?.revision?.slice(0, 12)),
         [t('ui.backendUrl'), address],
-        // The built-in demo data runs without a profile.
         ...fact(t('settings.profile'), profile?.name)
       ],
       about: t('about.title'),
@@ -202,10 +195,9 @@ export function shellView(
     }
   };
 }
+
 const fact = (label: string, value: string | undefined): Array<[string, string]> => (value ? [[label, value]] : []);
-// The connection as the shell already knows it from discovery and the version read; no read of its own. A refused
-// credential needs a sign-in, a failed discovery means the backend cannot be reached, and a backend that answers
-// discovery but not the version read works with less than the shell expects.
+
 function backendState(
   needsLogin: boolean,
   connecting: boolean,
@@ -218,47 +210,27 @@ function backendState(
   if (versionError) return ['warn', 'shell.backend.degraded'];
   return ['ok', 'shell.backend.connected'];
 }
-// The top bar's two commit commands. Apply writes the held rules and does nothing else; reload reloads honk and leaves
-// the held rules held. Each is null when it has nothing to do, and each waits while the other is running.
+
 export type TopBarCommands = {
   apply: {label: string; count: number; busy: boolean; blocked: boolean} | null;
   reload: {label: string; busy: boolean; blocked: boolean} | null;
 };
+
 export function topBarCommands(held: {count: number; label: string; busy: boolean}, canReload: boolean, reloading: boolean, t: Translator): TopBarCommands {
   return {
     apply: held.count ? {label: held.label, count: held.count, busy: held.busy, blocked: reloading} : null,
     reload: canReload ? {label: t('shell.reloadEngine'), busy: reloading, blocked: held.busy} : null
   };
 }
+
 export function wordmark(honked: boolean) {
-  return honked ? 'doooooona' : 'doona';
+  return honked ? 'doooooona' : 'GHOST // DOONA';
 }
+
 export function duckView(taps: number) {
   const honked = taps >= 5;
   const painted = honked && (taps - 5) % 2 === 1;
   return {honked, painted, hop: taps > 0 && !painted, wordmark: wordmark(honked)};
 }
-// The appearance menu: one section per run of palettes that share a group. Other only gathers its palettes, so their
-// names do not start with it.
-export function paletteMenu(t: Translator): PaletteSection[] {
-  const sections: Array<PaletteSection & {group: string}> = [];
-  for (const palette of palettes) {
-    const item = {id: palette.id, label: t(palette.label), desc: 'desc' in palette ? t(palette.desc) : undefined};
-    const last = sections.at(-1);
-    if (last?.group === palette.group) last.items.push(item);
-    else sections.push({group: palette.group, title: t(palette.group), plain: palette.group === 'palette.other', items: [item]});
-  }
-  return sections;
-}
 
 export const languageItems = LANGS.map(([id, label]) => ({id, label}));
-export function appearanceMenu(t: Translator, scheme: Scheme, dark: boolean) {
-  return {
-    schemes: [
-      {id: 'system', label: t('theme.system')},
-      {id: 'light', label: t('theme.light')},
-      {id: 'dark', label: t('theme.dark')}
-    ],
-    themeLabel: t('shell.theme', {theme: t(scheme === 'system' ? 'theme.system' : dark ? 'theme.dark' : 'theme.light')})
-  };
-}

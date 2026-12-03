@@ -205,27 +205,8 @@ export async function paletteBoxes(page: Page) {
 // writing the root's data attributes links the ones not yet linked first, from the names the first-paint script holds,
 // at the place src/shell/paletteSheet.ts links them. Glass's stays out unless asked for: its specs load it with its
 // wallpaper.
-export async function linkPaletteSheets(page: Page, {glass = false} = {}) {
-  await page.evaluate(async glass => {
-    const stamp = [...document.scripts].find(script => script.textContent?.includes('var sheets = '))!.textContent!;
-    const sheets: Record<string, string> = JSON.parse(/var sheets = (\{[^}]*\});/.exec(stamp)![1]);
-    await Promise.all(
-      Object.entries(sheets)
-        .filter(([family]) => (glass || family !== 'glass') && !document.head.querySelector(`link[data-${family}]`))
-        .map(
-          ([family, href]) =>
-            new Promise((resolve, reject) => {
-              const link = document.createElement('link');
-              link.rel = 'stylesheet';
-              link.href = href;
-              link.dataset[family] = '';
-              link.onload = resolve;
-              link.onerror = reject;
-              document.head.insertBefore(link, document.head.querySelector('link[rel="stylesheet"], style'));
-            })
-        )
-    );
-  }, glass);
+export async function linkPaletteSheets(_page: Page, _options = {}) {
+  // Single Ghost Matrix Neon-Synth HUD theme is bundled in the main stylesheet.
 }
 // The language and scheme the page takes from its next load.
 export const setAppearance = (page: Page, lang: string, scheme: string) =>

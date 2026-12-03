@@ -273,11 +273,8 @@
    Glass the page shows the wallpaper behind, as the shell's content does. */
 .rp-login-page {
   min-height: 100dvh;
-  background: var(--rp-surface);
-  color: var(--rp-text);
-}
-:root[data-family='glass'] .rp-login-page {
   background: transparent;
+  color: var(--rp-text);
 }
 /* The top bar's language, palette and scheme controls, in the page's corner. */
 .rp-login-controls {

@@ -14,17 +14,7 @@ const kit = 'belongs to src/ui; use or extend the kit component.';
 // The shell modules a page may use: links and URL state, the unsaved-draft guard, stored preferences, the install
 // offer, and the About and keyboard shortcuts dialogs that Settings opens too. Everything else in the shell is the
 // shell's own.
-const shellForFeatures = [
-  './route.ts',
-  './routes.ts',
-  './draft.ts',
-  './preferences.ts',
-  './install.ts',
-  './About.tsx',
-  './shortcuts.ts',
-  './wallpaper.ts',
-  './swatches.ts'
-];
+const shellForFeatures = ['./route.ts', './routes.ts', './draft.ts', './preferences.ts', './install.ts', './About.tsx', './shortcuts.ts'];
 // G4, G7 and G5 share no-restricted-syntax, so their selectors live in one list; the kit keeps the last two.
 const outsideUi = [
   {selector: 'JSXOpeningElement[name.name=/^(button|select|input|textarea)$/]', message: `A native control ${kit}`},
@@ -50,7 +40,7 @@ const engineChecks = [
 
 export default [
   {
-    ignores: ['dist/**', 'contract/**', 'src/api/types.ts', 'src/fonts.css', 'src/fonts-sc.css', 'node_modules/**', 'test-results/**']
+    ignores: ['dist/**', 'contract/**', '.stitch/**', 'src/api/types.ts', 'src/fonts.css', 'src/fonts-sc.css', 'node_modules/**', 'test-results/**']
   },
   ...tseslint.configs.recommended,
   {
@@ -88,7 +78,7 @@ export default [
         'error',
         {
           zones: [
-            {target: './src/ui', from: ['./src/features', './src/store', './src/shell', './mock'], message: 'src/ui takes data as props.'},
+            {target: './src/ui', from: ['./src/features', './src/store', './src/shell', './src/components', './mock'], message: 'src/ui takes data as props.'},
             {
               target: './src/ui',
               from: './src/api',
@@ -170,11 +160,6 @@ export default [
     files: ['src/ui/**/*.{ts,tsx}'],
     ignores: ['src/ui/charts/**', 'src/ui/code/**', 'src/**/*.test.*'],
     rules: {'no-restricted-syntax': ['error', ...outsideUi.slice(2)]}
-  },
-  {
-    // The pickers' swatches mirror the palette tokens, and the settings spec checks them against the computed values.
-    files: ['src/shell/swatches.ts'],
-    rules: {'no-restricted-syntax': ['error', ...outsideUi.filter(rule => rule.message !== 'Colours come from tokens.'), ...engineChecks]}
   },
   {
     // Single-consumer collection compositions; one moves into src/ui when a second consumer appears.

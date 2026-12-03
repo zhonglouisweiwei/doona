@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Public+Sans:wght@400;500;600&family=Geist:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Public+Sans:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.cyber-grid-bg{background-image:linear-gradient(to right,rgba(0,245,212,0.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,245,212,0.04) 1px,transparent 1px);background-size:44px 44px;}.cyber-dock-blade{clip-path:polygon(18px 0%,calc(100% - 18px) 0%,100% 50%,calc(100% - 18px) 100%,18px 100%,0% 50%);}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-container":"#8534c5","tertiary-fixed-dim":"#e0b6ff","surface-container-high":"#292839","surface-container":"#1f1e2f","inverse-on-surface":"#302e40","surface-container-highest":"#343345","primary-fixed-dim":"#00dfc1","secondary":"#ffb1c5","surface-container-low":"#1b1a2a","secondary-container":"#e30071","surface-tint":"#00dfc1","inverse-surface":"#e4e0f7","on-secondary-container":"#fffbff","on-tertiary":"#4c007d","on-primary-container":"#006c5c","surface-variant":"#343345","tertiary-container":"#edd0ff","inverse-primary":"#006b5b","on-error-container":"#ffdad6","secondary-fixed":"#ffd9e1","on-primary-fixed":"#00201a","on-primary":"#00382f","on-primary-fixed-variant":"#005144","background":"#131222","tertiary":"#fef4ff","error":"#ffb4ab","primary-container":"#00f5d4","on-secondary-fixed":"#3f001b","outline":"#83948f","primary":"#d7fff3","on-surface-variant":"#b9cac4","surface-container-lowest":"#0d0c1c","secondary-fixed-dim":"#ffb1c5","on-secondary":"#65002f","surface-dim":"#131222","primary-fixed":"#26fedc","on-secondary-fixed-variant":"#8f0045","tertiary-fixed":"#f2daff","outline-variant":"#3a4a46","on-background":"#e4e0f7","on-tertiary-fixed":"#2e004e","on-error":"#690005","on-tertiary-fixed-variant":"#6a0baa","surface-bright":"#393749","error-container":"#93000a","on-surface":"#e4e0f7","surface":"#131222"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-xs":"0.25rem","space-xl":"2rem","gutter":"1rem","space-sm":"0.5rem","space-md":"1rem","margin":"1.5rem","space-lg":"1.5rem"},"fontFamily":{"headline-sm":["Space Grotesk"],"body-sm":["Public Sans"],"headline-hero":["Space Grotesk"],"headline-lg":["Space Grotesk"],"body-lg":["Geist"],"label-sm":["Public Sans"],"body-md":["Geist"],"label-md":["Public Sans"],"headline-md":["Space Grotesk"]},"fontSize":{"headline-sm":["1.125rem",{"lineHeight":"1.4","letterSpacing":"0.04em","fontWeight":"600"}],"body-sm":["0.75rem",{"lineHeight":"1.4","fontWeight":"400"}],"headline-hero":["2.75rem",{"lineHeight":"1.1","letterSpacing":"0.1em","fontWeight":"800"}],"headline-lg":["2rem",{"lineHeight":"1.2","letterSpacing":"0.08em","fontWeight":"700"}],"body-lg":["1rem",{"lineHeight":"1.45","fontWeight":"400"}],"label-sm":["0.7rem",{"letterSpacing":"0.05em","fontWeight":"500"}],"body-md":["0.875rem",{"lineHeight":"1.45","fontWeight":"400"}],"label-md":["0.8125rem",{"letterSpacing":"0.05em","fontWeight":"600"}],"headline-md":["1.5rem",{"lineHeight":"1.3","letterSpacing":"0.06em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface cyber-grid-bg min-h-screen"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_16px_rgba(0,245,212,0.08)]"><div class="relative h-[46px] w-full px-margin flex items-center justify-between"><div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container"></div><div class="absolute right-0 top-0 bottom-0 w-1 bg-secondary-container"></div><div class="flex items-center gap-space-md"><span class="font-headline-sm text-headline-sm tracking-widest uppercase bg-gradient-to-r from-primary-container to-secondary-container bg-clip-text text-transparent font-bold">GHOST // DOONA</span><span class="hidden sm:inline-flex items-center px-space-sm py-space-xs rounded bg-surface-container text-primary-container font-label-sm text-label-sm">[ eBPF TPROXY · OPENWRT 25.12 · :9527 ]</span></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-xs bg-surface-container px-space-sm py-space-xs rounded"><button class="-skew-x-12 px-space-sm py-space-xs bg-gradient-to-r from-secondary-container to-on-tertiary-container text-on-secondary-container font-label-sm text-label-sm font-bold" type="button"><span class="inline-block skew-x-12">RULE // 智能分流</span></button><button class="-skew-x-12 px-space-sm py-space-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-colors" type="button"><span class="inline-block skew-x-12">GLOBAL // 全域代理</span></button><button class="-skew-x-12 px-space-sm py-space-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-colors" type="button"><span class="inline-block skew-x-12">DIRECT // 物理直连</span></button></div><button class="px-space-md py-space-xs rounded bg-primary-container text-on-primary-container hover:bg-primary-fixed hover:text-on-primary-fixed font-label-sm text-label-sm font-bold transition-colors whitespace-nowrap" type="button">⟳ RELOAD ENGINE</button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-[46px] pb-[84px] px-margin bg-transparent"><div class="flex flex-col w-full">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter w-full">
+<!-- LEFT HERO STACK (8 COLUMNS) -->
+<div class="lg:col-span-8 flex flex-col gap-gutter min-w-0">
+<!-- UPPER GIANT DUAL-BEAM SPECTRUM DECK -->
+<section class="relative bg-surface-container-lowest/90 backdrop-blur-xl p-space-lg shadow-[inset_0_0_32px_rgba(133,52,197,0.12),0_0_24px_rgba(0,245,212,0.08)] overflow-hidden" style="clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));">
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary-container/5 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute bottom-0 left-0 w-64 h-64 bg-secondary-container/5 rounded-full blur-3xl pointer-events-none"></div>
+<!-- Header Row: Downlink/Uplink Readouts + 2x2 Telemetry Cluster -->
+<div class="relative z-10 flex flex-col xl:flex-row xl:items-start justify-between gap-space-md mb-space-md">
+<div class="flex flex-wrap items-baseline gap-space-xl">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest mb-space-xs">// RX DOWNLINK · EBPF TPROXY</span>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-hero text-headline-hero text-primary-container tabular-nums drop-shadow-[0_0_12px_rgba(0,245,212,0.4)]" id="rx-readout">618.42</span>
+<span class="font-headline-sm text-headline-sm text-primary-container/80">Mbps</span>
+</div>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest mb-space-xs">// TX UPLINK · KERNEL</span>
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-lg text-headline-lg text-secondary-container tabular-nums drop-shadow-[0_0_12px_rgba(227,0,113,0.4)]" id="tx-readout">94.16</span>
+<span class="font-label-md text-label-md text-secondary-container/80">Mbps</span>
+</div>
+</div>
+</div>
+<!-- 2x2 Compact Telemetry Cluster -->
+<div class="grid grid-cols-2 gap-space-sm shrink-0">
+<div class="bg-surface-container/80 px-space-md py-space-sm rounded">
+<div class="font-label-sm text-label-sm text-on-surface-variant">ACTIVE SESSIONS</div>
+<div class="font-body-md text-body-md text-on-surface font-semibold tabular-nums">318 TCP / 84 UDP</div>
+</div>
+<div class="bg-surface-container/80 px-space-md py-space-sm rounded">
+<div class="font-label-sm text-label-sm text-on-surface-variant">PACKET VELOCITY</div>
+<div class="font-body-md text-body-md text-primary-container font-semibold tabular-nums">70,614 PPS</div>
+</div>
+<div class="bg-surface-container/80 px-space-md py-space-sm rounded">
+<div class="font-label-sm text-label-sm text-on-surface-variant">DNS HIT / P50</div>
+<div class="font-body-md text-body-md text-on-surface font-semibold tabular-nums">94.8% · 1.4ms</div>
+</div>
+<div class="bg-surface-container/80 px-space-md py-space-sm rounded">
+<div class="font-label-sm text-label-sm text-on-surface-variant">MEMORY FOOTPRINT</div>
+<div class="font-body-md text-body-md text-tertiary-fixed-dim font-semibold tabular-nums">42.8 MB</div>
+</div>
+</div>
+</div>
+<!-- Full-Width Dual-Curve Real-Time Bandwidth Spectrum Waveform -->
+<div class="relative w-full h-56 bg-surface-container-low/60 rounded overflow-hidden">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 800 220">
+<defs>
+<lineargradient id="rxGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#00f5d4" stop-opacity="0.38"></stop>
+<stop offset="100%" stop-color="#00f5d4" stop-opacity="0.0"></stop>
+</lineargradient>
+<lineargradient id="txGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#e30071" stop-opacity="0.32"></stop>
+<stop offset="100%" stop-color="#e30071" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Dashed Perspective Gridlines -->
+<g opacity="0.45" stroke="#3a4a46" stroke-dasharray="4 4" stroke-width="1">
+<line x1="0" x2="800" y1="45" y2="45"></line>
+<line x1="0" x2="800" y1="95" y2="95"></line>
+<line x1="0" x2="800" y1="145" y2="145"></line>
+<line x1="0" x2="800" y1="195" y2="195"></line>
+<line x1="160" x2="120" y1="0" y2="220"></line>
+<line x1="320" x2="300" y1="0" y2="220"></line>
+<line x1="480" x2="500" y1="0" y2="220"></line>
+<line x1="640" x2="680" y1="0" y2="220"></line>
+</g>
+<!-- RX Area + Curve -->
+<path d="M0,140 C60,125 110,70 180,82 C250,94 300,40 380,55 C460,70 520,30 600,48 C680,66 740,35 800,42 L800,220 L0,220 Z" fill="url(#rxGrad)"></path>
+<path d="M0,140 C60,125 110,70 180,82 C250,94 300,40 380,55 C460,70 520,30 600,48 C680,66 740,35 800,42" fill="none" stroke="#00f5d4" stroke-width="2.5"></path>
+<!-- TX Area + Curve -->
+<path d="M0,185 C80,175 140,160 220,168 C300,176 360,145 440,155 C520,165 600,138 680,152 C740,162 770,148 800,150 L800,220 L0,220 Z" fill="url(#txGrad)"></path>
+<path d="M0,185 C80,175 140,160 220,168 C300,176 360,145 440,155 C520,165 600,138 680,152 C740,162 770,148 800,150" fill="none" stroke="#e30071" stroke-width="2"></path>
+</svg>
+<div class="absolute bottom-space-xs left-space-sm flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-primary-container"></span>RX 618.42 Mbps</span>
+<span class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-container"></span>TX 94.16 Mbps</span>
+</div>
+</div>
+</section>
+<!-- LOWER SPLIT SUB-DECKS (5:7 RATIO) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- LEFT PANEL (5 COLS): // ROUTING PULSE RADAR -->
+<section class="md:col-span-5 bg-surface-container-lowest/90 backdrop-blur-xl p-space-lg shadow-[inset_0_0_24px_rgba(133,52,197,0.1)] flex flex-col justify-between" style="clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);">
+<div class="flex items-center justify-between mb-space-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-wider">// ROUTING PULSE RADAR</h2>
+<span class="font-label-sm text-label-sm text-primary-container bg-primary-container/10 px-space-sm py-space-xs rounded">6-AXIS</span>
+</div>
+<div class="flex items-center gap-space-md">
+<!-- Hexagonal 6-Axis Radar SVG -->
+<div class="w-40 h-40 shrink-0">
+<svg class="w-full h-full" viewbox="0 0 200 200">
+<!-- Outer & Inner Hexagons -->
+<polygon fill="none" points="100,15 174,57 174,143 100,185 26,143 26,57" stroke="#3a4a46" stroke-width="1"></polygon>
+<polygon fill="none" points="100,45 148,72 148,128 100,155 52,128 52,72" stroke="#3a4a46" stroke-dasharray="3 3" stroke-width="1"></polygon>
+<line opacity="0.5" stroke="#3a4a46" stroke-width="1" x1="100" x2="100" y1="15" y2="185"></line>
+<line opacity="0.5" stroke="#3a4a46" stroke-width="1" x1="26" x2="174" y1="57" y2="143"></line>
+<line opacity="0.5" stroke="#3a4a46" stroke-width="1" x1="174" x2="26" y1="57" y2="143"></line>
+<!-- Active Traffic Polygon -->
+<polygon fill="#00f5d4" fill-opacity="0.18" points="100,26 164,66 150,132 100,164 44,126 58,68" stroke="#00f5d4" stroke-width="2"></polygon>
+<!-- Glowing Vertices -->
+<circle cx="100" cy="26" fill="#00f5d4" r="3.5"></circle>
+<circle cx="164" cy="66" fill="#e0b6ff" r="3.5"></circle>
+<circle cx="150" cy="132" fill="#00f5d4" r="3.5"></circle>
+<circle cx="100" cy="164" fill="#e0b6ff" r="3.5"></circle>
+<circle cx="44" cy="126" fill="#00f5d4" r="3.5"></circle>
+<circle cx="58" cy="68" fill="#e30071" r="3.5"></circle>
+<!-- Axis Labels -->
+<text fill="#b9cac4" font-size="10" font-weight="600" text-anchor="middle" x="100" y="10">AI_API</text>
+<text fill="#b9cac4" font-size="10" font-weight="600" text-anchor="start" x="182" y="56">STREAM</text>
+<text fill="#b9cac4" font-size="10" font-weight="600" text-anchor="start" x="182" y="150">GAME</text>
+<text fill="#b9cac4" font-size="10" font-weight="600" text-anchor="middle" x="100" y="198">DIRECT</text>
+<text fill="#b9cac4" font-size="10" font-weight="600" text-anchor="end" x="18" y="150">DNS</text>
+<text fill="#e30071" font-size="10" font-weight="600" text-anchor="end" x="18" y="56">ADS</text>
+</svg>
+</div>
+<!-- Group Throughput Readouts -->
+<div class="flex flex-col gap-space-xs w-full min-w-0">
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">AI_API</span>
+<span class="text-primary-container font-semibold tabular-nums">184.2 Mbps</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">STREAM</span>
+<span class="text-tertiary-fixed-dim font-semibold tabular-nums">312.8 Mbps</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">GAME</span>
+<span class="text-primary-container font-semibold tabular-nums">42.1 Mbps</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">DIRECT</span>
+<span class="text-on-surface font-semibold tabular-nums">79.3 Mbps</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm">
+<span class="text-on-surface-variant">ADS BLOCK</span>
+<span class="text-secondary-container font-semibold tabular-nums">1,428/m</span>
+</div>
+</div>
+</div>
+</section>
+<!-- RIGHT PANEL (7 COLS): // NEURAL STREAM INTERCEPTOR -->
+<section class="md:col-span-7 bg-surface-container-lowest/90 backdrop-blur-xl p-space-lg shadow-[inset_0_0_24px_rgba(0,245,212,0.06)] flex flex-col" style="clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);">
+<div class="flex items-center justify-between mb-space-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-wider">// NEURAL STREAM INTERCEPTOR</h2>
+<span class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-primary-container/15 text-primary-container font-label-sm text-label-sm font-bold">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+              SSE LIVE
+            </span>
+</div>
+<div class="flex flex-col gap-space-xs font-body-sm text-body-sm tabular-nums" id="sse-feed">
+<div class="flex items-center justify-between bg-surface-container/70 px-space-sm py-space-xs rounded">
+<span class="text-on-surface truncate"><span class="text-primary-container font-semibold">[TCP]</span> api.anthropic.com:443 ➔ <span class="text-tertiary-fixed-dim">HKG-IEPL-01</span></span>
+<span class="text-primary-container shrink-0 ml-space-sm">14ms</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container/70 px-space-sm py-space-xs rounded">
+<span class="text-on-surface truncate"><span class="text-tertiary-fixed-dim font-semibold">[QUIC]</span> googlevideo.com:443 ➔ <span class="text-tertiary-fixed-dim">HKG-IEPL-01</span></span>
+<span class="text-primary-container shrink-0 ml-space-sm">18ms</span>
+</div>
+<div class="flex items-center justify-between bg-secondary-container/15 px-space-sm py-space-xs rounded">
+<span class="text-secondary-container font-semibold truncate">[DNS] doubleclick.net ✕ BLOCKED BY ICE</span>
+<span class="text-secondary-container shrink-0 ml-space-sm">0.2ms</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container/70 px-space-sm py-space-xs rounded">
+<span class="text-on-surface truncate"><span class="text-primary-container font-semibold">[TCP]</span> github.com:443 ➔ <span class="text-tertiary-fixed-dim">TYO-BBTEC-02</span></span>
+<span class="text-primary-container shrink-0 ml-space-sm">38ms</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container/70 px-space-sm py-space-xs rounded">
+<span class="text-on-surface truncate"><span class="text-on-surface-variant font-semibold">[UDP]</span> 1.1.1.1:53 ➔ <span class="text-on-surface">DIRECT // DoH</span></span>
+<span class="text-on-surface-variant shrink-0 ml-space-sm">1.4ms</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container/70 px-space-sm py-space-xs rounded">
+<span class="text-on-surface truncate"><span class="text-primary-container font-semibold">[TCP]</span> registry.npmjs.org:443 ➔ <span class="text-tertiary-fixed-dim">SGP-EQX-01</span></span>
+<span class="text-primary-container shrink-0 ml-space-sm">51ms</span>
+</div>
+</div>
+</section>
+</div>
+</div>
+<!-- RIGHT VERTICAL OUTBOUND NODE MATRIX (4 COLUMNS) -->
+<aside class="lg:col-span-4 bg-surface-container-lowest/90 backdrop-blur-xl p-space-lg shadow-[inset_0_0_28px_rgba(133,52,197,0.12)] flex flex-col justify-between min-w-0" style="clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-wider">// OUTBOUND NODE MATRIX</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">64 NODES</span>
+</div>
+<div class="flex flex-col gap-space-sm" id="node-list">
+<!-- ACTIVE NODE -->
+<button class="node-card w-full text-left bg-gradient-to-r from-primary-container/15 via-surface-container-low to-on-tertiary-container/20 p-space-md transition-transform hover:scale-[1.01] shadow-[0_0_16px_rgba(0,245,212,0.14)]" data-node="HKG-IEPL-01" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);" type="button">
+<div class="flex items-center justify-between gap-space-sm">
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs mb-space-xs">
+<span class="px-space-xs py-0.5 rounded bg-on-tertiary-container/40 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold">HY2</span>
+<span class="font-label-md text-label-md text-primary-container font-bold truncate">HKG-IEPL-01 · 香港专线</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">sub.carrier-edge.net · 凭据已脱敏</div>
+</div>
+<div class="font-headline-md text-headline-md text-primary-container font-bold tabular-nums shrink-0">14ms</div>
+</div>
+</button>
+<!-- NODE 2 -->
+<button class="node-card w-full text-left bg-surface-container/70 hover:bg-surface-container-high p-space-md transition-all" data-node="TYO-BBTEC-02" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);" type="button">
+<div class="flex items-center justify-between gap-space-sm">
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs mb-space-xs">
+<span class="px-space-xs py-0.5 rounded bg-on-tertiary-container/30 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold">VLESS</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">TYO-BBTEC-02 · 东京软银</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">jp-edge-02.net · TLS 1.3</div>
+</div>
+<div class="font-headline-md text-headline-md text-primary-container font-bold tabular-nums shrink-0">38ms</div>
+</div>
+</button>
+<!-- NODE 3 -->
+<button class="node-card w-full text-left bg-surface-container/70 hover:bg-surface-container-high p-space-md transition-all" data-node="SGP-EQX-01" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);" type="button">
+<div class="flex items-center justify-between gap-space-sm">
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs mb-space-xs">
+<span class="px-space-xs py-0.5 rounded bg-on-tertiary-container/30 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold">TUIC</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">SGP-EQX-01 · 新加坡</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">sgp-eqx.net · BBRv3</div>
+</div>
+<div class="font-headline-md text-headline-md text-primary-container font-bold tabular-nums shrink-0">51ms</div>
+</div>
+</button>
+<!-- NODE 4 -->
+<button class="node-card w-full text-left bg-surface-container/70 hover:bg-surface-container-high p-space-md transition-all" data-node="TPE-HINET-03" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);" type="button">
+<div class="flex items-center justify-between gap-space-sm">
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs mb-space-xs">
+<span class="px-space-xs py-0.5 rounded bg-on-tertiary-container/30 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold">ANYTLS</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">TPE-HINET-03 · 台北家宽</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">hinet-res.tw · Dynamic IP</div>
+</div>
+<div class="font-headline-md text-headline-md text-tertiary-fixed-dim font-bold tabular-nums shrink-0">64ms</div>
+</div>
+</button>
+<!-- NODE 5 -->
+<button class="node-card w-full text-left bg-surface-container/70 hover:bg-surface-container-high p-space-md transition-all" data-node="FRA-DECIX-09" style="clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);" type="button">
+<div class="flex items-center justify-between gap-space-sm">
+<div class="min-w-0">
+<div class="flex items-center gap-space-xs mb-space-xs">
+<span class="px-space-xs py-0.5 rounded bg-on-tertiary-container/30 text-tertiary-fixed-dim font-label-sm text-label-sm font-bold">SS2022</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">FRA-DECIX-09 · 法兰克福</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">eu-decix.net · Packet Loss</div>
+</div>
+<div class="font-label-md text-label-md text-secondary-container font-bold tabular-nums shrink-0">TIMEOUT</div>
+</div>
+</button>
+</div>
+</div>
+<!-- Bottom Node Summary Bar -->
+<div class="mt-space-md pt-space-sm flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>AUTO-FAILOVER: <span class="text-primary-container font-semibold">ARMED</span></span>
+<span class="tabular-nums">URL-TEST: 120s</span>
+</div>
+</aside>
+</div>
+<script>
+    (function () {
+      const rxEl = document.getElementById('rx-readout');
+      const txEl = document.getElementById('tx-readout');
+      setInterval(() => {
+        if (rxEl && txEl) {
+          const rx = (610 + Math.random() * 18).toFixed(2);
+          const tx = (90 + Math.random() * 9).toFixed(2);
+          rxEl.textContent = rx;
+          txEl.textContent = tx;
+        }
+      }, 2200);
+
+      const cards = document.querySelectorAll('.node-card');
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          cards.forEach((c) => {
+            c.classList.remove('bg-gradient-to-r', 'from-primary-container/15', 'via-surface-container-low', 'to-on-tertiary-container/20', 'shadow-[0_0_16px_rgba(0,245,212,0.14)]');
+            c.classList.add('bg-surface-container/70');
+          });
+          card.classList.remove('bg-surface-container/70');
+          card.classList.add('bg-gradient-to-r', 'from-primary-container/15', 'via-surface-container-low', 'to-on-tertiary-container/20', 'shadow-[0_0_16px_rgba(0,245,212,0.14)]');
+        });
+      });
+    })();
+  </script>
+</div></main><footer class="fixed bottom-space-md left-1/2 -translate-x-1/2 z-50"><nav class="cyber-dock-blade h-[52px] px-space-xl bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_0_24px_rgba(0,245,212,0.16)] flex items-center gap-space-lg" data-active-classes="text-primary-container border-b-2 border-primary-container font-bold"><a aria-current="page" class="whitespace-nowrap py-space-xs transition-colors text-primary-container border-b-2 border-primary-container font-bold" data-path="活动全息舱" href="#">◈ 活动全息舱</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="实时连接" href="#">⇄ 实时连接</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="分流星图" href="#">❖ 分流星图</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="策略与节点" href="#">⚡ 策略与节点</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="规则与-dns" href="#">⛨ 规则与 DNS</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="内核编辑器" href="#">⌘ 内核编辑器</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="系统终端" href="#">⚙ 系统终端</a></nav></footer></body></html>

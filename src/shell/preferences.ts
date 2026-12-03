@@ -4,21 +4,12 @@ import {readProfiles, type Profile, type StoragePort} from '../api/profiles';
 import {FLAG_OVERRIDE_LIMIT, flagKey, validFlagChoice, validFlagName, type FlagOverrides} from '../dae/flags';
 import {storageKeys} from '../api/storage';
 import {readDateFormat, readTimeFormat, type DateFormat, type TimeFormat} from '../i18n/format';
-import {DEFAULT_PALETTE, isPaletteId, type PaletteId} from './palettes';
 import type {ToastPlacement} from '../ui/ui';
-import type {PaletteSection} from './view';
 import {defaultRoute, hasRoute, isRoutePath, type RoutePath} from './routes';
-export type Scheme = 'system' | 'light' | 'dark';
+
 export type Wordmark = 'gradient' | 'plain';
-export type {DateFormat, PaletteId, TimeFormat, ToastPlacement};
+export type {DateFormat, TimeFormat, ToastPlacement};
 const TOAST_PLACEMENTS: ToastPlacement[] = ['top', 'top end', 'bottom', 'bottom end'];
-// The Glass palettes' blur strength: a multiplier of each material's own radii, from none to half as much again.
-export const DEFAULT_BLUR = 1;
-export const MAX_BLUR = 1.5;
-export function readBlur(value: string | null): number {
-  const scale = value === null || value.trim() === '' ? NaN : Number(value);
-  return Number.isFinite(scale) ? Math.min(MAX_BLUR, Math.max(0, scale)) : DEFAULT_BLUR;
-}
 
 export type Settings = {
   api: string | null;
@@ -28,13 +19,9 @@ export type Settings = {
   lang: Lang;
   dateFormat: DateFormat;
   timeFormat: TimeFormat;
-  scheme: Scheme;
-  palette: PaletteId;
-  blur: number;
   wordmark: Wordmark;
   mirrored: boolean;
   countryFlags: boolean;
-  lensPause: boolean;
   sparklines: boolean;
   limitNotice: boolean;
   flagOverrides: FlagOverrides;
@@ -48,13 +35,9 @@ export function writeSetting(
     | 'lang'
     | 'dateFormat'
     | 'timeFormat'
-    | 'scheme'
-    | 'palette'
-    | 'blur'
     | 'wordmark'
     | 'mirror'
     | 'countryFlags'
-    | 'lensPause'
     | 'sparklines'
     | 'limitNotice'
     | 'flagOverrides'
@@ -76,8 +59,6 @@ export function readSettings(storage?: StoragePort): Settings {
       return null;
     }
   };
-  const scheme = read(storageKeys.scheme);
-  const palette = read(storageKeys.palette);
   const placement = read(storageKeys.toastPlacement);
   const startPage = read(storageKeys.startPage);
   const profiles = readProfiles(storage);
@@ -89,14 +70,10 @@ export function readSettings(storage?: StoragePort): Settings {
     lang: readLang(storage),
     dateFormat: readDateFormat(storage),
     timeFormat: readTimeFormat(storage),
-    scheme: scheme === 'light' || scheme === 'dark' ? scheme : 'system',
-    palette: isPaletteId(palette) ? palette : DEFAULT_PALETTE,
-    blur: readBlur(read(storageKeys.blur)),
     wordmark: read(storageKeys.wordmark) === 'plain' ? 'plain' : 'gradient',
     mirrored: read(storageKeys.mirror) === 'on',
     startPage: startPage !== null && isRoutePath(startPage) ? startPage : defaultRoute,
     countryFlags: read(storageKeys.countryFlags) !== 'off',
-    lensPause: read(storageKeys.lensPause) !== 'off',
     sparklines: read(storageKeys.sparklines) !== 'off',
     limitNotice: read(storageKeys.limitNotice) !== 'off',
     flagOverrides: readFlagOverrides(storage),
@@ -109,25 +86,13 @@ export function shouldOpenSettings(api: string | null, hash: string): boolean {
 }
 
 type Appearance = {
-  scheme: Scheme;
-  dark: boolean;
-  toggle: () => void;
-  pickScheme: (value: Scheme) => void;
-  palette: PaletteId;
-  // The palette the pickers show: a Glass palette still loading, else the applied one.
-  shownPalette: PaletteId;
-  pickPalette: (value: PaletteId) => void;
-  blur: number;
-  pickBlur: (value: number) => void;
   wordmark: Wordmark;
   pickWordmark: (value: Wordmark) => void;
   mirrored: boolean;
   countryFlags: boolean;
-  lensPause: boolean;
   flagOverrides: FlagOverrides;
   pickMirrored: (value: boolean) => void;
   pickCountryFlags: (value: boolean) => void;
-  pickLensPause: (value: boolean) => void;
   sparklines: boolean;
   pickSparklines: (value: boolean) => void;
   limitNotice: boolean;
@@ -142,11 +107,11 @@ type Appearance = {
   pickDateFormat: (value: DateFormat) => void;
   pickTimeFormat: (value: TimeFormat) => void;
 };
+
 export const SettingsContext = createContext<{
   lang: Lang;
   pickLang: (value: Lang) => void;
   ap: Appearance;
-  paletteSections: PaletteSection[];
   startPageItems: Array<{id: RoutePath; label: string}>;
 } | null>(null);
 

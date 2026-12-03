@@ -1,9 +1,7 @@
 import {test as browserTest, type Page} from '@playwright/test';
-import {expect, expectLoadFailures, linkPaletteSheets, loadCatalogues, mockBackend, moreAction, paletteBoxes, test} from './fixtures';
+import {expect, expectLoadFailures, loadCatalogues, mockBackend, moreAction, test} from './fixtures';
 import {translate} from '../src/i18n';
 import {capabilities} from '../mock/fixtures';
-import {swatches} from '../src/shell/swatches';
-import {palettes} from '../src/shell/palettes';
 
 // The specs read the catalogues the page loads on demand.
 test.beforeAll(loadCatalogues);
@@ -15,7 +13,7 @@ const suggestion = (page: Page) => `http://${new URL(page.url()).hostname}:9527`
 test('first run opens settings and preserves explicit deep links', async ({page}) => {
   await page.goto('/');
   await expect(page).toHaveURL(/#\/settings$/);
-  await expect(page.locator('.rp-nav[href="#/settings"]')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.gm-dock-item[aria-current="page"]')).toHaveCount(1);
   // The General tab's cards: every one but Appearance, which has its own tab.
   await expect(page.locator('.rp-content .rp-card')).toHaveCount(5);
   await page.goto('/#/');
@@ -301,28 +299,18 @@ test('five taps on the duck honk, and the header wears the long name for the ses
 test('an unknown stored palette falls back to the supported moon palette', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('doona-palette', 'unknown/palette'));
   await page.goto('/#/settings');
-  await expect(page.locator('html')).toHaveAttribute('data-family', 'rose-pine');
-  await expect(page.locator('html')).toHaveAttribute('data-flavour', 'moon');
-  await expect((await paletteBoxes(page)).getByRole('option', {name: 'Rosé Pine Moon'})).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-family', 'ghost-matrix');
+  await expect(page.locator('html')).toHaveAttribute('data-flavour', 'neon');
 });
 
-test('the Settings palette boxes pick, persist and show the palette', async ({page}) => {
+test('locks Ghost Matrix Neon-Synth HUD single dark theme across reloads', async ({page}) => {
   await page.goto('/#/settings');
-  const group = await paletteBoxes(page);
-  // Nord sits under Other, which only gathers the palettes alone in their family, so the box names it alone.
-  await expect(group.getByText('Other', {exact: true})).toBeVisible();
-  await expect(group.getByText('Nord', {exact: true})).toHaveCount(1);
-  await group.getByRole('option', {name: 'Nord'}).click({force: true});
-  await expect(page.locator('html')).toHaveAttribute('data-family', 'nord');
+  await expect(page.locator('html')).toHaveAttribute('data-family', 'ghost-matrix');
+  await expect(page.locator('html')).toHaveAttribute('data-flavour', 'neon');
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-family', 'nord');
-  await paletteBoxes(page);
-  await expect(group.getByRole('option', {name: 'Nord'})).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.rp-select-box[data-selected]')).toHaveCount(1);
-  await expect(page.locator('.rp-select-box[data-selected] .rp-select-box-check')).toBeVisible();
-  // S2's selected box: an accent border, and a check in the same colour.
-  const accent = await page.locator('.rp-select-box[data-selected] .rp-select-box-check').evaluate(el => getComputedStyle(el).color);
-  await expect(page.locator('.rp-select-box[data-selected]')).toHaveCSS('border-top-color', accent);
+  await expect(page.locator('html')).toHaveAttribute('data-family', 'ghost-matrix');
+  await expect(page.locator('html')).toHaveAttribute('data-scheme', 'dark');
 });
 
 test('Settings keeps Appearance on its own tab, in the address and across a reload', async ({page}) => {
@@ -331,14 +319,13 @@ test('Settings keeps Appearance on its own tab, in the address and across a relo
   const appearance = page.getByRole('tab', {name: 'Appearance', exact: true});
   await expect(general).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('region', {name: t('settings.connectTitle'), exact: true})).toBeVisible();
-  await expect(page.getByRole('listbox', {name: 'Palette'})).toBeHidden();
   await appearance.click();
   await expect(page).toHaveURL(/#\/settings\?tab=appearance$/);
-  await expect(page.getByRole('listbox', {name: 'Palette'})).toBeVisible();
+  await expect(page.locator('[data-setting="lang"]')).toBeVisible();
   await expect(page.getByRole('region', {name: t('settings.connectTitle'), exact: true})).toBeHidden();
   await page.reload();
   await expect(appearance).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('listbox', {name: 'Palette'})).toBeVisible();
+  await expect(page.locator('[data-setting="lang"]')).toBeVisible();
   await general.click();
   await expect(page).toHaveURL(/#\/settings$/);
   await expect(page.getByRole('region', {name: t('settings.connectTitle'), exact: true})).toBeVisible();
@@ -348,9 +335,6 @@ test('a link to the Appearance card or one of its fields opens its tab', async (
   await page.goto('/#/settings?card=appearance');
   await expect(page.getByRole('tab', {name: 'Appearance', exact: true})).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('region', {name: 'Appearance', exact: true})).toBeFocused();
-  await page.goto('/#/settings?card=appearance&field=palette');
-  await expect(page.locator('[data-setting="palette"]').getByRole('option', {selected: true})).toBeFocused();
-  // From the General tab, a card's tab mounts a render after the link lands, and the field still takes focus.
   await page.goto('/#/settings');
   await page.reload();
   await page.evaluate(() => {
@@ -368,124 +352,12 @@ test('a backend draft survives switching to Appearance and back', async ({page})
   await page.goto('/#/settings');
   await page.locator('[name=api]').fill('http://router:9527');
   await page.getByRole('tab', {name: 'Appearance', exact: true}).click();
-  await expect(page.getByRole('listbox', {name: 'Palette'})).toBeVisible();
+  await expect(page.locator('[data-setting="lang"]')).toBeVisible();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await page.getByRole('tab', {name: 'General', exact: true}).click();
   await expect(page.locator('[name=api]')).toHaveValue('http://router:9527');
-  // Leaving the page still answers for the draft.
-  await page.locator('.rp-nav[href="#/connections"]').click();
+  await page.locator('.gm-dock-item[href="#/connections"]').click();
   await expect(page.getByRole('alertdialog', {name: 'Discard changes not applied?'})).toBeVisible();
-});
-
-test('arrow keys move through the Settings palette boxes in two dimensions, and Enter or Space picks', async ({page}) => {
-  await page.goto('/#/settings');
-  const group = await paletteBoxes(page);
-  const option = (name: string) => group.getByRole('option', {name});
-  await option('Rosé Pine Moon').focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(option('Catppuccin Frappé')).toBeFocused();
-  // Moving only focuses; the selection stays until a pick.
-  await expect(option('Rosé Pine Moon')).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('Enter');
-  await expect(option('Catppuccin Frappé')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('html')).toHaveAttribute('data-flavour', 'frappe');
-  await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('Space');
-  await expect(option('Rosé Pine Moon')).toHaveAttribute('aria-selected', 'true');
-  // Down moves to the box below in the same column, not the next one in the list.
-  const left = async () => option('Rosé Pine Moon').evaluate(el => Math.round(el.getBoundingClientRect().left));
-  const start = await left();
-  await page.keyboard.press('ArrowDown');
-  const below = group.locator('[role=option]:focus');
-  expect(Math.round(await below.evaluate(el => el.getBoundingClientRect().left))).toBe(start);
-  expect(await below.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(
-    await option('Rosé Pine Moon').evaluate(el => el.getBoundingClientRect().bottom)
-  );
-  // Tab leaves the group in one step.
-  await page.keyboard.press('Tab');
-  await expect(group.locator('[role=option]:focus')).toHaveCount(0);
-});
-
-test('the top bar palette menu is one plain line per palette, and a pick applies it', async ({page}) => {
-  await page.goto('/#/settings');
-  await page.locator('.rp-top').getByRole('button', {name: 'Palette', exact: true}).click();
-  const items = page.getByRole('menuitemradio');
-  await expect(items).toHaveCount(palettes.length);
-  await expect(items.locator('.ic, .rp-dot, .rp-swatch')).toHaveCount(0);
-  const mocha = page.getByRole('menuitemradio', {name: /^Mocha/});
-  // Each row is as tall as any menu item, and only Liquid Glass keeps a note, on its own row.
-  const heights = new Set(await items.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().height))));
-  expect(heights.size).toBe(1);
-  await expect(items.locator('.desc')).toHaveCount(1);
-  await expect(page.getByRole('menuitemradio', {name: /^Liquid Glass/}).locator('.desc')).toHaveText('Chromium only');
-  await mocha.click();
-  await expect(page.locator('html')).toHaveAttribute('data-flavour', 'mocha');
-});
-
-test('every swatch matches the tokens it stands for, in both schemes', async ({page}) => {
-  await page.goto('/#/settings');
-  await expect(await paletteBoxes(page)).toBeVisible();
-  // Glass's tokens load with its stylesheet, which pointing at a Glass box preloads.
-  await page.getByRole('listbox', {name: 'Palette'}).getByRole('option', {name: 'Glass Frosted'}).hover();
-  await page.waitForFunction(() => document.querySelector<HTMLLinkElement>('link[data-glass]')?.sheet);
-  // The other families' load only once one of their palettes is picked.
-  await linkPaletteSheets(page);
-  const mismatches = await page.evaluate(table => {
-    const probe = document.body.appendChild(document.createElement('i'));
-    const read = (colour: string) => ((probe.style.color = colour), getComputedStyle(probe).color);
-    const d = document.documentElement.dataset;
-    const wrong: string[] = [];
-    for (const [id, variants] of Object.entries(table))
-      variants.forEach((colours, index) => {
-        [d.family, d.flavour] = id.split('/');
-        d.scheme = index ? 'dark' : 'light';
-        ['base', 'surface', 'text', 'accent', 'positive'].forEach((token, i) => {
-          if (read(`var(--rp-${token})`) !== read(colours.split(' ')[i]!)) wrong.push(`${id} ${d.scheme} ${token}`);
-        });
-      });
-    return wrong;
-  }, swatches);
-  expect(mismatches).toEqual([]);
-  expect(Object.keys(swatches)).toEqual(palettes.map(palette => palette.id));
-  // The boxes draw those colours: each thumbnail's light and dark halves carry its row of the table, and glass its look.
-  const drawn = await page.locator('.rp-select-box .rp-swatch').evaluateAll(els =>
-    els.map(el => ({
-      look: el.getAttribute('data-look'),
-      halves: [...el.children].map(half =>
-        ['bg', 'surface', 'text', 'accent', 'positive'].map(n => (half as HTMLElement).style.getPropertyValue(`--sw-${n}`)).join(' ')
-      )
-    }))
-  );
-  expect(drawn).toEqual(palettes.map(({id}) => ({look: id === 'glass/glass' ? 'lens' : id.startsWith('glass/') ? 'glass' : null, halves: [...swatches[id]!]})));
-});
-
-test('the top bar palette menu ends with a row that opens the Appearance tab', async ({page}) => {
-  await page.goto('/#/activity');
-  await page.locator('.rp-top').getByRole('button', {name: 'Palette', exact: true}).click();
-  await page.getByRole('menuitem', {name: 'Appearance settings'}).click();
-  await expect(page).toHaveURL(/#\/settings\?tab=appearance$/);
-  await expect(page.getByRole('tab', {name: 'Appearance', exact: true})).toHaveAttribute('aria-selected', 'true');
-});
-
-test.describe('on a phone', () => {
-  test.use({viewport: {width: 390, height: 844}});
-  test('the palette list in the overflow menu ends with a row that opens the Appearance tab', async ({page}) => {
-    await page.goto('/#/activity');
-    await page.locator('.rp-top').getByRole('button', {name: 'More options'}).click();
-    await page.getByRole('menuitem', {name: 'Palette'}).click();
-    await page.getByRole('menuitem', {name: 'Appearance settings'}).click();
-    await expect(page).toHaveURL(/#\/settings\?tab=appearance$/);
-    await expect(page.getByRole('tab', {name: 'Appearance', exact: true})).toHaveAttribute('aria-selected', 'true');
-  });
-  test('the Settings palette boxes sit in two columns without scrolling sideways', async ({page}) => {
-    await page.goto('/#/settings');
-    await paletteBoxes(page);
-    const boxes = page.locator('.rp-select-box');
-    await expect(boxes.first()).toBeVisible();
-    const lefts = new Set(await boxes.evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().left))));
-    expect(lefts.size).toBe(2);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  });
 });
 
 async function twoProfiles(page: Page) {

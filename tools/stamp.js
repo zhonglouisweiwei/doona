@@ -1,5 +1,4 @@
-// Normalize appearance before first paint. The build fills the palette list and default from src/shell/palettes.ts, the
-// language locales and reference locale from src/i18n/languages.ts, and the right-to-left scripts from src/i18n/direction.ts.
+// Normalize Ghost Matrix dark appearance and language before first paint.
 (function () {
   var read = function (key) {
     try {
@@ -8,37 +7,13 @@
       return null;
     }
   };
-  var scheme = read('doona-scheme');
-  var palette = read('doona-palette');
-  // Before each Glass material was a palette of its own, Glass kept its material in doona-glass. Read it once into the
-  // palette, then drop it.
-  var material = read('doona-glass');
-  if (material !== null)
-    try {
-      if (palette === 'glass/glass' && (material === 'frosted' || material === 'tinted'))
-        localStorage.setItem('doona-palette', (palette = 'glass/' + material));
-      localStorage.removeItem('doona-glass');
-    } catch {
-      // Storage is unavailable; the palette stays as saved.
-    }
   var lang = read('doona-lang');
   var d = document.documentElement;
-  var dark = scheme === 'dark' || (scheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  var palettes = '__PALETTES__';
-  var parts = (palettes.includes(palette) ? palette : '__DEFAULT_PALETTE__').split('/');
-  d.dataset.scheme = dark ? 'dark' : 'light';
-  d.dataset.family = parts[0];
-  d.dataset.flavour = parts[1];
-  // Every family but the default's has its own stylesheet, which only its palettes load. Written by the parser, it
-  // holds the first paint as the main one does, and it lands before the main one, where src/shell/paletteSheet.ts links
-  // it for a palette picked later.
-  var sheets = '__PALETTE_STYLESHEETS__';
-  var sheet = sheets[parts[0]];
-  if (sheet) document.write('<link rel="stylesheet" data-' + parts[0] + ' href="' + sheet + '">');
+  d.dataset.scheme = 'dark';
+  d.dataset.family = 'ghost-matrix';
+  d.dataset.flavour = 'neon';
   d.dataset.wordmark = read('doona-wordmark') === 'plain' ? 'plain' : 'gradient';
   var locales = '__LOCALES__';
-  // No saved language doona has: the browser's preferences, picked as browserLang in src/i18n/languages.ts picks them.
-  // tools/stamp.test.mjs runs both on the same cases.
   if (!Object.hasOwn(locales, lang)) {
     var ids = Object.keys(locales);
     var wanted = navigator.languages?.length ? navigator.languages : [navigator.language];
@@ -53,8 +28,6 @@
     }
   }
   d.lang = locales[lang] ?? '__REFERENCE_LOCALE__';
-  // The direction as pageDirection in src/i18n/direction.ts decides it: right to left in the mirrored layout, else the
-  // locale's text info, else its likely script.
   var mirrored = read('doona-mirror') === 'on';
   var rtlScripts = '__RTL_SCRIPTS__';
   var dir = mirrored ? 'rtl' : 'ltr';

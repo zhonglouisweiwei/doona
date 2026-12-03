@@ -6,7 +6,6 @@ import {createRequire} from 'node:module';
 import {version, repository, config} from './package.json';
 import react from '@vitejs/plugin-react';
 import optimizeLocales from '@react-aria/optimize-locales-plugin';
-import {DEFAULT_PALETTE, palettes} from './src/shell/palettes';
 import {rtlScripts} from './src/i18n/direction';
 import {languages, REFERENCE_LANG} from './src/i18n/languages';
 import {languageFiles} from './src/i18n/offline';
@@ -88,34 +87,16 @@ export default defineConfig({
       }
     },
     {
-      // The stored theme and language are stamped on <html> by an inline script before the stylesheet can paint,
-      // so a returning dark-theme reader never sees a light first frame. The CSP allows that one script by hash.
-      // Every palette family's stylesheet but the default's is linked from the script too (Glass's is glass.css, which
-      // brings its tokens), so the build's names for them are filled in once the bundle exists.
+      // The Ghost Matrix dark theme and stored language are stamped on <html> by an inline script before first paint.
+      // The CSP allows that one script by hash.
       name: 'first-paint-stamp',
       transformIndexHtml: {
         order: 'post',
-        handler(html, {bundle}) {
-          const defaultFamily = DEFAULT_PALETTE.split('/')[0];
-          const ownSheets = [...new Set(palettes.map(palette => palette.id.split('/')[0]))]
-            .filter(family => family !== defaultFamily)
-            .map(family => [family, family === 'glass' ? 'src/ui/styles/glass.css' : `src/ui/styles/palettes/${family}.css`]);
-          const paletteStylesheets = Object.fromEntries(
-            ownSheets.map(([family, source]) => {
-              const file = bundle
-                ? Object.values(bundle).find(file => file.type === 'asset' && file.originalFileNames.some(name => name.endsWith(source)))?.fileName
-                : source;
-              if (!file) throw new Error(`The build has no ${family} stylesheet to link before first paint`);
-              return [family, `./${file}`];
-            })
-          );
+        handler(html) {
           const stamp = stampScript({
-            palettes: palettes.map(palette => palette.id),
-            defaultPalette: DEFAULT_PALETTE,
             locales: Object.fromEntries(languages.map(language => [language.id, language.locale])),
             referenceLocale: languages.find(language => language.id === REFERENCE_LANG)!.locale,
-            rtlScripts,
-            paletteStylesheets
+            rtlScripts
           });
           const digest = createHash('sha256').update(stamp).digest('base64');
           return html

@@ -1,0 +1,110 @@
+{
+  "projectId": "771335254463657154",
+  "designSystem": "Ghost Matrix Neon-Synth HUD (assets/14028f7114df4f0682ea61b2a4f9dd1b)",
+  "colorMode": "DARK_ONLY_SINGLE_THEME",
+  "tokens": {
+    "colors": {
+      "on-tertiary-container": "#8534c5",
+      "tertiary-fixed-dim": "#e0b6ff",
+      "surface-container-high": "#292839",
+      "surface-container": "#1f1e2f",
+      "inverse-on-surface": "#302e40",
+      "surface-container-highest": "#343345",
+      "primary-fixed-dim": "#00dfc1",
+      "secondary": "#ffb1c5",
+      "surface-container-low": "#1b1a2a",
+      "secondary-container": "#e30071",
+      "surface-tint": "#00dfc1",
+      "inverse-surface": "#e4e0f7",
+      "on-secondary-container": "#fffbff",
+      "on-tertiary": "#4c007d",
+      "on-primary-container": "#006c5c",
+      "surface-variant": "#343345",
+      "tertiary-container": "#edd0ff",
+      "inverse-primary": "#006b5b",
+      "on-error-container": "#ffdad6",
+      "secondary-fixed": "#ffd9e1",
+      "on-primary-fixed": "#00201a",
+      "on-primary": "#00382f",
+      "on-primary-fixed-variant": "#005144",
+      "background": "#131222",
+      "tertiary": "#fef4ff",
+      "error": "#ffb4ab",
+      "primary-container": "#00f5d4",
+      "on-secondary-fixed": "#3f001b",
+      "outline": "#83948f",
+      "primary": "#d7fff3",
+      "on-surface-variant": "#b9cac4",
+      "surface-container-lowest": "#0d0c1c",
+      "secondary-fixed-dim": "#ffb1c5",
+      "on-secondary": "#65002f",
+      "surface-dim": "#131222",
+      "primary-fixed": "#26fedc",
+      "on-secondary-fixed-variant": "#8f0045",
+      "tertiary-fixed": "#f2daff",
+      "outline-variant": "#3a4a46",
+      "on-background": "#e4e0f7",
+      "on-tertiary-fixed": "#2e004e",
+      "on-error": "#690005",
+      "on-tertiary-fixed-variant": "#6a0baa",
+      "surface-bright": "#393749",
+      "error-container": "#93000a",
+      "on-surface": "#e4e0f7",
+      "surface": "#131222",
+      "abyssal-void": "#05050D",
+      "obsidian-glass": "#0D0C1C",
+      "deep-cyber-well": "#080814",
+      "elevated-synth-track": "#15142B",
+      "laser-cyan": "#00F5D4",
+      "supernova-pink": "#FF2A85",
+      "ultraviolet-pulse": "#9D4EDD",
+      "starlight-white": "#F4F6FF",
+      "lavender-slate": "#8D92B8",
+      "matrix-indigo": "#4A4E74"
+    },
+    "borderRadius": {
+      "DEFAULT": "0.125rem",
+      "lg": "0.25rem",
+      "xl": "0.5rem",
+      "full": "0.75rem"
+    },
+    "spacing": {
+      "space-xs": "0.25rem",
+      "space-xl": "2rem",
+      "gutter": "1rem",
+      "space-sm": "0.5rem",
+      "space-md": "1rem",
+      "margin": "1.5rem",
+      "space-lg": "1.5rem"
+    },
+    "fontFamily": {
+      "headline-sm": [
+        "Space Grotesk"
+      ],
+      "body-sm": [
+        "Public Sans"
+      ],
+      "headline-hero": [
+        "Space Grotesk"
+      ],
+      "headline-lg": [
+        "Space Grotesk"
+      ],
+      "body-lg": [
+        "Geist"
+      ],
+      "label-sm": [
+        "Public Sans"
+      ],
+      "body-md": [
+        "Geist"
+      ],
+      "label-md": [
+        "Public Sans"
+      ],
+      "headline-md": [
+        "Space Grotesk"
+      ]
+    }
+  }
+}

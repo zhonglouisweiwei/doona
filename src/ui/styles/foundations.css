@@ -1,55 +1,38 @@
 :root {
   /* Touch browsers draw a square tap box over the pressed element; every control has its own rounded pressed state. */
   -webkit-tap-highlight-color: transparent;
-  color-scheme: light;
-  --rp-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
-  --rp-underlay: rgba(0, 0, 0, 0.32);
-  --rp-elevated: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04), 0 0 2px rgba(0, 0, 0, 0.12);
-  --rp-popover-border: transparent;
-  --rp-on-accent: var(--rp-surface);
-  /* Text on a success or error fill, such as a toast, or on a notice fill, such as a warning badge. Where the on-accent
-     colour is under 4.5:1 on that tone, the palette points these at another of its own colours. */
-  --rp-on-positive: var(--rp-on-accent);
-  --rp-on-negative: var(--rp-on-accent);
-  --rp-on-notice: var(--rp-on-accent);
-  /* Text on a solid info or warning toast. */
-  --rp-on-toast: var(--rp-on-accent);
-  --rp-on-text: var(--rp-surface);
+  color-scheme: dark;
+  --rp-on-accent: var(--gm-void);
+  --rp-on-positive: var(--gm-void);
+  --rp-on-negative: var(--gm-ink);
+  --rp-on-notice: var(--gm-void);
+  --rp-on-toast: var(--gm-void);
+  --rp-on-text: var(--gm-void);
   --rp-accent: var(--rp-pine);
-  /* The accent as text. Where a palette's accent is under 4.5:1 on its base or surface, the palette sets body text. */
   --rp-accent-text: var(--rp-accent);
   --rp-negative: var(--rp-love);
   --rp-positive: var(--rp-foam);
   --rp-notice: var(--rp-gold);
   --rp-info: var(--rp-pine);
-  /* The status tones as text, set by a palette to body text where the tone is under 4.5:1 in the same way. */
-  --rp-negative-text: var(--rp-negative);
+  --rp-negative-text: var(--rp-rose);
   --rp-notice-text: var(--rp-notice);
   --rp-positive-text: var(--rp-positive);
   --rp-info-text: var(--rp-info);
-  /* The same roles on a tile, plain or selected, where a palette sets body text for a tone under 4.5:1 there. Page text
-     is judged on the base and the surface only, so a tone that passes there keeps its colour outside tiles. */
   --rp-accent-tile-text: var(--rp-accent-text);
   --rp-negative-tile-text: var(--rp-negative-text);
   --rp-notice-tile-text: var(--rp-notice-text);
   --rp-positive-tile-text: var(--rp-positive-text);
   --rp-info-tile-text: var(--rp-info-text);
-  /* Secondary text on a tile, plain or selected. Where a palette's subtle is under 4.5:1 there, the palette sets body
-     text; page-level secondary text keeps reading --rp-subtle. */
   --rp-subtle-text: var(--rp-subtle);
-  /* Dividers and quiet fills (hover, empty cells, tracks) drawn on a card. A palette whose highlight low is its
-     surface points both at a step that shows; the contrast spec holds them to 1.1:1 on the surface. */
-  --rp-line: var(--rp-hl-low);
-  --rp-fill: var(--rp-hl-low);
-  --rp-ease: cubic-bezier(0.45, 0, 0.4, 1);
+  --rp-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --rp-ease-in: cubic-bezier(0.5, 0, 1, 1);
-  --rp-ease-out: cubic-bezier(0, 0, 0.4, 1);
-  --rp-r-xs: 3px;
-  --rp-r-sm: 6px;
-  --rp-r-md: 8px;
-  --rp-r-lg: 10px;
-  --rp-r-xl: 16px;
-  --rp-r-2xl: 20px;
+  --rp-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --rp-r-xs: 2px;
+  --rp-r-sm: 4px;
+  --rp-r-md: 4px;
+  --rp-r-lg: 6px;
+  --rp-r-xl: 8px;
+  --rp-r-2xl: 10px;
   --rp-r-pill: 999px;
   /* The type scale stays in px, like the icons set beside it. */
   --rp-text-2xs: 11px;
@@ -77,38 +60,28 @@
   --rp-space-10: 40px;
   --rp-space-12: 48px;
   --rp-space-16: 64px;
-  --rp-font-mono:
-    'Twemoji Country Flags', ui-monospace, 'SF Mono', Menlo, Consolas, 'JetBrains Mono', 'Fira Code', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono',
-    monospace;
+  --rp-font-mono: var(--gm-font-mono);
   --rp-line-body: 20px;
   --rp-line-caption: 16px;
   --rp-focus-width: 2px;
   --rp-focus-color: var(--rp-accent);
   --rp-focus-offset: var(--rp-space-half);
-  /* Segment items fill the track's height at every size, so a selected segment is as tall as the button beside it. */
   --rp-control-block-inset: 0px;
-  /* Global stacking, low to high: the floating panel, then modals and tooltips (tooltips are portaled after the modal
-     they sit on), then toasts. */
   --rp-z-panel: 9;
-  --rp-z-modal: 10;
-  --rp-z-tooltip: 10;
-  --rp-z-toast: 20;
-  --rp-sidebar-width: 240px;
-  --rp-sidebar-padding: 16px;
-  /* The overlay scroll classes draw a scrollbar this thick. */
+  --rp-z-modal: 30;
+  --rp-z-tooltip: 40;
+  --rp-z-toast: 50;
+  --rp-sidebar-width: 0px;
+  --rp-sidebar-padding: 0px;
   --rp-scrollbar: 6px;
   --rp-control: 32px;
   --rp-control-lg: 40px;
-  /* A Button's inline padding, S2's pill inset of half the height; phones take 12px (below), as they do at L. */
   --rp-inset-btn: calc(var(--rp-control) / 2);
-  /* L's inline padding; phones take M's (below), so a row of L controls fits as a row of M controls does. */
   --rp-lg-inset-btn: calc(var(--rp-control-lg) / 2);
   --rp-lg-inset-field: calc(var(--rp-control-lg) * 3 / 8);
-  /* A segmented item's inline padding: S2's M inset, M's tighter 8px on a phone so the rows fit as before. */
   --rp-inset-compact: var(--rp-space-3);
   --rp-lg-text: var(--rp-text-lg);
-  /* S2's L corner: 9px on an action button, picker or field; a Button is a pill. */
-  --rp-lg-radius: 9px;
+  --rp-lg-radius: 6px;
   --rp-lg-text-compact: var(--rp-text-lg);
   --rp-control-xs: 24px;
   --rp-duration: 150ms;
@@ -123,14 +96,9 @@
   --rp-duration-hop: 360ms;
   --rp-duration-pop: 240ms;
   --rp-duration-view: 300ms;
-  /* One turn of the refresh and reload arrows, as long as one turn of S2's indeterminate ProgressCircle. */
   --rp-duration-refresh: 1000ms;
-  /* One sweep of S2's Skeleton shimmer. */
   --rp-duration-skeleton: 2s;
   --rp-duration-hue: 3s;
-  --rp-selected: color-mix(in srgb, var(--rp-accent) 10%, var(--rp-overlay));
-  --rp-ink-mix: #000;
-  /* The sign of the inline direction: a shift or turn along the line multiplies by it, so right to left mirrors it. */
   --rp-dir: 1;
 }
 /* An element that sets its own direction, as React Aria's popovers and toasts do, sets the sign for what it holds. */
@@ -172,20 +140,6 @@
     --rp-inset-compact: var(--rp-space-2);
     --rp-lg-text-compact: var(--rp-text-xs);
   }
-}
-:root:not([data-scheme='dark']) {
-  /* Solid notice and toast fills carry white text in every light palette, as Adobe S2's do. This sits after the palettes
-     at the same specificity, so it replaces the on-notice each of them sets. */
-  --rp-on-notice: #ffffff;
-  --rp-on-toast: #ffffff;
-}
-:root[data-scheme='dark'] {
-  color-scheme: dark;
-  --rp-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --rp-underlay: rgba(0, 0, 0, 0.55);
-  --rp-elevated: 0 4px 12px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12), 0 0 2px rgba(0, 0, 0, 0.36);
-  --rp-popover-border: var(--rp-hl-med);
-  --rp-ink-mix: #fff;
 }
 /* Pixel-sized icons stay aligned with the fixed 14px type regardless of the browser's default font size. */
 :root {
@@ -281,7 +235,9 @@ body {
 body {
   font:
     14px/20px 'Twemoji Country Flags',
-    var(--rp-font-family, 'Noto Sans TC', system-ui, sans-serif);
+    'Space Grotesk',
+    'Geist',
+    var(--rp-font-family, 'Noto Sans SC', 'Noto Sans TC', system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 * {

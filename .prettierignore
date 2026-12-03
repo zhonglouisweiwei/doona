@@ -8,3 +8,4 @@ pnpm-lock.yaml
 *.html
 src/fonts-sc.css
 src/fonts-tc.css
+.stitch

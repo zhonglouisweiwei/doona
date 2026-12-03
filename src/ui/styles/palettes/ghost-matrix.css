@@ -1,0 +1,137 @@
+/* Ghost Matrix Neon-Synth HUD — Single authoritative dark-only token sheet. */
+:root,
+:root[data-family='ghost-matrix'],
+:root[data-scheme='dark'] {
+  color-scheme: dark;
+
+  /* Abyssal Obsidian Surfaces */
+  --gm-void: #05050d;
+  --gm-surface: #0d0c1c;
+  --gm-surface-glass: rgba(13, 12, 28, 0.88);
+  --gm-well: #080814;
+  --gm-well-soft: rgba(8, 8, 20, 0.78);
+  --gm-track: #15142b;
+  --gm-track-high: #1f1e36;
+  --gm-track-bright: #2a2848;
+
+  /* Neon Cyberpunk Accents */
+  --gm-cyan: #00f5d4;
+  --gm-cyan-fixed: #26fedc;
+  --gm-cyan-dim: #00dfc1;
+  --gm-pink: #ff2a85;
+  --gm-pink-deep: #e30071;
+  --gm-pink-soft: #ffb1c5;
+  --gm-violet: #9d4edd;
+  --gm-violet-deep: #8534c5;
+  --gm-violet-dim: #e0b6ff;
+  --gm-amber: #ffb84d;
+
+  /* Holographic Typography Ink */
+  --gm-ink: #f4f6ff;
+  --gm-slate: #8d92b8;
+  --gm-indigo: #4a4e74;
+
+  /* Holographic Grid, Glows, Hairlines & Gradients */
+  --gm-grid-line: rgba(0, 245, 212, 0.045);
+  --gm-grid-line-violet: rgba(157, 78, 221, 0.055);
+  --gm-bloom-violet: rgba(157, 78, 221, 0.16);
+  --gm-bloom-cyan: rgba(0, 245, 212, 0.11);
+  --gm-border-cyan: rgba(0, 245, 212, 0.28);
+  --gm-border-pink: rgba(255, 42, 133, 0.42);
+  --gm-border-violet: rgba(157, 78, 221, 0.34);
+  --gm-border-subtle: rgba(141, 146, 184, 0.2);
+  --gm-glow-panel: 0 12px 36px rgba(5, 5, 13, 0.72), inset 0 0 32px rgba(157, 78, 221, 0.08);
+  --gm-glow-cyan: 0 0 24px rgba(0, 245, 212, 0.16), inset 0 0 28px rgba(0, 245, 212, 0.06);
+  --gm-glow-pink: 0 0 24px rgba(255, 42, 133, 0.18), inset 0 0 24px rgba(255, 42, 133, 0.08);
+  --gm-glow-dock: 0 10px 36px rgba(5, 5, 13, 0.9), 0 0 28px rgba(0, 245, 212, 0.22);
+  --gm-glow-ribbon: 0 2px 20px rgba(0, 245, 212, 0.09);
+  --gm-text-glow-cyan: 0 0 14px rgba(0, 245, 212, 0.45);
+  --gm-text-glow-pink: 0 0 14px rgba(255, 42, 133, 0.45);
+  --gm-mode-gradient: linear-gradient(90deg, #ff2a85, #9d4edd);
+  --gm-wordmark-gradient: linear-gradient(90deg, #00f5d4 0%, #9d4edd 52%, #ff2a85 100%);
+  --gm-active-node-bg: linear-gradient(90deg, rgba(0, 245, 212, 0.15), rgba(21, 20, 43, 0.92), rgba(157, 78, 221, 0.18));
+  --gm-header-wash-cyan: linear-gradient(90deg, rgba(0, 245, 212, 0.12), transparent 72%);
+  --gm-header-wash-pink: linear-gradient(90deg, rgba(255, 42, 133, 0.14), transparent 72%);
+  --gm-header-wash-violet: linear-gradient(90deg, rgba(157, 78, 221, 0.15), transparent 72%);
+  --gm-pill-cyan-bg: rgba(0, 245, 212, 0.14);
+  --gm-pill-pink-bg: rgba(255, 42, 133, 0.18);
+  --gm-pill-violet-bg: rgba(157, 78, 221, 0.24);
+  --gm-radar-fill: rgba(0, 245, 212, 0.18);
+  --gm-radar-grid: rgba(141, 146, 184, 0.34);
+
+  /* Typography Families (No Inter, No Serif) */
+  --gm-font-display: 'Orbitron', 'Space Grotesk', sans-serif;
+  --gm-font-heading: 'Space Grotesk', 'Geist', 'Noto Sans SC', 'Noto Sans TC', system-ui, sans-serif;
+  --gm-font-mono: 'JetBrains Mono', 'Twemoji Country Flags', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Core UI Kit Semantic Mappings (--rp-*) */
+  --rp-base: var(--gm-void);
+  --rp-surface: var(--gm-surface);
+  --rp-overlay: var(--gm-track);
+  --rp-muted: var(--gm-indigo);
+  --rp-subtle: var(--gm-slate);
+  --rp-text: var(--gm-ink);
+  --rp-love: var(--gm-pink);
+  --rp-gold: var(--gm-amber);
+  --rp-rose: var(--gm-pink-soft);
+  --rp-pine: var(--gm-cyan);
+  --rp-foam: var(--gm-cyan-dim);
+  --rp-iris: var(--gm-violet-dim);
+
+  /* Categorical Series: c1=RX Cyan, c4=TX Pink, c2/c3=Ultraviolet */
+  --rp-c1: var(--gm-cyan);
+  --rp-c2: var(--gm-violet-dim);
+  --rp-c3: var(--gm-violet);
+  --rp-c4: var(--gm-pink);
+  --rp-c5: var(--gm-cyan-dim);
+  --rp-c6: var(--gm-pink-soft);
+  --rp-c7: var(--gm-cyan);
+  --rp-c8: var(--gm-violet-dim);
+
+  --rp-hl-low: var(--gm-well);
+  --rp-hl-med: var(--gm-track-high);
+  --rp-hl-high: var(--gm-track-bright);
+  --rp-line: rgba(141, 146, 184, 0.16);
+  --rp-fill: rgba(21, 20, 43, 0.85);
+  --rp-selected: rgba(0, 245, 212, 0.12);
+  --rp-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  --rp-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.65);
+  --rp-underlay: rgba(5, 5, 13, 0.72);
+  --rp-elevated: 0 8px 28px rgba(5, 5, 13, 0.85), 0 0 18px rgba(0, 245, 212, 0.12);
+  --rp-popover-border: rgba(0, 245, 212, 0.3);
+  --rp-ink-mix: #ffffff;
+
+  /* High-Contrast Semantic Ink (WCAG AA+) */
+  --rp-accent: var(--gm-cyan);
+  --rp-positive: var(--gm-cyan-dim);
+  --rp-negative: var(--gm-pink);
+  --rp-notice: var(--gm-amber);
+  --rp-info: var(--gm-cyan);
+  --rp-on-accent: #05050d;
+  --rp-on-positive: #05050d;
+  --rp-on-negative: #fffbff;
+  --rp-on-notice: #05050d;
+  --rp-on-toast: #05050d;
+  --rp-on-text: #05050d;
+  --rp-accent-text: var(--gm-cyan);
+  --rp-positive-text: var(--gm-cyan);
+  --rp-negative-text: var(--gm-pink-soft);
+  --rp-notice-text: #ffd080;
+  --rp-info-text: var(--gm-cyan);
+  --rp-accent-tile-text: var(--gm-cyan);
+  --rp-positive-tile-text: var(--gm-cyan);
+  --rp-negative-tile-text: var(--gm-pink-soft);
+  --rp-notice-tile-text: #ffd080;
+  --rp-info-tile-text: var(--gm-cyan);
+  --rp-subtle-text: var(--gm-slate);
+
+  /* CodeMirror 6 Ghost Matrix Syntax Palette */
+  --rp-code-comment: #666a94;
+  --rp-code-string: #d7fff3;
+  --rp-code-keyword: #e0b6ff;
+  --rp-code-number: #ff2a85;
+  --rp-code-propertyName: #00f5d4;
+  --rp-code-variableName: #f4f6ff;
+  --rp-code-punctuation: #8d92b8;
+  --rp-code-operator: #8d92b8;
+}

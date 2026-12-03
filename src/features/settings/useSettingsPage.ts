@@ -16,7 +16,7 @@ export function useSettingsPage(query: string) {
   const form = useBackendForm(query, controls?.ap.startPage);
   const [showToken, setShowToken] = useState(false);
   if (!controls) throw new Error('Settings requires shell controls');
-  const {lang, pickLang, ap, paletteSections, startPageItems} = controls;
+  const {lang, pickLang, ap, startPageItems} = controls;
   const profile = profileView(form.saved.profiles, form.result, t, lang);
   const install = offer
     ? () => {
@@ -31,7 +31,6 @@ export function useSettingsPage(query: string) {
     lang,
     pickLang,
     ap,
-    paletteSections,
     startPageItems,
     profile,
     error: capabilities.error,

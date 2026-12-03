@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&amp;family=Public+Sans:wght@400;500;600&amp;family=Geist:wght@400;500;600&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Public+Sans:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}.cyber-grid-bg{background-image:linear-gradient(to right,rgba(0,245,212,0.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,245,212,0.04) 1px,transparent 1px);background-size:44px 44px;}.cyber-dock-blade{clip-path:polygon(18px 0%,calc(100% - 18px) 0%,100% 50%,calc(100% - 18px) 100%,18px 100%,0% 50%);}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"on-tertiary-container":"#8534c5","tertiary-fixed-dim":"#e0b6ff","surface-container-high":"#292839","surface-container":"#1f1e2f","inverse-on-surface":"#302e40","surface-container-highest":"#343345","primary-fixed-dim":"#00dfc1","secondary":"#ffb1c5","surface-container-low":"#1b1a2a","secondary-container":"#e30071","surface-tint":"#00dfc1","inverse-surface":"#e4e0f7","on-secondary-container":"#fffbff","on-tertiary":"#4c007d","on-primary-container":"#006c5c","surface-variant":"#343345","tertiary-container":"#edd0ff","inverse-primary":"#006b5b","on-error-container":"#ffdad6","secondary-fixed":"#ffd9e1","on-primary-fixed":"#00201a","on-primary":"#00382f","on-primary-fixed-variant":"#005144","background":"#131222","tertiary":"#fef4ff","error":"#ffb4ab","primary-container":"#00f5d4","on-secondary-fixed":"#3f001b","outline":"#83948f","primary":"#d7fff3","on-surface-variant":"#b9cac4","surface-container-lowest":"#0d0c1c","secondary-fixed-dim":"#ffb1c5","on-secondary":"#65002f","surface-dim":"#131222","primary-fixed":"#26fedc","on-secondary-fixed-variant":"#8f0045","tertiary-fixed":"#f2daff","outline-variant":"#3a4a46","on-background":"#e4e0f7","on-tertiary-fixed":"#2e004e","on-error":"#690005","on-tertiary-fixed-variant":"#6a0baa","surface-bright":"#393749","error-container":"#93000a","on-surface":"#e4e0f7","surface":"#131222"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-xs":"0.25rem","space-xl":"2rem","gutter":"1rem","space-sm":"0.5rem","space-md":"1rem","margin":"1.5rem","space-lg":"1.5rem"},"fontFamily":{"headline-sm":["Space Grotesk"],"body-sm":["Public Sans"],"headline-hero":["Space Grotesk"],"headline-lg":["Space Grotesk"],"body-lg":["Geist"],"label-sm":["Public Sans"],"body-md":["Geist"],"label-md":["Public Sans"],"headline-md":["Space Grotesk"]},"fontSize":{"headline-sm":["1.125rem",{"lineHeight":"1.4","letterSpacing":"0.04em","fontWeight":"600"}],"body-sm":["0.75rem",{"lineHeight":"1.4","fontWeight":"400"}],"headline-hero":["2.75rem",{"lineHeight":"1.1","letterSpacing":"0.1em","fontWeight":"800"}],"headline-lg":["2rem",{"lineHeight":"1.2","letterSpacing":"0.08em","fontWeight":"700"}],"body-lg":["1rem",{"lineHeight":"1.45","fontWeight":"400"}],"label-sm":["0.7rem",{"letterSpacing":"0.05em","fontWeight":"500"}],"body-md":["0.875rem",{"lineHeight":"1.45","fontWeight":"400"}],"label-md":["0.8125rem",{"letterSpacing":"0.05em","fontWeight":"600"}],"headline-md":["1.5rem",{"lineHeight":"1.3","letterSpacing":"0.06em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface cyber-grid-bg min-h-screen"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_16px_rgba(0,245,212,0.08)]"><div class="relative h-[46px] w-full px-margin flex items-center justify-between"><div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container"></div><div class="absolute right-0 top-0 bottom-0 w-1 bg-secondary-container"></div><div class="flex items-center gap-space-md"><span class="font-headline-sm text-headline-sm tracking-widest uppercase bg-gradient-to-r from-primary-container to-secondary-container bg-clip-text text-transparent font-bold">GHOST // DOONA</span><span class="hidden sm:inline-flex items-center px-space-sm py-space-xs rounded bg-surface-container text-primary-container font-label-sm text-label-sm">[ eBPF TPROXY · OPENWRT 25.12 · :9527 ]</span></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-xs bg-surface-container px-space-sm py-space-xs rounded"><button class="-skew-x-12 px-space-sm py-space-xs bg-gradient-to-r from-secondary-container to-on-tertiary-container text-on-secondary-container font-label-sm text-label-sm font-bold" type="button"><span class="inline-block skew-x-12">RULE // 智能分流</span></button><button class="-skew-x-12 px-space-sm py-space-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-colors" type="button"><span class="inline-block skew-x-12">GLOBAL // 全域代理</span></button><button class="-skew-x-12 px-space-sm py-space-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-sm text-label-sm transition-colors" type="button"><span class="inline-block skew-x-12">DIRECT // 物理直连</span></button></div><button class="px-space-md py-space-xs rounded bg-primary-container text-on-primary-container hover:bg-primary-fixed hover:text-on-primary-fixed font-label-sm text-label-sm font-bold transition-colors whitespace-nowrap" type="button">⟳ RELOAD ENGINE</button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-[46px] pb-[84px] px-margin bg-transparent"><div class="flex flex-col w-full gap-4">
+<!-- Page Sub-Header / Mode Ribbon -->
+<section class="w-full bg-surface-container-lowest/90 backdrop-blur-xl shadow-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-4 min-w-0">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container shadow-sm"></span>
+<span class="font-label-sm text-label-sm text-primary-container tracking-widest uppercase">GHOST // DOONA · ICE ENGINE</span>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 bg-surface-container p-1 rounded">
+<button class="mode-tab px-3 py-1.5 rounded bg-primary-container/15 text-primary-container font-label-md text-label-md shadow-sm transition-all" id="tab-routing" type="button">
+          ROUTING RULES 路由规则 <span class="ml-1 px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm tabular-nums">48</span>
+</button>
+<button class="mode-tab px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-all" id="tab-dns" type="button">
+          DNS RULES 解析规则 <span class="ml-1 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm tabular-nums">16</span>
+</button>
+<button class="mode-tab px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-all" id="tab-probe" type="button">
+          DNS CACHE &amp; PROBE 探针中心
+        </button>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-secondary-container/20 text-secondary font-label-sm text-label-sm font-bold tracking-wider" id="pending-badge">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse"></span>
+        2 PENDING EDITS
+      </span>
+<button class="px-3.5 py-1.5 rounded bg-surface-container-high text-primary-container hover:bg-primary-container/20 font-label-md text-label-md transition-colors" id="btn-add-rule" type="button">
+        + 新增分流规则
+      </button>
+<button class="px-4 py-1.5 rounded bg-primary-container text-on-primary-container hover:bg-primary-fixed hover:text-on-primary-fixed font-label-md text-label-md font-bold shadow-md transition-all" id="btn-apply-reload" type="button">
+        ✓ 应用并热重载
+      </button>
+</div>
+</section>
+<!-- Primary Asymmetric Split Stage (7:5 ratio, 12-column grid) -->
+<section class="grid grid-cols-12 gap-4 w-full">
+<!-- Left Ordered Routing Rule Matrix (7 columns) -->
+<div class="col-span-12 lg:col-span-7 bg-surface-container-lowest/90 backdrop-blur-xl shadow-xl p-5 flex flex-col gap-4 min-w-0">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-primary-container tracking-wider">// ORDERED RULE ICE PIPELINE</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm tabular-nums">TOP-DOWN MATCH</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">eBPF TPROXY · FAST-PATH ACTIVE</span>
+</div>
+<div class="flex flex-col gap-2" id="rules-list">
+<!-- Rule #01 -->
+<div class="rule-row group flex items-center justify-between gap-3 bg-surface-container/80 hover:bg-surface-container-high px-3.5 py-2.5 rounded transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<span class="material-symbols-outlined text-on-surface-variant/60 cursor-grab text-[18px] shrink-0">drag_indicator</span>
+<span class="font-label-md text-label-md text-primary-container tabular-nums shrink-0">#01</span>
+<code class="font-body-md text-body-md text-on-surface truncate">domain(geosite:category-ads)</code>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="px-2.5 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">REJECT // 拦截</span>
+<span class="w-24 text-right font-label-sm text-label-sm text-on-surface-variant tabular-nums">1,420 hits</span>
+<button aria-label="Toggle rule" class="rule-toggle w-9 h-5 rounded-full bg-primary-container/30 p-0.5 flex items-center justify-end transition-colors" type="button">
+<span class="w-4 h-4 rounded-full bg-primary-container shadow-sm"></span>
+</button>
+<button aria-label="Edit rule" class="text-on-surface-variant hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Rule #02 -->
+<div class="rule-row group flex items-center justify-between gap-3 bg-surface-container/80 hover:bg-surface-container-high px-3.5 py-2.5 rounded transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<span class="material-symbols-outlined text-on-surface-variant/60 cursor-grab text-[18px] shrink-0">drag_indicator</span>
+<span class="font-label-md text-label-md text-primary-container tabular-nums shrink-0">#02</span>
+<code class="font-body-md text-body-md text-on-surface truncate">domain(geosite:ai)</code>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="px-2.5 py-0.5 rounded bg-on-tertiary-container text-tertiary-fixed font-label-sm text-label-sm font-bold">AI_GATEWAY</span>
+<span class="w-24 text-right font-label-sm text-label-sm text-on-surface-variant tabular-nums">89,310 hits</span>
+<button aria-label="Toggle rule" class="rule-toggle w-9 h-5 rounded-full bg-primary-container/30 p-0.5 flex items-center justify-end transition-colors" type="button">
+<span class="w-4 h-4 rounded-full bg-primary-container shadow-sm"></span>
+</button>
+<button aria-label="Edit rule" class="text-on-surface-variant hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Rule #03 -->
+<div class="rule-row group flex items-center justify-between gap-3 bg-surface-container/80 hover:bg-surface-container-high px-3.5 py-2.5 rounded transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<span class="material-symbols-outlined text-on-surface-variant/60 cursor-grab text-[18px] shrink-0">drag_indicator</span>
+<span class="font-label-md text-label-md text-primary-container tabular-nums shrink-0">#03</span>
+<code class="font-body-md text-body-md text-on-surface truncate">dip(geoip:private)</code>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="px-2.5 py-0.5 rounded bg-surface-container-highest text-primary-fixed-dim font-label-sm text-label-sm font-bold">DIRECT</span>
+<span class="w-24 text-right font-label-sm text-label-sm text-on-surface-variant tabular-nums">412,084 hits</span>
+<button aria-label="Toggle rule" class="rule-toggle w-9 h-5 rounded-full bg-primary-container/30 p-0.5 flex items-center justify-end transition-colors" type="button">
+<span class="w-4 h-4 rounded-full bg-primary-container shadow-sm"></span>
+</button>
+<button aria-label="Edit rule" class="text-on-surface-variant hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Rule #04 -->
+<div class="rule-row group flex items-center justify-between gap-3 bg-surface-container/80 hover:bg-surface-container-high px-3.5 py-2.5 rounded transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<span class="material-symbols-outlined text-on-surface-variant/60 cursor-grab text-[18px] shrink-0">drag_indicator</span>
+<span class="font-label-md text-label-md text-primary-container tabular-nums shrink-0">#04</span>
+<code class="font-body-md text-body-md text-on-surface truncate">l4proto(udp) &amp;&amp; dport(443)</code>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="px-2.5 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">REJECT // 拦截</span>
+<span class="w-24 text-right font-label-sm text-label-sm text-on-surface-variant tabular-nums">6,892 hits</span>
+<button aria-label="Toggle rule" class="rule-toggle w-9 h-5 rounded-full bg-primary-container/30 p-0.5 flex items-center justify-end transition-colors" type="button">
+<span class="w-4 h-4 rounded-full bg-primary-container shadow-sm"></span>
+</button>
+<button aria-label="Edit rule" class="text-on-surface-variant hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Rule #05 -->
+<div class="rule-row group flex items-center justify-between gap-3 bg-surface-container/80 hover:bg-surface-container-high px-3.5 py-2.5 rounded transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<span class="material-symbols-outlined text-on-surface-variant/60 cursor-grab text-[18px] shrink-0">drag_indicator</span>
+<span class="font-label-md text-label-md text-primary-container tabular-nums shrink-0">#05</span>
+<code class="font-body-md text-body-md text-on-surface truncate">domain(geosite:cn)</code>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="px-2.5 py-0.5 rounded bg-surface-container-highest text-primary-fixed-dim font-label-sm text-label-sm font-bold">DIRECT</span>
+<span class="w-24 text-right font-label-sm text-label-sm text-on-surface-variant tabular-nums">1,284,910 hits</span>
+<button aria-label="Toggle rule" class="rule-toggle w-9 h-5 rounded-full bg-primary-container/30 p-0.5 flex items-center justify-end transition-colors" type="button">
+<span class="w-4 h-4 rounded-full bg-primary-container shadow-sm"></span>
+</button>
+<button aria-label="Edit rule" class="text-on-surface-variant hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Rule #06 -->
+<div class="rule-row group flex items-center justify-between gap-3 bg-surface-container/80 hover:bg-surface-container-high px-3.5 py-2.5 rounded transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<span class="material-symbols-outlined text-on-surface-variant/60 cursor-grab text-[18px] shrink-0">drag_indicator</span>
+<span class="font-label-md text-label-md text-primary-container tabular-nums shrink-0">#06</span>
+<code class="font-body-md text-body-md text-on-surface truncate">domain(geosite:geolocation-!cn)</code>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="px-2.5 py-0.5 rounded bg-primary-container/20 text-primary-container font-label-sm text-label-sm font-bold">PROXY_MAIN</span>
+<span class="w-24 text-right font-label-sm text-label-sm text-on-surface-variant tabular-nums">342,105 hits</span>
+<button aria-label="Toggle rule" class="rule-toggle w-9 h-5 rounded-full bg-primary-container/30 p-0.5 flex items-center justify-end transition-colors" type="button">
+<span class="w-4 h-4 rounded-full bg-primary-container shadow-sm"></span>
+</button>
+<button aria-label="Edit rule" class="text-on-surface-variant hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Rule #07 -->
+<div class="rule-row group flex items-center justify-between gap-3 bg-surface-container/80 hover:bg-surface-container-high px-3.5 py-2.5 rounded transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<span class="material-symbols-outlined text-on-surface-variant/60 cursor-grab text-[18px] shrink-0">drag_indicator</span>
+<span class="font-label-md text-label-md text-primary-container tabular-nums shrink-0">#07</span>
+<code class="font-body-md text-body-md text-on-surface truncate">ip(geoip:cn)</code>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="px-2.5 py-0.5 rounded bg-surface-container-highest text-primary-fixed-dim font-label-sm text-label-sm font-bold">DIRECT</span>
+<span class="w-24 text-right font-label-sm text-label-sm text-on-surface-variant tabular-nums">94,772 hits</span>
+<button aria-label="Toggle rule" class="rule-toggle w-9 h-5 rounded-full bg-primary-container/30 p-0.5 flex items-center justify-end transition-colors" type="button">
+<span class="w-4 h-4 rounded-full bg-primary-container shadow-sm"></span>
+</button>
+<button aria-label="Edit rule" class="text-on-surface-variant hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Rule #08 -->
+<div class="rule-row group flex items-center justify-between gap-3 bg-surface-container/80 hover:bg-surface-container-high px-3.5 py-2.5 rounded transition-colors">
+<div class="flex items-center gap-3 min-w-0 flex-1">
+<span class="material-symbols-outlined text-on-surface-variant/60 cursor-grab text-[18px] shrink-0">drag_indicator</span>
+<span class="font-label-md text-label-md text-primary-container tabular-nums shrink-0">#08</span>
+<code class="font-body-md text-body-md text-on-surface truncate">fallback</code>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="px-2.5 py-0.5 rounded bg-primary-container/20 text-primary-container font-label-sm text-label-sm font-bold">PROXY_MAIN</span>
+<span class="w-24 text-right font-label-sm text-label-sm text-on-surface-variant tabular-nums">12,049 hits</span>
+<button aria-label="Toggle rule" class="rule-toggle w-9 h-5 rounded-full bg-primary-container/30 p-0.5 flex items-center justify-end transition-colors" type="button">
+<span class="w-4 h-4 rounded-full bg-primary-container shadow-sm"></span>
+</button>
+<button aria-label="Edit rule" class="text-on-surface-variant hover:text-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Stack — Route Simulator & DNS Telemetry Probe (5 columns) -->
+<div class="col-span-12 lg:col-span-5 flex flex-col gap-4 min-w-0">
+<!-- Upper Route Decision Tracer Card -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-xl shadow-xl p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-primary-container tracking-wider">// ROUTE TRACE SIMULATOR</span>
+<span class="px-2 py-0.5 rounded bg-on-tertiary-container/30 text-tertiary-fixed-dim font-label-sm text-label-sm">LIVE DRY-RUN</span>
+</div>
+<div class="grid grid-cols-12 gap-2.5">
+<div class="col-span-12 sm:col-span-6 flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="trace-target">TARGET DOMAIN / IP</label>
+<input class="w-full bg-surface-container px-3 py-2 rounded font-body-md text-body-md text-on-surface focus:outline-none" id="trace-target" type="text" value="api.openai.com:443"/>
+</div>
+<div class="col-span-7 sm:col-span-4 flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="trace-src">SOURCE IP</label>
+<input class="w-full bg-surface-container px-3 py-2 rounded font-body-md text-body-md text-on-surface tabular-nums focus:outline-none" id="trace-src" type="text" value="192.168.1.108"/>
+</div>
+<div class="col-span-5 sm:col-span-2 flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant" for="trace-proto">PROTO</label>
+<select class="w-full bg-surface-container px-2 py-2 rounded font-body-md text-body-md text-primary-container focus:outline-none" id="trace-proto">
+<option value="TCP">TCP</option>
+<option value="UDP">UDP</option>
+</select>
+</div>
+</div>
+<div class="flex items-center justify-between gap-3">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Evaluates against active ICE pipeline</span>
+<button class="px-4 py-1.5 rounded bg-primary-container text-on-primary-container hover:bg-primary-fixed font-label-md text-label-md font-bold transition-colors" id="btn-run-trace" type="button">
+            ⚡ TRACE ROUTE
+          </button>
+</div>
+<div class="bg-surface-container p-3.5 rounded flex flex-wrap items-center gap-2 font-body-md text-body-md" id="trace-result">
+<span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-label-sm text-label-sm font-bold">Rule #02</span>
+<code class="text-on-surface">domain(geosite:ai)</code>
+<span class="text-primary-container">➔</span>
+<span class="px-2 py-0.5 rounded bg-on-tertiary-container text-tertiary-fixed font-label-sm text-label-sm font-bold">Group AI_GATEWAY</span>
+<span class="text-primary-container">➔</span>
+<span class="text-primary-container font-bold tabular-nums">Node SJC-GIA-08 · 136ms</span>
+</div>
+</div>
+<!-- Lower DNS Cache & Upstream Latency Card -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-xl shadow-xl p-5 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-primary-container tracking-wider">// DNS TELEMETRY &amp; MANUAL DIG</span>
+<svg aria-hidden="true" class="w-24 h-6 text-primary-container" fill="none" viewbox="0 0 96 24">
+<polyline points="2,18 14,15 26,17 38,9 50,12 62,6 74,10 86,4 94,7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></polyline>
+</svg>
+</div>
+<!-- KPI Micro-Cells -->
+<div class="grid grid-cols-3 gap-2.5">
+<div class="bg-surface-container p-3 rounded flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">P50 LATENCY</span>
+<span class="font-headline-md text-headline-md text-primary-container tabular-nums">1.4ms</span>
+</div>
+<div class="bg-surface-container p-3 rounded flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">P95 LATENCY</span>
+<span class="font-headline-md text-headline-md text-tertiary-fixed-dim tabular-nums">18.6ms</span>
+</div>
+<div class="bg-surface-container p-3 rounded flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">CACHE HIT</span>
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">94.8%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums">14,820 entries</span>
+</div>
+</div>
+<!-- Upstream Resolver Rows -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between bg-surface-container/80 px-3 py-2 rounded">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span>
+<code class="font-body-sm text-body-sm text-on-surface truncate">quic://dns.alidns.com</code>
+</div>
+<span class="font-label-md text-label-md text-primary-container tabular-nums shrink-0">3ms</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container/80 px-3 py-2 rounded">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim shrink-0"></span>
+<code class="font-body-sm text-body-sm text-on-surface truncate">https://1.1.1.1/dns-query via PROXY_MAIN</code>
+</div>
+<span class="font-label-md text-label-md text-tertiary-fixed-dim tabular-nums shrink-0">19ms</span>
+</div>
+</div>
+<!-- Manual DNS Query Bar -->
+<div class="flex items-center gap-2">
+<input class="flex-1 min-w-0 bg-surface-container px-3 py-2 rounded font-body-md text-body-md text-on-surface focus:outline-none" id="dig-input" placeholder="Enter domain to DIG..." type="text" value="api.openai.com"/>
+<button class="px-4 py-2 rounded bg-primary-container text-on-primary-container hover:bg-primary-fixed font-label-md text-label-md font-bold transition-colors shrink-0" id="btn-dig" type="button">
+            DIG
+          </button>
+<button class="px-3 py-2 rounded bg-secondary-container/20 text-secondary hover:bg-secondary-container hover:text-on-secondary-container font-label-md text-label-md transition-colors shrink-0" id="btn-clear-cache" type="button">
+            清空 DNS 缓存
+          </button>
+</div>
+<div class="bg-surface-container-low px-3 py-2 rounded font-body-sm text-body-sm text-on-surface-variant tabular-nums" id="dig-output">
+          READY // A 104.18.7.192 · TTL 284s · CACHED (quic://dns.alidns.com)
+        </div>
+</div>
+</div>
+</section>
+</div>
+<script>
+  (function () {
+    // Highlight active tab in Floating Bottom Cyber-Dock
+    const dockLink = document.querySelector('nav a[data-path="规则与-dns"]');
+    if (dockLink) {
+      dockLink.classList.remove('text-on-surface-variant');
+      dockLink.classList.add('text-primary-container', 'border-b-2', 'border-primary-container', 'font-bold');
+    }
+
+    // Mode tabs interaction
+    const modeTabs = document.querySelectorAll('.mode-tab');
+    modeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        modeTabs.forEach((t) => {
+          t.classList.remove('bg-primary-container/15', 'text-primary-container', 'shadow-sm');
+          t.classList.add('text-on-surface-variant');
+        });
+        tab.classList.add('bg-primary-container/15', 'text-primary-container', 'shadow-sm');
+        tab.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    // Rule toggle switches
+    document.querySelectorAll('.rule-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isActive = btn.classList.contains('justify-end');
+        const knob = btn.querySelector('span');
+        if (isActive) {
+          btn.classList.remove('justify-end', 'bg-primary-container/30');
+          btn.classList.add('justify-start', 'bg-surface-container-highest');
+          knob.classList.remove('bg-primary-container');
+          knob.classList.add('bg-on-surface-variant');
+        } else {
+          btn.classList.remove('justify-start', 'bg-surface-container-highest');
+          btn.classList.add('justify-end', 'bg-primary-container/30');
+          knob.classList.remove('bg-on-surface-variant');
+          knob.classList.add('bg-primary-container');
+        }
+      });
+    });
+
+    // Route Trace Simulator
+    const traceBtn = document.getElementById('btn-run-trace');
+    const traceTarget = document.getElementById('trace-target');
+    const traceResult = document.getElementById('trace-result');
+    if (traceBtn && traceTarget && traceResult) {
+      traceBtn.addEventListener('click', () => {
+        const val = traceTarget.value.trim() || 'api.openai.com:443';
+        if (val.includes('cn') || val.includes('192.168')) {
+          traceResult.innerHTML = '<span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-label-sm text-label-sm font-bold">Rule #05</span><code class="text-on-surface">domain(geosite:cn)</code><span class="text-primary-container">➔</span><span class="px-2 py-0.5 rounded bg-surface-container-highest text-primary-fixed-dim font-label-sm text-label-sm font-bold">DIRECT</span><span class="text-primary-container">➔</span><span class="text-primary-container font-bold tabular-nums">eth0 WAN · 4ms</span>';
+        } else {
+          traceResult.innerHTML = '<span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary-container font-label-sm text-label-sm font-bold">Rule #02</span><code class="text-on-surface">domain(geosite:ai)</code><span class="text-primary-container">➔</span><span class="px-2 py-0.5 rounded bg-on-tertiary-container text-tertiary-fixed font-label-sm text-label-sm font-bold">Group AI_GATEWAY</span><span class="text-primary-container">➔</span><span class="text-primary-container font-bold tabular-nums">Node SJC-GIA-08 · 136ms</span>';
+        }
+      });
+    }
+
+    // Manual DIG & Clear Cache
+    const digBtn = document.getElementById('btn-dig');
+    const digInput = document.getElementById('dig-input');
+    const digOutput = document.getElementById('dig-output');
+    const clearCacheBtn = document.getElementById('btn-clear-cache');
+
+    if (digBtn && digInput && digOutput) {
+      digBtn.addEventListener('click', () => {
+        const domain = digInput.value.trim() || 'api.openai.com';
+        digOutput.textContent = `DIG ${domain} // A 172.66.0.243 · RTT 14ms · UPSTREAM https://1.1.1.1/dns-query`;
+      });
+    }
+    if (clearCacheBtn && digOutput) {
+      clearCacheBtn.addEventListener('click', () => {
+        digOutput.textContent = 'CACHE FLUSHED // 14,820 DNS entries purged · eBPF map synced';
+      });
+    }
+  })();
+</script></main><footer class="fixed bottom-space-md left-1/2 -translate-x-1/2 z-50"><nav class="cyber-dock-blade h-[52px] px-space-xl bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_0_24px_rgba(0,245,212,0.16)] flex items-center gap-space-lg" data-active-classes="text-primary-container border-b-2 border-primary-container font-bold"><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="活动全息舱" href="#">◈ 活动全息舱</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="实时连接" href="#">⇄ 实时连接</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="分流星图" href="#">❖ 分流星图</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="策略与节点" href="#">⚡ 策略与节点</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="规则与-dns" href="#">⛨ 规则与 DNS</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="内核编辑器" href="#">⌘ 内核编辑器</a><a class="whitespace-nowrap py-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="系统终端" href="#">⚙ 系统终端</a></nav></footer></body></html>

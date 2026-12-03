@@ -23,14 +23,17 @@ export function hasRoute(hash: string): boolean {
   return hash.replace(/^#\/?/, '').split('?')[0] !== '';
 }
 
-// Every page belongs to one hub. The side navigation shows the hubs as its sections; a phone shows them in the bottom
-// bar, with the open hub's pages above the content. The first page is where a hub opens until another is visited.
+// Every page belongs to one Floating Cyber-Dock module. Multi-page modules render a sub-route switcher bar in PageHead
+// so all 12 routes remain directly accessible while keeping the bottom dock focused on the 7 core blades.
 export const hubs = [
-  {id: 'activity', titleKey: 'nav.activity', pages: ['activity', 'overview']},
-  {id: 'traffic', titleKey: 'hub.traffic', pages: ['connections', 'flows', 'dns', 'logs', 'events']},
-  {id: 'routing', titleKey: 'hub.routing', pages: ['policies', 'nodes', 'rules']},
-  {id: 'settings', titleKey: 'nav.settings', pages: ['config', 'settings']}
-] as const satisfies ReadonlyArray<{id: string; titleKey: Key; pages: readonly RoutePath[]}>;
+  {id: 'activity', titleKey: 'dock.activity', glyph: '◈', pages: ['activity', 'overview']},
+  {id: 'connections', titleKey: 'dock.connections', glyph: '⇄', pages: ['connections']},
+  {id: 'flows', titleKey: 'dock.flows', glyph: '❖', pages: ['flows']},
+  {id: 'routing', titleKey: 'dock.routing', glyph: '⚡', pages: ['policies', 'nodes']},
+  {id: 'ice', titleKey: 'dock.ice', glyph: '⛨', pages: ['rules', 'dns']},
+  {id: 'config', titleKey: 'dock.config', glyph: '⌘', pages: ['config']},
+  {id: 'terminal', titleKey: 'dock.terminal', glyph: '⚙', pages: ['logs', 'events', 'settings']}
+] as const satisfies ReadonlyArray<{id: string; titleKey: Key; glyph: string; pages: readonly RoutePath[]}>;
 
 export function isRoutePath(path: string): path is RoutePath {
   return (routePaths as readonly string[]).includes(path);

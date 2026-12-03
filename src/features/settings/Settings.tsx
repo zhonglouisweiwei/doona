@@ -1,4 +1,4 @@
-import {Fragment, lazy, Suspense, useId, type ReactNode} from 'react';
+import {Fragment, useId, type ReactNode} from 'react';
 import {LANGS, useT, type Lang} from '../../i18n';
 import {
   ActionHelp,
@@ -18,9 +18,7 @@ import {
   Toolbar,
   Form
 } from '../../ui/ui';
-import {SelectBoxGroup} from '../../ui/SelectBoxGroup';
-import {preloadGlass, swatchSections} from '../../shell/swatches';
-import type {DateFormat, PaletteId, Scheme, TimeFormat, ToastPlacement, Wordmark} from '../../shell/preferences';
+import type {DateFormat, TimeFormat, ToastPlacement, Wordmark} from '../../shell/preferences';
 import {useSettingsPage} from './useSettingsPage';
 import {useSignOut} from './useSignOut';
 import {RuntimeSettingsCard} from './RuntimeSettings';
@@ -34,11 +32,6 @@ import {replaceRoute, within} from '../../shell/route';
 import {cardTab, settingsCard, settingsCards, settingsTab, type SettingsCardId} from './nav';
 import {settingsTabs, settingsTabTitle} from './tabs';
 
-// A Glass palette applies once its stylesheet loads, so pointing at or focusing one of its boxes starts the load.
-const glassIntent = (event: React.SyntheticEvent) => {
-  if (event.target instanceof Element && event.target.closest('[data-key^="glass/"]')) preloadGlass();
-};
-const GlassSettings = lazy(() => import('./WallpaperSettings'));
 const cards = {backend: settingsCard('backend'), appearance: settingsCard('appearance'), about: settingsCard('about')};
 
 export function Settings({query}: PageProps) {
@@ -79,7 +72,6 @@ export function Settings({query}: PageProps) {
     lang,
     pickLang,
     ap,
-    paletteSections,
     startPageItems,
     profile,
     tokenType,
@@ -102,13 +94,10 @@ export function Settings({query}: PageProps) {
   const sparklinesHelpId = useId();
   const limitNoticeHelpId = useId();
   const tab = settingsTab(query);
-  // Switching tabs replaces the address rather than adding a step: both tabs stay mounted, so a draft in either
-  // survives the switch and there is nothing to ask about. It drops the card a link landed on, which would pick the tab.
   const changeTab = (next: string) => replaceRoute('settings', within(query, {tab: next === 'general' ? null : next, card: null, field: null}));
 
   const content: Record<SettingsCardId, ReactNode> = {
     backend: (
-      // Before any backend is saved the card leads the page: it names the step and holds no profile to manage yet.
       <Card {...(firstRun ? {title: t('settings.connectTitle'), note: firstRun} : {'aria-label': t(cards.backend.titleKey)})} id={cards.backend.headingId}>
         <ErrorMessage error={error} onRetry={retry} />
         {staleLogin && <InlineAlert tone="negative">{t('login.stale')}</InlineAlert>}
@@ -237,18 +226,6 @@ export function Settings({query}: PageProps) {
               ]}
             />
           </div>
-          <div className="rp-contents" data-setting="scheme">
-            <LabeledSelect
-              label={t('settings.scheme')}
-              value={ap.scheme}
-              onChange={value => ap.pickScheme(value as Scheme)}
-              items={[
-                {id: 'system', label: t('theme.system')},
-                {id: 'light', label: t('theme.light')},
-                {id: 'dark', label: t('theme.dark')}
-              ]}
-            />
-          </div>
           <div className="rp-contents" data-setting="wordmark">
             <LabeledSelect
               label={t('ui.wordmark')}
@@ -282,20 +259,6 @@ export function Settings({query}: PageProps) {
             />
           </div>
         </Toolbar>
-        <div data-setting="palette" onPointerOver={glassIntent} onFocus={glassIntent}>
-          <SelectBoxGroup
-            label={t('ui.palette')}
-            sections={swatchSections(paletteSections, t)}
-            value={ap.shownPalette}
-            onChange={value => ap.pickPalette(value as PaletteId)}
-            help={ap.shownPalette === 'glass/glass' ? t('palette.glassNote') : undefined}
-          />
-        </div>
-        {ap.palette.startsWith('glass/') && (
-          <Suspense fallback={null}>
-            <GlassSettings palette={ap.palette} blur={ap.blur} onBlurChange={ap.pickBlur} lensPause={ap.lensPause} onLensPauseChange={ap.pickLensPause} />
-          </Suspense>
-        )}
         <div className="rp-field" data-setting="countryFlags">
           <Switch isSelected={ap.countryFlags} onChange={ap.pickCountryFlags} aria-describedby={countryFlagsHelpId}>
             {t('settings.countryFlags')}

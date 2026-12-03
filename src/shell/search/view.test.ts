@@ -272,10 +272,10 @@ describe('settings, features and aliases', () => {
   });
 
   it.each([
-    ['zh-TW', '配色', 'setting:palette'],
-    ['en', '配色', 'setting:palette'],
-    ['zh-CN', 'palette', 'setting:palette'],
-    ['en', '  Palette ', 'setting:palette'],
+    ['zh-TW', '語言', 'setting:lang'],
+    ['en', '语言', 'setting:lang'],
+    ['zh-CN', 'language', 'setting:lang'],
+    ['en', '  Wordmark ', 'setting:wordmark'],
     ['zh-TW', '訂閱', 'feature:nodes:add-subscription'],
     ['en', '订阅', 'feature:nodes:add-subscription'],
     ['zh-TW', 'subscription', 'feature:nodes:sources'],

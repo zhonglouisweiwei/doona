@@ -3,10 +3,7 @@ import type {Key} from '../../i18n';
 import {pickTab} from '../../shell/route';
 import {settingsTabs, type SettingsTab} from './tabs';
 
-// The page's cards in order. The page renders them in this order and search lists the same
-// cards, so both take their titles from here; `?card=` scrolls to the card's heading, id `settings-{id}`.
 export type SettingsCardId = 'backend' | 'runtime' | 'geodata' | 'appearance' | 'probes' | 'about';
-// `aliases` are other words people search for a card by; every language's title matches already.
 export const settingsCards: ReadonlyArray<{id: SettingsCardId; titleKey: Key; aliases?: readonly string[]}> = [
   {id: 'backend', titleKey: 'settings.backend'},
   {id: 'runtime', titleKey: 'settings.runtime'},
@@ -15,12 +12,10 @@ export const settingsCards: ReadonlyArray<{id: SettingsCardId; titleKey: Key; al
   {id: 'probes', titleKey: 'settings.probes'},
   {id: 'about', titleKey: 'settings.about'}
 ];
-// The geodata card displays files whenever the backend offers them; source controls have their own capability gate.
+
 export const settingsCardList = (resources: Capabilities['resources'] | undefined) =>
   settingsCards.filter(card => card.id !== 'geodata' || resources?.geodata.available);
 
-// Appearance holds its own card, General every other one. A `?card=` link opens its card's tab, so search and links land
-// on a card whichever tab was open; otherwise `?tab=` picks one.
 export const cardTab = (id: SettingsCardId): SettingsTab => (id === 'appearance' ? 'appearance' : 'general');
 export function settingsTab(query: string): SettingsTab {
   const card = settingsCards.find(card => card.id === new URLSearchParams(query).get('card'));
@@ -32,10 +27,6 @@ export function settingsCard(id: SettingsCardId) {
   return {headingId: cardHeadingId(id), titleKey: settingsCards.find(card => card.id === id)!.titleKey};
 }
 
-// The controls search lands on, in card order. `?card={card}&field={id}` focuses the control inside the card's
-// `data-setting="{id}"`; a control the page does not show leaves the card focused. The runtime card's fields are
-// runtimeFieldLabels below, keyed by the runtime settings field. `sources` marks the geodata source controls, shown
-// only where geodataConfigurable allows.
 type SettingsFieldId =
   | 'profile'
   | 'addProfile'
@@ -48,8 +39,6 @@ type SettingsFieldId =
   | 'lang'
   | 'dateFormat'
   | 'timeFormat'
-  | 'palette'
-  | 'scheme'
   | 'wordmark'
   | 'toastPlacement'
   | 'startPage'
@@ -57,9 +46,6 @@ type SettingsFieldId =
   | 'sparklines'
   | 'limitNotice'
   | 'mirrored'
-  | 'wallpaper'
-  | 'blur'
-  | 'lensPause'
   | 'probeMethod'
   | 'probeFamily'
   | 'probeWarmth'
@@ -84,8 +70,6 @@ export const settingsFields: ReadonlyArray<SettingsField> = [
   {id: 'lang', card: 'appearance', labelKey: 'ui.lang', aliases: ['language', 'locale']},
   {id: 'dateFormat', card: 'appearance', labelKey: 'settings.dateFormat', aliases: ['date']},
   {id: 'timeFormat', card: 'appearance', labelKey: 'settings.timeFormat', aliases: ['clock', '12-hour', '24-hour', 'am pm']},
-  {id: 'palette', card: 'appearance', labelKey: 'ui.palette', aliases: ['theme', 'color']},
-  {id: 'scheme', card: 'appearance', labelKey: 'settings.scheme', aliases: ['dark mode', 'light mode']},
   {id: 'wordmark', card: 'appearance', labelKey: 'ui.wordmark'},
   {id: 'toastPlacement', card: 'appearance', labelKey: 'settings.toastPlacement', aliases: ['toast']},
   {id: 'startPage', card: 'appearance', labelKey: 'settings.startPage', aliases: ['start page', 'home page']},
@@ -93,9 +77,6 @@ export const settingsFields: ReadonlyArray<SettingsField> = [
   {id: 'sparklines', card: 'appearance', labelKey: 'settings.sparklines', aliases: ['sparklines']},
   {id: 'limitNotice', card: 'appearance', labelKey: 'settings.limitNotice', aliases: ['status card']},
   {id: 'mirrored', card: 'appearance', labelKey: 'settings.mirror', aliases: ['rtl']},
-  {id: 'wallpaper', card: 'appearance', labelKey: 'settings.wallpaper', aliases: ['background', 'image']},
-  {id: 'blur', card: 'appearance', labelKey: 'settings.blur'},
-  {id: 'lensPause', card: 'appearance', labelKey: 'settings.lensPause'},
   {id: 'probeMethod', card: 'probes', labelKey: 'settings.probeMethod'},
   {id: 'probeFamily', card: 'probes', labelKey: 'settings.probeFamily', aliases: ['ipv4', 'ipv6']},
   {id: 'probeWarmth', card: 'probes', labelKey: 'settings.probeWarmth'},
@@ -109,8 +90,6 @@ export const settingsFields: ReadonlyArray<SettingsField> = [
   {id: 'geodataReset', card: 'geodata', labelKey: 'settings.geodataReset'}
 ];
 
-// The runtime card's field labels by runtime settings field, for the card and for search; the card shows the fields
-// the backend lets it change.
 export const runtimeFieldLabels = {
   'log.level': 'settings.logLevel',
   'log.buffered_records': 'settings.logBuffer',
@@ -122,7 +101,6 @@ export const runtimeFieldLabels = {
   record_dns_log: 'settings.recordDnsLog'
 } as const satisfies Record<Exclude<RuntimeSettingField, 'geodata'>, Key>;
 
-// The sources section needs both the capability and geodata among the runtime settings fields.
 export function geodataConfigurable(resources: Capabilities['resources'] | undefined): boolean {
   return (
     resources?.geodata.available === true &&

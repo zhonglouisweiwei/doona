@@ -99,10 +99,13 @@ it('puts every page in exactly one hub and shows the hubs as the navigation sect
   expect(hubs.flatMap(hub => hub.pages).sort()).toEqual([...routePaths].sort());
   const view = shellView(settings, 'dns', capabilitiesBase, null, version, null, t);
   expect(view.groups.map(group => [group.label, group.items.map(item => item.path)])).toEqual([
-    ['Activity', ['activity', 'overview']],
-    ['Monitor', ['connections', 'flows', 'dns', 'logs', 'events']],
-    ['Routing', ['policies', 'nodes', 'rules']],
-    ['Settings', ['config', 'settings']]
+    ['Activity Cockpit', ['activity', 'overview']],
+    ['Connections', ['connections']],
+    ['Flow Topology', ['flows']],
+    ['Policies & Nodes', ['policies', 'nodes']],
+    ['Rules & DNS', ['rules', 'dns']],
+    ['Kernel Config', ['config']],
+    ['System Terminal', ['logs', 'events', 'settings']]
   ]);
 });
 it('splits the top bar into apply for held rules and reload for honk', () => {

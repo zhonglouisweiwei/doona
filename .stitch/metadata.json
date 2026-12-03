@@ -1,0 +1,72 @@
+{
+  "projectId": "771335254463657154",
+  "projectName": "projects/771335254463657154",
+  "title": "Doona — Ghost Matrix Synth-HUD",
+  "designSystem": {
+    "assetId": "14028f7114df4f0682ea61b2a4f9dd1b",
+    "name": "assets/14028f7114df4f0682ea61b2a4f9dd1b",
+    "displayName": "Ghost Matrix Neon-Synth HUD",
+    "designMdScreenId": "9099075187407612143",
+    "overrideNeutralColor": "#0D0C1C",
+    "overridePrimaryColor": "#00F5D4",
+    "overrideSecondaryColor": "#FF2A85",
+    "overrideTertiaryColor": "#9D4EDD"
+  },
+  "screens": [
+    {
+      "slug": "01-activity-cockpit",
+      "screenId": "4a853c3b1ec649b89e5e8d623a089d7d",
+      "name": "projects/771335254463657154/screens/4a853c3b1ec649b89e5e8d623a089d7d",
+      "title": "Doona Activity Cockpit",
+      "htmlFile": ".stitch/designs/01-activity-cockpit.html",
+      "pngFile": ".stitch/designs/01-activity-cockpit.png",
+      "aiSummary": "I have created the **Doona Activity Cockpit** (`Doona Activity Cockpit`) using your **Ghost Matrix Neon-Synth HUD** design system.\n\n### Key Highlights\n- **Holographic Shell (Zero Left Sidebar):** Features the slim `46px` Top Telemetry Ribbon (`GHOST // DOONA`, `[ eBPF TPROXY · OPENWRT 25.12 · :9527 ]`, skewed `RULE // 智能分流` / `GLOBAL // 全域代理` / `DIRECT // 物理直连` mode switches, and `⟳ RELOAD ENGINE`"
+    },
+    {
+      "slug": "02-connections-flows",
+      "screenId": "664e7e83d39a41ddae0323ab9239802d",
+      "name": "projects/771335254463657154/screens/664e7e83d39a41ddae0323ab9239802d",
+      "title": "Doona Connections & Flows Matrix",
+      "htmlFile": ".stitch/designs/02-connections-flows.html",
+      "pngFile": ".stitch/designs/02-connections-flows.png",
+      "aiSummary": "I have generated the **Doona Connections & Flows Matrix** (`Doona Connections & Flows Matrix`) using the **Ghost Matrix Neon-Synth HUD** design system (`[Design_System]`) and existing app shell (`[Shell]`).\n\n### Key Highlights\n- **Zero Left Sidebar + Floating Cyber-Dock:** Full-width 1440px holographic stage with the slim top telemetry ribbon and centered floating bottom command dock (`❖ 分流星图` act"
+    },
+    {
+      "slug": "03-policies-nodes",
+      "screenId": "90590dc287df41ee901e17b82e6456f4",
+      "name": "projects/771335254463657154/screens/90590dc287df41ee901e17b82e6456f4",
+      "title": "Doona Policies & Nodes Arsenal",
+      "htmlFile": ".stitch/designs/03-policies-nodes.html",
+      "pngFile": ".stitch/designs/03-policies-nodes.png",
+      "aiSummary": "已基于 **Ghost Matrix Neon-Synth HUD** 设计系统完成 **Doona Policies & Nodes Arsenal（策略与节点军火库）** 桌面端全息界面生成（`Doona Policies & Nodes Arsenal`）：\n\n### 核心设计亮点\n1. **无左侧边栏 + 顶部遥测摘要与协议筛选条**\n   - 顶部延续 `GHOST // DOONA` 品牌锁与 `[ 6 POLICY GROUPS · 3 SUBSCRIPTIONS · 64 NODES ]` 实时摘要，右侧集成高对比度 `⚡ 全量并发测速 URLTEST`、`↻ 更新全部订阅` 与 `+ 导入节点 / 订阅` 触发器，下方配备 `ALL`、`HY2`、`VLESS`、`TUIC`、`< 80ms` 协议与延迟筛选芯片。\n2. **订阅源凭据默认脱敏保护区 (`// SUBSC"
+    },
+    {
+      "slug": "04-rules-dns",
+      "screenId": "41d9b44f4f0e43b4a4236db335dda3af",
+      "name": "projects/771335254463657154/screens/41d9b44f4f0e43b4a4236db335dda3af",
+      "title": "Doona Rules & DNS ICE Center",
+      "htmlFile": ".stitch/designs/04-rules-dns.html",
+      "pngFile": ".stitch/designs/04-rules-dns.png",
+      "aiSummary": "I have designed the **Doona Rules & DNS ICE Center** desktop screen (`Doona Rules & DNS ICE Center`) using the **Ghost Matrix Neon-Synth HUD** design system (`[Design_System]`).\n\n### What Was Built\n- **Top Telemetry Ribbon & Mode Bar:** Features the `GHOST // DOONA` header, mode tabs (`ROUTING RULES 路由规则 48`, `DNS RULES 解析规则 16`, `DNS CACHE & PROBE 探针中心`), the `2 PENDING EDITS` indicator, and acti"
+    },
+    {
+      "slug": "05-config-editor",
+      "screenId": "17a3499f83c244209e6795595afe774a",
+      "name": "projects/771335254463657154/screens/17a3499f83c244209e6795595afe774a",
+      "title": "Doona Kernel Config Workbench",
+      "htmlFile": ".stitch/designs/05-config-editor.html",
+      "pngFile": ".stitch/designs/05-config-editor.png",
+      "aiSummary": "已完成 **Doona Kernel Config Workbench**（`⌘ 内核编辑器`）桌面端全息工作台的生成，严格沿用 **Ghost Matrix Neon-Synth HUD** 视觉体系（`#05050D` 深渊虚空画布、45° 倒角全息玻璃面板、`#00F5D4` 幽灵激光青与 `#FF2A85` 超新星粉霓虹点缀，以及顶部遥测条与底部悬浮 Cyber-Dock）。\n\n### 核心界面构成\n1. **工作台子导航与原子应用控制栏**\n   - 子标签切换：`SOURCE EDITOR 源码工作台`（高亮激活）、`GLOBAL PARAMS 全局参数`、`MODULES 模块开关`、`REVISIONS 历史修订 r14`。\n   - 草稿锁定徽章：`● UNSAVED DRAFT LOCKED · Digest sha256:8f4c...` 与操作按钮组（`✓ 语法校验"
+    },
+    {
+      "slug": "06-logs-settings",
+      "screenId": "18bea14f022c4e719619e12ef334e4d4",
+      "name": "projects/771335254463657154/screens/18bea14f022c4e719619e12ef334e4d4",
+      "title": "Doona System Terminal & Settings",
+      "htmlFile": ".stitch/designs/06-logs-settings.html",
+      "pngFile": ".stitch/designs/06-logs-settings.png",
+      "aiSummary": "I have generated the **Doona System Terminal & Settings** desktop screen (`Doona System Terminal & Settings`) using the **Ghost Matrix Neon-Synth HUD** design system.\n\n### Key Design & Layout Highlights\n- **Top Telemetry & Terminal Sub-Header:** Includes `GHOST // DOONA`, terminal sub-tabs (`LIVE LOGS & EVENTS 实时日志流`, `BACKEND PAIRING 后端连接档`, `ENGINE & GEODATA 系统与地理库`), the `[ SSE CURSOR: evt_9841"
+    }
+  ],
+  "Last Sync Time": "2026-12-03T07:16:58.010Z"
+}

@@ -21,7 +21,9 @@ const dataFiles = new Map([
 // JSX text, or the attribute it fills.
 const allowed = new Map(
   [
-    ['src/shell/Shell.tsx', 'text', 'doona', 'product name'],
+    ['src/shell/Shell.tsx', 'text', 'GHOST // DOONA', 'product name'],
+    ['src/components/ActivityCockpit.tsx', 'text', 'PROXY', 'protocol fallback'],
+    ['src/components/ActivityCockpit.tsx', 'text', 'TCP', 'protocol fallback'],
     ['src/features/rules/RuleList.tsx', 'text', 'must', 'dae keyword'],
     ['src/features/rules/RuleDialogs.tsx', 'text', 'must', 'dae keyword'],
     ['src/features/config/NewSource.tsx', 'placeholder', 'extra', 'sample source name'],
